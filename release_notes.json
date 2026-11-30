@@ -2,6 +2,24 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "dictionary-review-batch-1",
+      "area": "dictionary",
+      "tr": "En sık kelimelerden 228'inin belirsiz anlamları elle incelendi: 710 anlam onaylandı ya da düzeltildi, 117 eksik anlam eklendi, 7 yanlış anlam kaldırıldı (ör. \"when\": \"-dığında, -dığı sırada\"; \"a\" artık angstrom ya da amper demiyor). Onaylanan anlamlar taslak bölümünden çıkıp kelimenin anlamları arasına geçti.",
+      "en": "The uncertain meanings of 228 of the most common words were reviewed by hand: 710 meanings were confirmed or corrected, 117 missing meanings added and 7 wrong ones removed (e.g. \"when\": \"-dığında, -dığı sırada\"; \"a\" no longer says angstrom or ampere). Reviewed meanings moved out of the draft section into the word's meanings."
+    },
+    {
+      "id": "dictionary-wiktionary-checked",
+      "area": "dictionary",
+      "tr": "En sık 5.000 kelimenin 2.659'unda, Wiktionary ile uyuşan kendi anlamlarımız artık ilk sırada ve \"Wiktionary ile uyumlu\" etiketiyle görünüyor (ör. course: \"kurs, ders\", sound: \"ses\"). Uyuşmayan taslak anlamlar eskisi gibi kapalı \"doğrulanmamış\" bölümde duruyor.",
+      "en": "For 2,659 of the 5,000 most common words, our own meanings that match Wiktionary now come first, labelled \"Matches Wiktionary\" (e.g. course: \"kurs, ders\", sound: \"ses\"). Draft meanings that do not match stay in the closed \"unverified\" section."
+    },
+    {
+      "id": "dictionary-meaning-cleanup",
+      "area": "dictionary",
+      "tr": "Kelime anlamlarındaki yanlış, eskimiş ve kaba karşılıklar temizlendi: \"when\" artık \"haçan\" demiyor, \"behind\" kaba bir anlam göstermiyor, en sık 5.000 kelimenin 662'sinden kimsenin kullanmadığı Osmanlıca, lehçe ya da kaba karşılıklar çıkarıldı. Bir kelimenin diğer anlamları artık en çok kullanılandan başlıyor (\"be\": berilyum değil \"olmak\", \"come\": \"gelmek\").",
+      "en": "Wrong, outdated and vulgar Turkish meanings were cleaned up: \"when\" no longer says \"haçan\", \"behind\" no longer shows a vulgar meaning, and Ottoman, dialect or vulgar words nobody needs were removed from 662 of the 5,000 most common words. A word's other meanings now start with the most used one (\"be\": \"olmak\", not beryllium; \"come\": \"gelmek\")."
+    },
+    {
       "id": "library-checked-readings-6a",
       "area": "reader",
       "tr": "Uygulamayla gelen hikâyelerde kelimeye dokununca çıkan anlam artık tek tek kontrol edilmiş anlam: 309 hikâyenin bütün cümleleri okunup düzeltildi. \"king\", \"boy\", \"man\" gibi kelimelerin anlamı artık çıkıyor; \"carried the princess on his back\" gibi cümleler yanlışlıkla \"carry on\" olarak okunmuyor. Kütüphaneye 10 yeni klasik kitap eklendi (Anne of Avonlea, The Prince and the Pauper, Ozma of Oz ve diğerleri).",

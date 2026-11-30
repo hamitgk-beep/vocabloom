@@ -8,6 +8,7 @@ import 'package:sqlite3/sqlite3.dart';
 import '../l10n.dart';
 import '../nlp/text.dart';
 import 'contrib_verified.dart';
+import 'review_verified.dart';
 
 class Sense {
   final int synId;
@@ -59,7 +60,7 @@ Map<String, String> get posNames => uiEnglish
 /// [WordInfo.trFreeDict]) come from Wiktionary and damdafayton/eng-tur-dictionary
 /// (tools/main_meanings.py); WordNet gives English senses and base forms.
 class DictDb {
-  static const _version = '37';
+  static const _version = '40';
 
   /// Version of the bundled dictionary; part of the context-meaning cache
   /// keys and of the "wrong meaning" reports.
@@ -186,6 +187,14 @@ class DictDb {
   /// meaning chosen under the old order is not reused.
   static String get policyVersion => sourcePolicy ? 'src1' : 'src0';
 
+  /// An AI draft sense whose Turkish matches a Wiktionary translation of the
+  /// word (own_word "wk": 1). Checked, but by a source, not by a person.
+  static bool wiktionaryChecked(Map s) => s['wk'] == 1;
+
+  /// An AI draft sense Hamit checked in a review workbook ("rv": 1), proved by
+  /// [reviewVerified] holding the same Turkish (tools/own_dict/review/apply_review.py).
+  static bool personReviewed(Map s, String key) => s['rv'] == 1 && reviewVerified[key] == s['tr'];
+
   /// A row of own_word / own_expr is a verified contribution: the user checked it.
   static bool verifiedRow(Object? reviewed, Object? status) => reviewed == 1 && status != 'ai_draft_unreviewed';
 
@@ -201,7 +210,16 @@ class DictDb {
     final out = <(int, Map<String, dynamic>, bool)>[];
     for (var i = 0; i < senses.length; i++) {
       final s = (senses[i] as Map).cast<String, dynamic>();
+      // Hamit marked it wrong (tools/own_dict/review/apply_review.py): never shown or used.
+      if (s['rej'] == 1) continue;
       if (!sourcePolicy || rowVerified) {
+        out.add((i, s, false));
+        continue;
+      }
+      // Its Turkish matches a Wiktionary translation of the word
+      // (tools/own_dict/fixes/wiktionary_agree.py): shown as a checked meaning,
+      // labelled "matches Wiktionary" ([wiktionaryChecked]), never as the user's.
+      if (s['wk'] == 1 || personReviewed(s, '$key#$i')) {
         out.add((i, s, false));
         continue;
       }
@@ -216,7 +234,15 @@ class DictDb {
       final rest = [for (final t in '${s['tr']}'.split(RegExp('[,;]'))) if (t.trim().isNotEmpty && !mine.contains(n(t))) t.trim()];
       if (rest.isNotEmpty) out.add((i, {...s, 'tr': rest.join(', '), 'src': null, 'more': null}, true));
     }
-    return out;
+    if (!sourcePolicy || rowVerified) return out;
+    // Senses matching Wiktionary come first: they are the word's usual
+    // meanings. Hamit's review checked the uncertain ones, often rarer
+    // ("still": "hâlâ" before the reviewed "hareketsiz"). Order is kept within each group.
+    return [
+      for (final x in out) if (!x.$3 && x.$2['wk'] == 1) x,
+      for (final x in out) if (!x.$3 && x.$2['wk'] != 1) x,
+      for (final x in out) if (x.$3) x,
+    ];
   }
 
   late final bool _ownHasReview = _hasOwnWord &&
@@ -285,8 +311,15 @@ class DictDb {
             // A draft row's checked senses are meanings users added to it
             // ("book": "sarı kart göstermek"): kept, after the dictionary's
             // own first meanings rather than in their place.
-            tr = keep;
-            added = checked;
+            // Senses matching Wiktionary or checked in Hamit's review lead
+            // ("when": ne zaman, -dığında); the user-added ones keep their
+            // place after the dictionary's.
+            final wk = [
+              for (final s in all)
+                if (!s.$3 && (wiktionaryChecked(s.$2) || personReviewed(s.$2, 'w:$lemma#${s.$1}'))) '${s.$2['tr']}',
+            ];
+            tr = [...wk, ...keep.where((t) => !wk.contains(t))];
+            added = [for (final t in checked) if (!wk.contains(t)) t];
           }
         }
       }
@@ -335,9 +368,9 @@ class DictDb {
             // Older rows have no "ex": their "en" is the example, not a definition.
             '${x['ex'] ?? ''}'.trim().isEmpty
                 ? OwnSense('${x['pos'] ?? ''}'.trim(), '${x['tr']}'.trim(), '${x['note'] ?? ''}'.trim(), '',
-                    '${x['en'] ?? ''}'.trim(), '${x['ex_tr'] ?? ''}'.trim())
+                    '${x['en'] ?? ''}'.trim(), '${x['ex_tr'] ?? ''}'.trim(), wiktionaryChecked(x))
                 : OwnSense('${x['pos'] ?? ''}'.trim(), '${x['tr']}'.trim(), '${x['note'] ?? ''}'.trim(),
-                    '${x['en'] ?? ''}'.trim(), '${x['ex']}'.trim(), '${x['ex_tr'] ?? ''}'.trim()),
+                    '${x['en'] ?? ''}'.trim(), '${x['ex']}'.trim(), '${x['ex_tr'] ?? ''}'.trim(), wiktionaryChecked(x)),
       ];
     } catch (_) {
       return const [];
@@ -462,6 +495,27 @@ class DictDb {
     if (!_hasWfd) return null;
     final r = db.select('SELECT w.json FROM fam f JOIN famg g ON g.id=f.gid JOIN wfd w ON w.root=g.root WHERE f.word=?', [lemma]);
     return r.isEmpty ? null : r.first.columnAt(0) as String;
+  }
+
+  late final bool _hasSfreq =
+      db.select("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sfreq'").isNotEmpty;
+
+  /// [senses] of [lemma], the ones people use most first: how often SemCor saw
+  /// each WordNet sense of the word (table sfreq, tools/own_dict/fixes/meaning_cleanup.py).
+  /// Senses with the same count keep their order. Without the table: unchanged.
+  /// "behind": "geride, arkada" (adverb, 3) before "popo, kıç" (noun, 1).
+  List<Sense> byUse(String lemma, List<Sense> senses) {
+    if (!_hasSfreq || senses.length < 2) return senses;
+    final n = {
+      for (final r in db.select('SELECT syn_id, n FROM sfreq WHERE lemma = ?', [lemma])) r.columnAt(0) as int: r.columnAt(1) as int,
+    };
+    if (n.isEmpty) return senses;
+    final order = [for (var i = 0; i < senses.length; i++) i]
+      ..sort((a, b) {
+        final c = (n[senses[b].synId] ?? 0).compareTo(n[senses[a].synId] ?? 0);
+        return c != 0 ? c : a.compareTo(b);
+      });
+    return [for (final i in order) senses[i]];
   }
 
   final Map<String, Set<String>> _lemmaPosCache = {};
@@ -1130,5 +1184,8 @@ class DictDb {
 /// One sense of the own dictionary (see [DictDb.ownSenses]).
 class OwnSense {
   final String pos, tr, note, en, ex, exTr;
-  const OwnSense(this.pos, this.tr, this.note, this.en, this.ex, this.exTr);
+
+  /// Checked against Wiktionary, not by a person ([DictDb.wiktionaryChecked]).
+  final bool wk;
+  const OwnSense(this.pos, this.tr, this.note, this.en, this.ex, this.exTr, [this.wk = false]);
 }

@@ -36,7 +36,8 @@ void main() {
   });
 
   test('English: a new meaning and a new phrase', () {
-    expect(en.ownSenses('book').map((s) => s.tr), contains('sarı kart göstermek, ceza yazmak'));
+    // Hamit's review later corrected the contributed "ceza yazmak" (tools/own_dict/review/apply_review.py).
+    expect(en.ownSenses('book').map((s) => s.tr), contains('sarı kart göstermek, ihtar vermek'));
     final r = en.db.select("SELECT tr FROM expr WHERE phrase = 'no pain, no gain'");
     expect(r.single['tr'], 'emek olmadan yemek olmaz');
     expect(en.examples('w:run').first.$1, 'She has been successfully running her own software company for five years.');

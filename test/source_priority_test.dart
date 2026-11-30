@@ -107,19 +107,37 @@ void main() {
   });
 
   group('word search and the word panel data', () {
-    test('still: the dictionary meaning leads, the AI draft is only a suggestion', () {
-      final i = d.lookup('still');
-      expect(i.trFreeDict, _ft(d, 'still'));
-      expect(i.trFreeDict.first, 'hâlâ');
-      expect(i.trDraft.first, 'hareketsiz, durgun');
-      expect(d.ownSenses('still'), isEmpty);
-      expect(d.draftSenses('still').first.tr, 'hareketsiz, durgun');
-      expect(app.shortMeaning('still'), 'hâlâ');
+    // Draft senses whose Turkish matches Wiktionary ("wk", tools/own_dict/fixes/wiktionary_agree.py)
+    // lead and are labelled; every other draft sense is still only a suggestion.
+    test('cold: the sense matching Wiktionary leads, the other drafts are only suggestions', () {
+      final i = d.lookup('cold');
+      expect(i.trFreeDict.first, 'soğuk');
+      expect(i.trFreeDict, containsAll(_ft(d, 'cold')));
+      expect(i.trDraft, contains('bayat, soğumuş'));
+      expect(d.ownSenses('cold').every((s) => s.wk), isTrue);
+      expect(d.draftSenses('cold').map((s) => s.tr), contains('bayat, soğumuş'));
+      expect(app.shortMeaning('cold'), contains('soğuk'));
     });
 
-    test('course: ft order is kept, even where the draft reads better (no quality claim)', () {
-      expect(d.lookup('course').trFreeDict.first, _ft(d, 'course').first);
-      expect(d.draftSenses('course').map((s) => s.tr), contains('kurs, ders'));
+    // Hamit's review (tools/own_dict/review/apply_review.py) checked every other
+    // "still" sense: they are no longer drafts, and come after the Wiktionary-matching ones.
+    test('still: the Wiktionary-matching senses lead, then the senses Hamit checked; no drafts left', () {
+      final i = d.lookup('still');
+      expect(i.trFreeDict.first, 'hâlâ, hâlen, yine de');
+      expect(i.trFreeDict, containsAll(_ft(d, 'still')));
+      expect(i.trDraft, isEmpty);
+      final own = d.ownSenses('still');
+      expect(own.take(2).map((s) => s.tr), ['hâlâ, hâlen, yine de', 'yine de, buna rağmen']);
+      expect(own.map((s) => s.tr), contains('hareketsiz, kıpırdamadan'));
+      expect(own.skip(2).every((s) => !s.wk), isTrue, reason: 'a person checked them, not Wiktionary');
+      expect(d.draftSenses('still'), isEmpty);
+      expect(app.shortMeaning('still'), contains('hâlâ'));
+    });
+
+    test('course: the Wiktionary-matching "kurs, ders" now leads, ft\'s "mecra" stays in the list', () {
+      expect(d.lookup('course').trFreeDict.first, 'kurs, ders');
+      expect(d.lookup('course').trFreeDict, containsAll(_ft(d, 'course')));
+      expect(d.draftSenses('course').map((s) => s.tr), isNot(contains('kurs, ders')));
     });
 
     test('nationally: the contribution first, the kept Wiktionary meaning after it', () {
@@ -131,16 +149,17 @@ void main() {
     });
 
     test('a meaning the user contributed inside an AI draft row is verified', () {
-      // tools/contrib/apply.py added it to the draft row with src "storilex".
-      expect(d.ownSenses('book').map((s) => s.tr), ['sarı kart göstermek, ceza yazmak']);
+      // tools/contrib/apply.py added it to the draft row with src "storilex";
+      // Hamit's review then corrected it ("ceza yazmak" → "ihtar vermek").
+      expect(d.ownSenses('book').map((s) => s.tr), contains('sarı kart göstermek, ihtar vermek'));
       // It is a meaning added to the row, not the word's first one: it is kept
-      // (not hidden), after the dictionary's own first meanings.
+      // (not hidden), after the dictionary's own first meanings (the Wiktionary-matching "kitap" leads).
       final tr = d.lookup('book').trFreeDict;
-      expect(tr.first, _ft(d, 'book').first);
+      expect(tr.first, 'kitap');
       expect(tr, containsAll(_ft(d, 'book')));
-      expect(tr.last, 'sarı kart göstermek, ceza yazmak');
+      expect(tr.indexOf('sarı kart göstermek, ihtar vermek'), greaterThan(tr.indexOf('kitap')));
       expect(d.commonMeaning('book').tr, contains('kitap'));
-      expect(d.draftSenses('book').map((s) => s.tr), isNot(contains('sarı kart göstermek, ceza yazmak')));
+      expect(d.draftSenses('book').map((s) => s.tr), isNot(contains('sarı kart göstermek, ihtar vermek')));
     });
 
     test('English and Turkish search lists do not depend on the policy', () {
@@ -166,9 +185,9 @@ void main() {
 
     test('policy off gives exactly the order before it (AI draft first)', () {
       final off = _open(policy: false);
-      expect(off.lookup('still').trFreeDict.first, 'hareketsiz, durgun');
+      expect(off.lookup('still').trFreeDict.first, 'hareketsiz, kıpırdamadan');
       expect(off.lookup('still').trDraft, isEmpty);
-      expect(off.ownSenses('still').first.tr, 'hareketsiz, durgun');
+      expect(off.ownSenses('still').first.tr, 'hareketsiz, kıpırdamadan');
       expect(off.lookup('nationally').trFreeDict, ['ulusça', 'ulusal olarak']);
     });
   });
@@ -177,7 +196,7 @@ void main() {
     test('mouse bubble: still gives the dictionary meaning', () {
       final toks = tokenize('He is still here.');
       final m = hoverMeaning(app, toks, const [], 2)!;
-      expect(m.tr, 'hâlâ');
+      expect(m.tr, 'hâlâ, hâlen, yine de');
       expect(m.draft, isFalse);
     });
 
@@ -289,10 +308,10 @@ void main() {
     // (lemma, sentence, saved meaning, answer shown, graded)
     final cases = <(String, String?, String?, String, bool)>[
       // Hamit's four examples, saved with no meaning (old cards and new ones alike).
-      ('course', evening, null, 'mecra', false),
-      ('still', water, null, 'hâlâ', false),
+      ('course', evening, null, 'kurs, ders', true), // the Wiktionary-matching sense, confirmed
+      ('still', water, null, 'hâlâ, hâlen', false),
       ('bank', river, null, 'banka', false),
-      ('course', golf, null, 'mecra', false),
+      ('course', golf, null, 'kurs, ders', false),
       // The same, with the meaning an old version saved: kept, never graded as right.
       ('course', golf, 'akmak, hızla akmak', 'akmak, hızla akmak', false),
       ('course', evening, 'mecra', 'mecra', false),
@@ -301,26 +320,26 @@ void main() {
       // The picker has no meaning it stands behind (grammar word): not graded either.
       ('still', 'Keep still.', 'hareketsiz, durgun', 'hareketsiz, durgun', false),
       ('through', train, 'boyunca, baştan sona', 'boyunca, baştan sona', false),
-      ('through', train, null, 'boyunca', false),
+      ('through', train, null, 'boyunca, baştan sona', false),
       // Confirmed by the picker: graded, with the saved meaning as it was saved.
       ('course', golf, 'saha, golf sahası', 'saha, golf sahası', true),
       ('course', evening, 'kurs, ders', 'kurs, ders', true),
       ('book', 'I booked a table for two.', 'rezerve etmek, ayırtmak', 'rezerve etmek, ayırtmak', true),
-      ('book', 'I read a good book.', null, 'kitap, betik', true),
+      ('book', 'I read a good book.', null, 'kitap', true),
       ('bank', 'The bank approved the loan.', null, 'banka', true),
       // More of Hamit's examples.
-      ('book', 'I booked a table for two.', null, 'kitap, betik', false),
-      ('still', 'Keep still.', null, 'hâlâ', false),
+      ('book', 'I booked a table for two.', null, 'kitap', false),
+      ('still', 'Keep still.', null, 'hâlâ, hâlen', false),
       // A Turkish synonym from a checked source confirms: the picker says "arzu etmek".
-      ('want', 'I want it.', null, 'istemek', true),
+      ('want', 'I want it.', null, 'istemek, arzulamak', true),
       // No sentence on the card: graded only when a second checked source
       // says it is a main meaning of the word.
-      ('still', null, null, 'hâlâ', true), // the word's own entry in the expression list
+      ('still', null, null, 'hâlâ, hâlen', true), // the word's own entry in the expression list
       ('water', null, null, 'su', true), // human translations of its example sentences
       ('course', null, 'kurs, ders', 'kurs, ders', true), // KeNet
-      ('course', null, null, 'mecra', false),
-      ('sound', null, null, 'Øresund', false),
-      ('through', null, null, 'boyunca', false),
+      ('course', null, null, 'kurs, ders', true),
+      ('sound', null, null, 'ses', true), // was "Øresund"
+      ('through', null, null, 'boyunca, baştan sona', false),
       ('still', null, 'hareketsiz, durgun', 'hareketsiz, durgun', false),
     ];
     for (final (lemma, ctx, meaning, shown, graded) in cases) {
@@ -415,7 +434,8 @@ void main() {
       test('an AI draft the picker chose confirms only a checked meaning it repeats', () {
         final q = ReviewQuiz(d, user, rnd: Random(1), trEn: trEn, senses: app.senses);
         final c = _sense(app, 'Is it expensive?', 'expensive');
-        expect(c.best!.unverified, isTrue, reason: 'the picker chose the draft here');
+        // "pahalı" is the draft sense matching Wiktionary: checked, not a draft any more.
+        expect(c.best!.unverified, isFalse, reason: 'the picker chose the Wiktionary-matching sense');
         expect(q.fit('expensive', 'Is it expensive?', 'pahalı').confirmed, isTrue); // ft says "pahalı" too
         expect(q.fit('expensive', 'Is it expensive?', 'tuzlu').confirmed, isFalse);
       });
@@ -489,8 +509,9 @@ void main() {
     });
 
     test('wrong options never repeat any meaning of the word, drafts included', () {
-      final ch = ReviewQuiz(d, user, rnd: Random(3), trEn: trEn, senses: app.senses).choiceFor(saved('still', null, null))!;
-      final drafts = d.draftSenses('still').expand((s) => s.tr.split(RegExp('[,;]'))).map((t) => t.trim()).toSet();
+      final ch = ReviewQuiz(d, user, rnd: Random(3), trEn: trEn, senses: app.senses).choiceFor(saved('cold', null, null))!;
+      final drafts = d.draftSenses('cold').expand((s) => s.tr.split(RegExp('[,;]'))).map((t) => t.trim()).toSet();
+      expect(drafts, isNotEmpty);
       for (final o in ch.options.where((o) => o != ch.right)) {
         expect(o.split(RegExp('[,;]')).map((t) => t.trim()).any(drafts.contains), isFalse, reason: o);
       }
@@ -517,14 +538,16 @@ void main() {
 
     // (sentence, word, lemma, saved meaning): the sentence's meaning only when
     // the context picker is sure and it is not an AI draft; otherwise nothing.
-    for (final (sentence, word, lemma, want) in [
-      ('The sea was calm and the water was perfectly still.', 'still', 'still', null), // picker: grammar word
-      ('She is still here.', 'still', 'still', null),
-      (golf, 'course', 'course', 'saha, pist'), // sure
-      ('She took an evening course in English literature.', 'course', 'course', null), // only likely
-      ('We took a through train from London to Edinburgh.', 'through', 'through', null),
-      ('They sat on the bank of the river.', 'bank', 'bank', null), // only likely
-      ('I booked a table for two.', 'booked', 'book', 'rezerve etmek, rezerve ettirmek, rezervasyon yapmak'),
+    // graded: the card has a confirmed meaning, saved or (with nothing saved) the
+    // word's common meaning confirmed in the sentence ("kurs, ders", matching Wiktionary).
+    for (final (sentence, word, lemma, want, graded) in [
+      ('The sea was calm and the water was perfectly still.', 'still', 'still', null, false), // picker: grammar word
+      ('She is still here.', 'still', 'still', null, false),
+      (golf, 'course', 'course', 'saha, pist', true), // sure
+      ('She took an evening course in English literature.', 'course', 'course', null, true), // only likely; common meaning confirmed
+      ('We took a through train from London to Edinburgh.', 'through', 'through', null, false),
+      ('They sat on the bank of the river.', 'bank', 'bank', null, false), // only likely
+      ('I booked a table for two.', 'booked', 'book', 'rezerve etmek, rezerve ettirmek, rezervasyon yapmak', true),
     ]) {
       testWidgets('$lemma in "$sentence"', (tester) async {
         final m = await saveFrom(tester, WordPanel(app: app, surface: word, lemma: lemma, ctx: ctxOf(sentence, word)), lemma);
@@ -533,19 +556,19 @@ void main() {
         final w = user.words(WordStatus.learning).firstWhere((w) => w.lemma == lemma);
         final a = ReviewQuiz(d, user, rnd: Random(1), trEn: trEn, senses: app.senses).answerFor(w);
         // The same confidence rule as for old cards: graded only with a confirmed meaning.
-        expect(a.choice, want != null);
+        expect(a.choice, graded);
         if (want != null) {
           expect(a.tr, DictDb.shortTr(want));
           expect(a.saved, isTrue);
         } else {
           expect(a.saved, isFalse);
-          expect(a.unconfirmed, isTrue);
+          expect(a.unconfirmed, !graded);
         }
       });
     }
 
     testWidgets('no sentence: the checked first meaning', (tester) async {
-      expect(await saveFrom(tester, WordPanel(app: app, surface: 'still'), 'still'), 'hâlâ');
+      expect(await saveFrom(tester, WordPanel(app: app, surface: 'still'), 'still'), 'hâlâ, hâlen, yine de');
       expect(await saveFrom(tester, WordPanel(app: app, surface: 'book'), 'book'), contains('kitap'));
     });
 
@@ -573,16 +596,17 @@ void main() {
   });
 
   group('panels', () {
-    testWidgets('word panel: still shows hâlâ; the drafts are closed and labelled', (tester) async {
-      await _pump(tester, WordPanel(app: app, surface: 'still'));
-      expect(find.text('hâlâ'), findsWidgets);
+    testWidgets('word panel: cold shows soğuk; the drafts are closed and labelled', (tester) async {
+      await _pump(tester, WordPanel(app: app, surface: 'cold'));
+      expect(find.text('soğuk'), findsWidgets);
+      expect(find.textContaining('Wiktionary ile uyumlu'), findsWidgets);
       expect(find.textContaining('Doğrulanmamış AI önerileri'), findsOneWidget);
       // Closed: the draft meanings are not on screen until the section is opened.
-      expect(find.text('hareketsiz, durgun'), findsNothing);
+      expect(find.text('bayat, soğumuş'), findsNothing);
       await tester.ensureVisible(find.byKey(const ValueKey('unverified-ai-toggle')));
       await tester.tap(find.byKey(const ValueKey('unverified-ai-toggle')));
       await tester.pump();
-      expect(find.text('hareketsiz, durgun'), findsOneWidget);
+      expect(find.text('bayat, soğumuş'), findsOneWidget);
       expect(find.byKey(const ValueKey('unverified-ai-note')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

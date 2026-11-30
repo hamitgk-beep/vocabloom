@@ -52,3 +52,6 @@ String errorText(Object e) {
 String unverifiedAiSection() => L('Doğrulanmamış AI önerileri', 'Unverified AI suggestions');
 String unverifiedAiLabel() => L('Doğrulanmamış AI önerisi', 'Unverified AI suggestion');
 String unverifiedAiShort() => L('AI taslağı', 'AI draft');
+
+/// A meaning checked against Wiktionary rather than by a person (DictDb.wiktionaryChecked).
+String wiktionaryCheckedLabel() => L('Wiktionary ile uyumlu', 'Matches Wiktionary');

@@ -1,0 +1,46 @@
+name: wiktionary-senses
+# Sense-level Turkish translations and register labels from Wiktionary, to
+# check the own dictionary's drafts (tools/own_dict/wiktionary_senses.py).
+# Runs when this file changes on a claude/ branch or by hand; the result is
+# committed to the same branch (kaikki.org is not reachable from every machine).
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/wiktionary-senses.yml']
+  workflow_dispatch:
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Words to extract (10,000 most frequent)
+        run: |
+          python3 -c "
+          import sqlite3
+          c = sqlite3.connect('assets/dict.db')
+          ws = [w for w, _ in sorted(c.execute('SELECT word, n FROM wfreq'), key=lambda r: -r[1])][:10000]
+          open('words.txt', 'w').write('\n'.join(ws) + '\n')
+          "
+          wc -l words.txt
+      - name: English Wiktionary senses and Turkish translations
+        run: |
+          set -o pipefail
+          curl -sSfL https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl \
+            | python3 tools/own_dict/wiktionary_senses.py english words.txt tools/data/wiktionary_en_senses.jsonl.gz
+      - name: Register labels of Turkish words
+        run: |
+          set -o pipefail
+          curl -sSfL https://kaikki.org/dictionary/Turkish/kaikki.org-dictionary-Turkish.jsonl \
+            | python3 tools/own_dict/wiktionary_senses.py turkish tools/data/wiktionary_tr_register.json.gz
+          ls -la tools/data/wiktionary_*
+      - name: Commit the data to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/data/wiktionary_en_senses.jsonl.gz tools/data/wiktionary_tr_register.json.gz
+          git commit -m "Wiktionary senses and register labels (kaikki.org, CC BY-SA 4.0)" || exit 0
+          git push origin "HEAD:${GITHUB_REF_NAME}"

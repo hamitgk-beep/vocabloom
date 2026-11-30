@@ -411,7 +411,7 @@ class _WordPanelState extends State<WordPanel> {
             key: const ValueKey('word-meaning-box'),
             label: ctx != null ? L('BU CÜMLEDEKİ ANLAMI', 'MEANING IN THIS SENTENCE') : L('ANLAMI', 'MEANING'),
             tr: trMain,
-            note: draftMain != null ? unverifiedAiLabel() : opener?.note,
+            note: draftMain != null ? unverifiedAiLabel() : (opener?.note ?? (opener == null && mainOwn?.wk == true ? wiktionaryCheckedLabel() : null)),
             en: opener != null ? null : (mainOwn != null ? mainOwn.en : (draftMain != null && draftMain.en.isNotEmpty ? draftMain.en : best?.gloss)),
           ),
         );
@@ -469,22 +469,30 @@ class _WordPanelState extends State<WordPanel> {
         tiles.add(SenseTile(number: tiles.length + (hasTop ? 2 : 1), pos: p, tr: tr, en: en, exEn: exEn, exTr: exTr, divider: tiles.isNotEmpty));
     final openerOwn = opener == null ? -1 : own.indexWhere((o) => o.tr == opener!.tr);
     final topShown = card ? (sense!.shown && sense!.cat == null ? _ownShown : null) : (opener != null ? (openerOwn < 0 ? null : openerOwn) : (mainOwn != null ? 0 : null));
+    // Only senses checked against Wiktionary (no person's check): the WordNet
+    // meanings stay listed after them, so nothing the panel showed before is lost.
+    final ownOnlyWk = own.isNotEmpty && own.every((o) => o.wk);
     if (own.isNotEmpty) {
       for (var i = 0; i < own.length; i++) {
         if (i == topShown) continue;
         final o = own[i];
-        tile([posLabel(o.pos), if (o.note.isNotEmpty) o.note].join(' · '), o.tr, o.en, o.ex, o.ex.isEmpty ? null : o.exTr);
+        tile([posLabel(o.pos), if (o.note.isNotEmpty) o.note, if (o.wk) wiktionaryCheckedLabel()].join(' · '), o.tr, o.en, o.ex, o.ex.isEmpty ? null : o.exTr);
       }
-    } else {
-      // No own entry: WordNet meanings that have Turkish, then the plain list.
+    }
+    if (own.isEmpty || ownOnlyWk) {
+      // WordNet meanings that have Turkish, then the plain list.
       final shownTr = card ? sense!.tr : _trMain;
-      for (final x in info.senses.take(12)) {
+      String n(String t) => t.trim().toLowerCase();
+      final seenTr = {for (final o in own) for (final t in o.tr.split(RegExp('[,;]'))) n(t)};
+      final before = tiles.length;
+      for (final x in app.dict.byUse(lemma, info.senses).take(12)) {
         if (x.tr.isEmpty) continue;
         final t = x.tr.take(3).join(', ');
         if (t == shownTr) continue;
+        if (x.tr.take(3).every((y) => seenTr.contains(n(y)))) continue;
         tile(posLabel(x.pos), t, x.gloss, x.examples.firstOrNull, x.examplesTr.firstOrNull);
       }
-      if (tiles.isEmpty) {
+      if (own.isEmpty && tiles.length == before) {
         for (final t in info.trFreeDict.take(8)) {
           if (t == shownTr) continue;
           tile(null, t, null, null, null);
