@@ -60,7 +60,7 @@ Map<String, String> get posNames => uiEnglish
 /// [WordInfo.trFreeDict]) come from Wiktionary and damdafayton/eng-tur-dictionary
 /// (tools/main_meanings.py); WordNet gives English senses and base forms.
 class DictDb {
-  static const _version = '40';
+  static const _version = '41';
 
   /// Version of the bundled dictionary; part of the context-meaning cache
   /// keys and of the "wrong meaning" reports.
@@ -237,10 +237,13 @@ class DictDb {
     if (!sourcePolicy || rowVerified) return out;
     // Senses matching Wiktionary come first: they are the word's usual
     // meanings. Hamit's review checked the uncertain ones, often rarer
-    // ("still": "hâlâ" before the reviewed "hareketsiz"). Order is kept within each group.
+    // ("still": "hâlâ" before the reviewed "hareketsiz"), and meanings users
+    // added come after his ("order": "sıra, düzen" before "sipariş vermek").
+    // Order is kept within each group.
     return [
       for (final x in out) if (!x.$3 && x.$2['wk'] == 1) x,
-      for (final x in out) if (!x.$3 && x.$2['wk'] != 1) x,
+      for (final x in out) if (!x.$3 && x.$2['wk'] != 1 && x.$2['rv'] == 1) x,
+      for (final x in out) if (!x.$3 && x.$2['wk'] != 1 && x.$2['rv'] != 1) x,
       for (final x in out) if (x.$3) x,
     ];
   }

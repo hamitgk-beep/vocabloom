@@ -109,14 +109,14 @@ void main() {
   group('word search and the word panel data', () {
     // Draft senses whose Turkish matches Wiktionary ("wk", tools/own_dict/fixes/wiktionary_agree.py)
     // lead and are labelled; every other draft sense is still only a suggestion.
-    test('cold: the sense matching Wiktionary leads, the other drafts are only suggestions', () {
-      final i = d.lookup('cold');
-      expect(i.trFreeDict.first, 'soğuk');
-      expect(i.trFreeDict, containsAll(_ft(d, 'cold')));
-      expect(i.trDraft, contains('bayat, soğumuş'));
-      expect(d.ownSenses('cold').every((s) => s.wk), isTrue);
-      expect(d.draftSenses('cold').map((s) => s.tr), contains('bayat, soğumuş'));
-      expect(app.shortMeaning('cold'), contains('soğuk'));
+    test('short: the sense matching Wiktionary leads, the other drafts are only suggestions', () {
+      final i = d.lookup('short');
+      expect(i.trFreeDict.first, 'kısa, süreli');
+      expect(i.trFreeDict, containsAll(_ft(d, 'short')));
+      expect(i.trDraft, contains('yetersiz, eksik'));
+      expect(d.ownSenses('short').every((s) => s.wk), isTrue);
+      expect(d.draftSenses('short').map((s) => s.tr), contains('yetersiz, eksik'));
+      expect(app.shortMeaning('short'), contains('kısa'));
     });
 
     // Hamit's review (tools/own_dict/review/apply_review.py) checked every other
@@ -320,7 +320,7 @@ void main() {
       // The picker has no meaning it stands behind (grammar word): not graded either.
       ('still', 'Keep still.', 'hareketsiz, durgun', 'hareketsiz, durgun', false),
       ('through', train, 'boyunca, baştan sona', 'boyunca, baştan sona', false),
-      ('through', train, null, 'boyunca, baştan sona', false),
+      ('through', train, null, 'içinden, arasından', false), // Hamit's parti 2 list leads with it
       // Confirmed by the picker: graded, with the saved meaning as it was saved.
       ('course', golf, 'saha, golf sahası', 'saha, golf sahası', true),
       ('course', evening, 'kurs, ders', 'kurs, ders', true),
@@ -339,7 +339,7 @@ void main() {
       ('course', null, 'kurs, ders', 'kurs, ders', true), // KeNet
       ('course', null, null, 'kurs, ders', true),
       ('sound', null, null, 'ses', true), // was "Øresund"
-      ('through', null, null, 'boyunca, baştan sona', false),
+      ('through', null, null, 'içinden, arasından', false),
       ('still', null, 'hareketsiz, durgun', 'hareketsiz, durgun', false),
     ];
     for (final (lemma, ctx, meaning, shown, graded) in cases) {
@@ -509,8 +509,8 @@ void main() {
     });
 
     test('wrong options never repeat any meaning of the word, drafts included', () {
-      final ch = ReviewQuiz(d, user, rnd: Random(3), trEn: trEn, senses: app.senses).choiceFor(saved('cold', null, null))!;
-      final drafts = d.draftSenses('cold').expand((s) => s.tr.split(RegExp('[,;]'))).map((t) => t.trim()).toSet();
+      final ch = ReviewQuiz(d, user, rnd: Random(3), trEn: trEn, senses: app.senses).choiceFor(saved('short', null, null))!;
+      final drafts = d.draftSenses('short').expand((s) => s.tr.split(RegExp('[,;]'))).map((t) => t.trim()).toSet();
       expect(drafts, isNotEmpty);
       for (final o in ch.options.where((o) => o != ch.right)) {
         expect(o.split(RegExp('[,;]')).map((t) => t.trim()).any(drafts.contains), isFalse, reason: o);
@@ -596,17 +596,17 @@ void main() {
   });
 
   group('panels', () {
-    testWidgets('word panel: cold shows soğuk; the drafts are closed and labelled', (tester) async {
-      await _pump(tester, WordPanel(app: app, surface: 'cold'));
-      expect(find.text('soğuk'), findsWidgets);
+    testWidgets('word panel: short shows kısa; the drafts are closed and labelled', (tester) async {
+      await _pump(tester, WordPanel(app: app, surface: 'short'));
+      expect(find.text('kısa, süreli'), findsWidgets);
       expect(find.textContaining('Wiktionary ile uyumlu'), findsWidgets);
       expect(find.textContaining('Doğrulanmamış AI önerileri'), findsOneWidget);
       // Closed: the draft meanings are not on screen until the section is opened.
-      expect(find.text('bayat, soğumuş'), findsNothing);
+      expect(find.text('yetersiz, eksik'), findsNothing);
       await tester.ensureVisible(find.byKey(const ValueKey('unverified-ai-toggle')));
       await tester.tap(find.byKey(const ValueKey('unverified-ai-toggle')));
       await tester.pump();
-      expect(find.text('bayat, soğumuş'), findsOneWidget);
+      expect(find.text('yetersiz, eksik'), findsOneWidget);
       expect(find.byKey(const ValueKey('unverified-ai-note')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

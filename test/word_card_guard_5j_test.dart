@@ -76,13 +76,18 @@ void main() {
     // Off by default (the locked final did not support it): the app grades cards as the 5I engine did.
     expect(SenseEngine.defaultWordCardGuard, WordCardGuard.off);
     expect(on.wordCardGuard, WordCardGuard.off);
-    expect(on.fit('run', prisoner, 'koşmak').fit, SentenceFit.confirmed);
+    // Guard off: the expression is not consulted. (Since Hamit's parti 2 senses,
+    // "run" has a "kaçmak"-like sense the picker prefers, so "koşmak" is no longer confirmed.)
+    expect(on.fit('run', prisoner, 'koşmak').why, isNot('in expression'));
     expect(AppState(d, UserDb.open(Directory.systemTemp.createTempSync('rq5j0'))).senses.wordCardGuard, WordCardGuard.off);
   });
 
   group('SenseEngine.fit for a word inside an expression', () {
     test('"run" in "on the run": the word alone is not graded (it was before)', () {
-      expect(off.fit('run', prisoner, 'koşmak').fit, SentenceFit.confirmed, reason: 'the 5I engine (the bug)');
+      // The 5I engine graded "koşmak" here (the bug); with the parti 2 senses it now picks
+      // another sense of "run" itself, still without looking at the expression.
+      expect(off.fit('run', prisoner, 'koşmak').fit, isNot(SentenceFit.unknown));
+      expect(off.fit('run', prisoner, 'koşmak').why, isNot('in expression'));
       final f = SenseEngine(d, wordCardGuard: WordCardGuard.idiom).fit('run', prisoner, 'koşmak');
       expect(f.fit, SentenceFit.unknown);
       expect(f.why, 'in expression');

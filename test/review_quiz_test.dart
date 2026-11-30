@@ -55,8 +55,8 @@ void main() {
       expect(ch?.right, graded ? common.tr : null, reason: '$lemma in "$s"');
       if (ch != null) expect(ch.options.toSet().length, 4, reason: lemma);
     }
-    // ft's first meaning (DictDb.sourcePolicy); the AI draft said "boyunca, baştan sona".
-    expect(d.commonMeaning('through').tr, 'boyunca, baştan sona'); // the draft sense matching Wiktionary
+    // Hamit's parti 2 sense list (tools/own_dict/review/apply_new_senses.py) replaced the drafts of "through".
+    expect(d.commonMeaning('through').tr, 'içinden, arasından');
     expect(d.commonMeaning('except').tr, 'hariç, dışında'); // the draft sense matching Wiktionary (ft: "dışında, hariç")
     // Fixed: ft's first meaning of course was "mecra"; the AI draft's "kurs, ders" matches
     // Wiktionary (tools/own_dict/fixes/wiktionary_agree.py) and now leads.
