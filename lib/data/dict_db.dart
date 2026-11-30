@@ -59,7 +59,7 @@ Map<String, String> get posNames => uiEnglish
 /// [WordInfo.trFreeDict]) come from Wiktionary and damdafayton/eng-tur-dictionary
 /// (tools/main_meanings.py); WordNet gives English senses and base forms.
 class DictDb {
-  static const _version = '38';
+  static const _version = '39';
 
   /// Version of the bundled dictionary; part of the context-meaning cache
   /// keys and of the "wrong meaning" reports.
@@ -186,6 +186,10 @@ class DictDb {
   /// meaning chosen under the old order is not reused.
   static String get policyVersion => sourcePolicy ? 'src1' : 'src0';
 
+  /// An AI draft sense whose Turkish matches a Wiktionary translation of the
+  /// word (own_word "wk": 1). Checked, but by a source, not by a person.
+  static bool wiktionaryChecked(Map s) => s['wk'] == 1;
+
   /// A row of own_word / own_expr is a verified contribution: the user checked it.
   static bool verifiedRow(Object? reviewed, Object? status) => reviewed == 1 && status != 'ai_draft_unreviewed';
 
@@ -202,6 +206,13 @@ class DictDb {
     for (var i = 0; i < senses.length; i++) {
       final s = (senses[i] as Map).cast<String, dynamic>();
       if (!sourcePolicy || rowVerified) {
+        out.add((i, s, false));
+        continue;
+      }
+      // Its Turkish matches a Wiktionary translation of the word
+      // (tools/own_dict/fixes/wiktionary_agree.py): shown as a checked meaning,
+      // labelled "matches Wiktionary" ([wiktionaryChecked]), never as the user's.
+      if (s['wk'] == 1) {
         out.add((i, s, false));
         continue;
       }
@@ -285,8 +296,11 @@ class DictDb {
             // A draft row's checked senses are meanings users added to it
             // ("book": "sarı kart göstermek"): kept, after the dictionary's
             // own first meanings rather than in their place.
-            tr = keep;
-            added = checked;
+            // Senses matching Wiktionary lead ("when": ne zaman); the
+            // user-added ones keep their place after the dictionary's.
+            final wk = [for (final s in all) if (!s.$3 && wiktionaryChecked(s.$2)) '${s.$2['tr']}'];
+            tr = [...wk, ...keep.where((t) => !wk.contains(t))];
+            added = [for (final t in checked) if (!wk.contains(t)) t];
           }
         }
       }
@@ -335,9 +349,9 @@ class DictDb {
             // Older rows have no "ex": their "en" is the example, not a definition.
             '${x['ex'] ?? ''}'.trim().isEmpty
                 ? OwnSense('${x['pos'] ?? ''}'.trim(), '${x['tr']}'.trim(), '${x['note'] ?? ''}'.trim(), '',
-                    '${x['en'] ?? ''}'.trim(), '${x['ex_tr'] ?? ''}'.trim())
+                    '${x['en'] ?? ''}'.trim(), '${x['ex_tr'] ?? ''}'.trim(), wiktionaryChecked(x))
                 : OwnSense('${x['pos'] ?? ''}'.trim(), '${x['tr']}'.trim(), '${x['note'] ?? ''}'.trim(),
-                    '${x['en'] ?? ''}'.trim(), '${x['ex']}'.trim(), '${x['ex_tr'] ?? ''}'.trim()),
+                    '${x['en'] ?? ''}'.trim(), '${x['ex']}'.trim(), '${x['ex_tr'] ?? ''}'.trim(), wiktionaryChecked(x)),
       ];
     } catch (_) {
       return const [];
@@ -1151,5 +1165,8 @@ class DictDb {
 /// One sense of the own dictionary (see [DictDb.ownSenses]).
 class OwnSense {
   final String pos, tr, note, en, ex, exTr;
-  const OwnSense(this.pos, this.tr, this.note, this.en, this.ex, this.exTr);
+
+  /// Checked against Wiktionary, not by a person ([DictDb.wiktionaryChecked]).
+  final bool wk;
+  const OwnSense(this.pos, this.tr, this.note, this.en, this.ex, this.exTr, [this.wk = false]);
 }

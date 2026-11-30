@@ -45,7 +45,7 @@ void main() {
       ('course', golf, false),
       // No sentence: graded when a second checked source says it is a main meaning.
       ('bank', null, true),
-      ('course', null, false),
+      ('course', null, true), // "kurs, ders": the draft sense matching Wiktionary
     ]) {
       final common = d.commonMeaning(lemma);
       expect(common.tr, isNotNull, reason: lemma);
@@ -56,16 +56,16 @@ void main() {
       if (ch != null) expect(ch.options.toSet().length, 4, reason: lemma);
     }
     // ft's first meaning (DictDb.sourcePolicy); the AI draft said "boyunca, baştan sona".
-    expect(d.commonMeaning('through').tr, 'boyunca');
-    expect(d.commonMeaning('except').tr, 'dışında, hariç'); // ft order; the AI draft said "hariç, dışında"
-    // KNOWN WEAKNESS (reported): ft's first meaning of course is "mecra"; the AI draft's
-    // "kurs, ders" reads better but is unreviewed. It is only graded on a card with no sentence.
-    expect(d.commonMeaning('course').tr, 'mecra');
+    expect(d.commonMeaning('through').tr, 'boyunca, baştan sona'); // the draft sense matching Wiktionary
+    expect(d.commonMeaning('except').tr, 'hariç, dışında'); // the draft sense matching Wiktionary (ft: "dışında, hariç")
+    // Fixed: ft's first meaning of course was "mecra"; the AI draft's "kurs, ders" matches
+    // Wiktionary (tools/own_dict/fixes/wiktionary_agree.py) and now leads.
+    expect(d.commonMeaning('course').tr, 'kurs, ders');
     expect(d.commonMeaning('bank').tr, contains('banka'));
     // A meaning the AI service gave for the sentence does not replace the
     // dictionary's common meaning, and does not make it graded.
     u.setContextAi('course', golf, 'saha, golf sahası');
-    expect(ReviewQuiz(d, u, rnd: Random(1)).answerFor(saved('course', golf)).tr, 'mecra');
+    expect(ReviewQuiz(d, u, rnd: Random(1)).answerFor(saved('course', golf)).tr, 'kurs, ders');
     expect(ReviewQuiz(d, u, rnd: Random(1)).choiceFor(saved('course', golf)), isNull);
   });
 
@@ -74,15 +74,15 @@ void main() {
     const s = 'How often does some crime come to light simply by reason of a bit of unmitigated bungling, '
         'and each tune one asks oneself the question: If this hadn\'t been bungled, would anyone ever have known?';
     final q = ReviewQuiz(d, u, rnd: Random(2));
-    // ft's first meaning (DictDb.sourcePolicy); the AI draft said "sadece, yalnızca".
-    expect(q.answerFor(saved('simply', s)).tr, 'sadece');
+    // The AI draft's "sadece, yalnızca" matches Wiktionary and leads (ft said "sadece").
+    expect(q.answerFor(saved('simply', s)).tr, 'sadece, yalnızca');
     // Task 6A gave the meaning "and nothing more" its Turkish "sadece, yalnızca": the context picker now finds that
     // meaning with the saved Turkish in this sentence, so the card is graded (before, it was shown only).
     expect(q.choiceFor(saved('simply', s)), isNotNull);
     // No sentence: "sadece" is in the human translations of the word's example sentences.
     final trEn = TrEnDict(sqlite3.open('assets/tr_en.db', mode: OpenMode.readOnly));
     final ch = ReviewQuiz(d, u, rnd: Random(2), trEn: trEn).choiceFor(saved('simply', null))!;
-    expect(ch.right, 'sadece');
+    expect(ch.right, 'sadece, yalnızca');
     expect(ch.options.toSet().length, 4);
   });
 

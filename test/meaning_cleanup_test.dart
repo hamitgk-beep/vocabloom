@@ -65,8 +65,35 @@ void main() {
     expect(_words(d.lookup('million').trFreeDict), contains('milyon'));
   });
 
+  group('wiktionary agree', wiktionaryAgreeTests);
+
   test('byUse keeps the order of senses it has no counts for', () {
     final s = d.lookup('zzzz-not-a-word').senses;
     expect(d.byUse('zzzz-not-a-word', s), s);
+  });
+}
+
+/// Draft senses whose Turkish matches Wiktionary (tools/own_dict/fixes/wiktionary_agree.py):
+/// shown first and labelled, never counted as a person's check.
+void wiktionaryAgreeTests() {
+  late DictDb d;
+  setUpAll(() => d = _open());
+
+  test('"when": the matching draft sense leads, labelled; the rest stay drafts', () {
+    final own = d.ownSenses('when');
+    expect(own.first.tr, 'ne zaman');
+    expect(own.every((o) => o.wk), isTrue);
+    expect(d.lookup('when').trFreeDict.first, 'ne zaman');
+    expect(d.draftSenses('when').map((o) => o.tr), contains('-dığında, -dığı zaman'));
+    expect(d.ownTier('when'), SourceTier.draft);
+  });
+
+  test('a sense with "wk" is checked but not a verified contribution', () {
+    final t = DictDb.tiered([
+      {'tr': 'gelmek', 'wk': 1},
+      {'tr': 'meni'},
+    ], false, 'w:test');
+    expect([for (final x in t) x.$3], [false, true]);
+    expect(DictDb.wiktionaryChecked(t.first.$2), isTrue);
   });
 }

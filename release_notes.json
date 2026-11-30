@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "dictionary-wiktionary-checked",
+      "area": "dictionary",
+      "tr": "En sık 5.000 kelimenin 2.659'unda, Wiktionary ile uyuşan kendi anlamlarımız artık ilk sırada ve \"Wiktionary ile uyumlu\" etiketiyle görünüyor (ör. course: \"kurs, ders\", sound: \"ses\"). Uyuşmayan taslak anlamlar eskisi gibi kapalı \"doğrulanmamış\" bölümde duruyor.",
+      "en": "For 2,659 of the 5,000 most common words, our own meanings that match Wiktionary now come first, labelled \"Matches Wiktionary\" (e.g. course: \"kurs, ders\", sound: \"ses\"). Draft meanings that do not match stay in the closed \"unverified\" section."
+    },
+    {
       "id": "dictionary-meaning-cleanup",
       "area": "dictionary",
       "tr": "Kelime anlamlarındaki yanlış, eskimiş ve kaba karşılıklar temizlendi: \"when\" artık \"haçan\" demiyor, \"behind\" kaba bir anlam göstermiyor, en sık 5.000 kelimenin 662'sinden kimsenin kullanmadığı Osmanlıca, lehçe ya da kaba karşılıklar çıkarıldı. Bir kelimenin diğer anlamları artık en çok kullanılandan başlıyor (\"be\": berilyum değil \"olmak\", \"come\": \"gelmek\").",
