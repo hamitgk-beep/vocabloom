@@ -98,6 +98,9 @@ def main(db_path, out_path, freq_path=None):
         out_s = []
         covered = set()
         for i, s in enumerate(senses):
+            # Hamit already decided it (tools/own_dict/review/apply_review.py).
+            if s.get('rv') or s.get('rej'):
+                continue
             ts = terms(str(s.get('tr', '')))
             why = []
             for t in ts:
@@ -116,10 +119,11 @@ def main(db_path, out_path, freq_path=None):
             name = s.get('pos') == 'özel isim' or str(s.get('tr', ''))[:1].isupper()
             verdict = 'flag' if why else ('agree' if hits and not name else 'unknown')
             out_s.append({'i': i, 'pos': s.get('pos', ''), 'tr': s.get('tr', ''), 'en': s.get('en', ''),
-                          'ex': s.get('ex', ''), 'v': verdict, 'why': why, 'wk': sorted(set(hits))[:4]})
+                          'ex': s.get('ex', ''), 'ex_tr': s.get('ex_tr', ''), 'v': verdict, 'why': why, 'wk': sorted(set(hits))[:4]})
         # Wiktionary senses with Turkish that no draft sense covers.
         missing = []
-        for e in entries:
+        # A word Hamit reviewed had its missing senses offered already.
+        for e in ([] if any(s.get('rv') or s.get('rej') for s in senses) else entries):
             first = [x['g'] for x in e['s'][:3] if not set(x['t']) & {'archaic', 'obsolete', 'rare', 'dated', 'vulgar'}]
             for g in first:
                 ts = [low(t['w']) for t in e['tr'] if t['s'] and (t['s'][:40].lower() in g.lower() or g.lower()[:40] in t['s'].lower())]
