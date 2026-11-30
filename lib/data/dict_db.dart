@@ -8,6 +8,7 @@ import 'package:sqlite3/sqlite3.dart';
 import '../l10n.dart';
 import '../nlp/text.dart';
 import 'contrib_verified.dart';
+import 'review_verified.dart';
 
 class Sense {
   final int synId;
@@ -59,7 +60,7 @@ Map<String, String> get posNames => uiEnglish
 /// [WordInfo.trFreeDict]) come from Wiktionary and damdafayton/eng-tur-dictionary
 /// (tools/main_meanings.py); WordNet gives English senses and base forms.
 class DictDb {
-  static const _version = '39';
+  static const _version = '40';
 
   /// Version of the bundled dictionary; part of the context-meaning cache
   /// keys and of the "wrong meaning" reports.
@@ -190,6 +191,10 @@ class DictDb {
   /// word (own_word "wk": 1). Checked, but by a source, not by a person.
   static bool wiktionaryChecked(Map s) => s['wk'] == 1;
 
+  /// An AI draft sense Hamit checked in a review workbook ("rv": 1), proved by
+  /// [reviewVerified] holding the same Turkish (tools/own_dict/review/apply_review.py).
+  static bool personReviewed(Map s, String key) => s['rv'] == 1 && reviewVerified[key] == s['tr'];
+
   /// A row of own_word / own_expr is a verified contribution: the user checked it.
   static bool verifiedRow(Object? reviewed, Object? status) => reviewed == 1 && status != 'ai_draft_unreviewed';
 
@@ -205,6 +210,8 @@ class DictDb {
     final out = <(int, Map<String, dynamic>, bool)>[];
     for (var i = 0; i < senses.length; i++) {
       final s = (senses[i] as Map).cast<String, dynamic>();
+      // Hamit marked it wrong (tools/own_dict/review/apply_review.py): never shown or used.
+      if (s['rej'] == 1) continue;
       if (!sourcePolicy || rowVerified) {
         out.add((i, s, false));
         continue;
@@ -212,7 +219,7 @@ class DictDb {
       // Its Turkish matches a Wiktionary translation of the word
       // (tools/own_dict/fixes/wiktionary_agree.py): shown as a checked meaning,
       // labelled "matches Wiktionary" ([wiktionaryChecked]), never as the user's.
-      if (s['wk'] == 1) {
+      if (s['wk'] == 1 || personReviewed(s, '$key#$i')) {
         out.add((i, s, false));
         continue;
       }
@@ -227,7 +234,15 @@ class DictDb {
       final rest = [for (final t in '${s['tr']}'.split(RegExp('[,;]'))) if (t.trim().isNotEmpty && !mine.contains(n(t))) t.trim()];
       if (rest.isNotEmpty) out.add((i, {...s, 'tr': rest.join(', '), 'src': null, 'more': null}, true));
     }
-    return out;
+    if (!sourcePolicy || rowVerified) return out;
+    // Senses matching Wiktionary come first: they are the word's usual
+    // meanings. Hamit's review checked the uncertain ones, often rarer
+    // ("still": "hâlâ" before the reviewed "hareketsiz"). Order is kept within each group.
+    return [
+      for (final x in out) if (!x.$3 && x.$2['wk'] == 1) x,
+      for (final x in out) if (!x.$3 && x.$2['wk'] != 1) x,
+      for (final x in out) if (x.$3) x,
+    ];
   }
 
   late final bool _ownHasReview = _hasOwnWord &&
@@ -296,9 +311,13 @@ class DictDb {
             // A draft row's checked senses are meanings users added to it
             // ("book": "sarı kart göstermek"): kept, after the dictionary's
             // own first meanings rather than in their place.
-            // Senses matching Wiktionary lead ("when": ne zaman); the
-            // user-added ones keep their place after the dictionary's.
-            final wk = [for (final s in all) if (!s.$3 && wiktionaryChecked(s.$2)) '${s.$2['tr']}'];
+            // Senses matching Wiktionary or checked in Hamit's review lead
+            // ("when": ne zaman, -dığında); the user-added ones keep their
+            // place after the dictionary's.
+            final wk = [
+              for (final s in all)
+                if (!s.$3 && (wiktionaryChecked(s.$2) || personReviewed(s.$2, 'w:$lemma#${s.$1}'))) '${s.$2['tr']}',
+            ];
             tr = [...wk, ...keep.where((t) => !wk.contains(t))];
             added = [for (final t in checked) if (!wk.contains(t)) t];
           }

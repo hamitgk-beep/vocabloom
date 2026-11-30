@@ -66,6 +66,7 @@ void main() {
   });
 
   group('wiktionary agree', wiktionaryAgreeTests);
+  group('Hamit review', reviewTests);
 
   test('byUse keeps the order of senses it has no counts for', () {
     final s = d.lookup('zzzz-not-a-word').senses;
@@ -79,12 +80,11 @@ void wiktionaryAgreeTests() {
   late DictDb d;
   setUpAll(() => d = _open());
 
-  test('"when": the matching draft sense leads, labelled; the rest stay drafts', () {
+  test('"when": the matching draft sense leads, labelled', () {
     final own = d.ownSenses('when');
     expect(own.first.tr, 'ne zaman');
-    expect(own.every((o) => o.wk), isTrue);
+    expect(own.first.wk, isTrue);
     expect(d.lookup('when').trFreeDict.first, 'ne zaman');
-    expect(d.draftSenses('when').map((o) => o.tr), contains('-dığında, -dığı zaman'));
     expect(d.ownTier('when'), SourceTier.draft);
   });
 
@@ -95,5 +95,45 @@ void wiktionaryAgreeTests() {
     ], false, 'w:test');
     expect([for (final x in t) x.$3], [false, true]);
     expect(DictDb.wiktionaryChecked(t.first.$2), isTrue);
+  });
+}
+
+/// Hamit's review of the uncertain draft senses (tools/own_dict/review/apply_review.py,
+/// tools/own_dict/review/hamit_inceleme_parti1.xlsx).
+void reviewTests() {
+  late DictDb d;
+  setUpAll(() => d = _open());
+
+  test('"when": the corrected conjunction sense is checked, not a draft, and not labelled Wiktionary', () {
+    final own = d.ownSenses('when');
+    final c = own.firstWhere((o) => o.tr == '-dığında, -dığı sırada');
+    expect(c.wk, isFalse);
+    expect(d.draftSenses('when').map((o) => o.tr), isNot(contains('-dığında, -dığı zaman')));
+    expect(d.lookup('when').trFreeDict, contains('-dığında, -dığı sırada'));
+  });
+
+  test('senses marked wrong are never shown ("a": angstrom, adenin, amper)', () {
+    final all = [
+      ...d.ownSenses('a').map((o) => o.tr),
+      ...d.draftSenses('a').map((o) => o.tr),
+      ...d.lookup('a').trFreeDict,
+      ...d.lookup('a').trDraft,
+    ].join(', ').toLowerCase();
+    for (final bad in ['angstrom', 'adenin', 'amper']) {
+      expect(all, isNot(contains(bad)));
+    }
+  });
+
+  test('part of speech fixed from Hamit\'s note ("hard": zarf)', () {
+    expect(d.ownSenses('hard').where((o) => o.pos == 'zarf'), isNotEmpty);
+  });
+
+  test('a reviewed sense counts only while its Turkish is the one Hamit checked', () {
+    final t = DictDb.tiered([
+      {'tr': 'ne zaman', 'wk': 1},
+      {'tr': 'başka bir şey', 'rv': 1},
+      {'tr': 'yanlış', 'rej': 1},
+    ], false, 'w:when');
+    expect([for (final x in t) (x.$1, x.$3)], [(0, false), (1, true)]);
   });
 }

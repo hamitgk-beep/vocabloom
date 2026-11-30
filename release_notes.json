@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "dictionary-review-batch-1",
+      "area": "dictionary",
+      "tr": "En sık kelimelerden 228'inin belirsiz anlamları elle incelendi: 710 anlam onaylandı ya da düzeltildi, 117 eksik anlam eklendi, 7 yanlış anlam kaldırıldı (ör. \"when\": \"-dığında, -dığı sırada\"; \"a\" artık angstrom ya da amper demiyor). Onaylanan anlamlar taslak bölümünden çıkıp kelimenin anlamları arasına geçti.",
+      "en": "The uncertain meanings of 228 of the most common words were reviewed by hand: 710 meanings were confirmed or corrected, 117 missing meanings added and 7 wrong ones removed (e.g. \"when\": \"-dığında, -dığı sırada\"; \"a\" no longer says angstrom or ampere). Reviewed meanings moved out of the draft section into the word's meanings."
+    },
+    {
       "id": "dictionary-wiktionary-checked",
       "area": "dictionary",
       "tr": "En sık 5.000 kelimenin 2.659'unda, Wiktionary ile uyuşan kendi anlamlarımız artık ilk sırada ve \"Wiktionary ile uyumlu\" etiketiyle görünüyor (ör. course: \"kurs, ders\", sound: \"ses\"). Uyuşmayan taslak anlamlar eskisi gibi kapalı \"doğrulanmamış\" bölümde duruyor.",

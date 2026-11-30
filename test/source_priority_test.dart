@@ -109,14 +109,28 @@ void main() {
   group('word search and the word panel data', () {
     // Draft senses whose Turkish matches Wiktionary ("wk", tools/own_dict/fixes/wiktionary_agree.py)
     // lead and are labelled; every other draft sense is still only a suggestion.
-    test('still: the sense matching Wiktionary leads, the other drafts are only suggestions', () {
+    test('cold: the sense matching Wiktionary leads, the other drafts are only suggestions', () {
+      final i = d.lookup('cold');
+      expect(i.trFreeDict.first, 'soğuk');
+      expect(i.trFreeDict, containsAll(_ft(d, 'cold')));
+      expect(i.trDraft, contains('bayat, soğumuş'));
+      expect(d.ownSenses('cold').every((s) => s.wk), isTrue);
+      expect(d.draftSenses('cold').map((s) => s.tr), contains('bayat, soğumuş'));
+      expect(app.shortMeaning('cold'), contains('soğuk'));
+    });
+
+    // Hamit's review (tools/own_dict/review/apply_review.py) checked every other
+    // "still" sense: they are no longer drafts, and come after the Wiktionary-matching ones.
+    test('still: the Wiktionary-matching senses lead, then the senses Hamit checked; no drafts left', () {
       final i = d.lookup('still');
       expect(i.trFreeDict.first, 'hâlâ, hâlen, yine de');
       expect(i.trFreeDict, containsAll(_ft(d, 'still')));
-      expect(i.trDraft.first, 'hareketsiz, durgun');
-      expect(d.ownSenses('still').map((s) => s.tr), ['hâlâ, hâlen, yine de', 'yine de, buna rağmen']);
-      expect(d.ownSenses('still').every((s) => s.wk), isTrue);
-      expect(d.draftSenses('still').first.tr, 'hareketsiz, durgun');
+      expect(i.trDraft, isEmpty);
+      final own = d.ownSenses('still');
+      expect(own.take(2).map((s) => s.tr), ['hâlâ, hâlen, yine de', 'yine de, buna rağmen']);
+      expect(own.map((s) => s.tr), contains('hareketsiz, kıpırdamadan'));
+      expect(own.skip(2).every((s) => !s.wk), isTrue, reason: 'a person checked them, not Wiktionary');
+      expect(d.draftSenses('still'), isEmpty);
       expect(app.shortMeaning('still'), contains('hâlâ'));
     });
 
@@ -135,17 +149,17 @@ void main() {
     });
 
     test('a meaning the user contributed inside an AI draft row is verified', () {
-      // tools/contrib/apply.py added it to the draft row with src "storilex".
-      expect(d.ownSenses('book').map((s) => s.tr), contains('sarı kart göstermek, ceza yazmak'));
-      expect(d.ownSenses('book').where((s) => !s.wk).map((s) => s.tr), ['sarı kart göstermek, ceza yazmak']);
+      // tools/contrib/apply.py added it to the draft row with src "storilex";
+      // Hamit's review then corrected it ("ceza yazmak" → "ihtar vermek").
+      expect(d.ownSenses('book').map((s) => s.tr), contains('sarı kart göstermek, ihtar vermek'));
       // It is a meaning added to the row, not the word's first one: it is kept
       // (not hidden), after the dictionary's own first meanings (the Wiktionary-matching "kitap" leads).
       final tr = d.lookup('book').trFreeDict;
       expect(tr.first, 'kitap');
       expect(tr, containsAll(_ft(d, 'book')));
-      expect(tr.last, 'sarı kart göstermek, ceza yazmak');
+      expect(tr.indexOf('sarı kart göstermek, ihtar vermek'), greaterThan(tr.indexOf('kitap')));
       expect(d.commonMeaning('book').tr, contains('kitap'));
-      expect(d.draftSenses('book').map((s) => s.tr), isNot(contains('sarı kart göstermek, ceza yazmak')));
+      expect(d.draftSenses('book').map((s) => s.tr), isNot(contains('sarı kart göstermek, ihtar vermek')));
     });
 
     test('English and Turkish search lists do not depend on the policy', () {
@@ -171,9 +185,9 @@ void main() {
 
     test('policy off gives exactly the order before it (AI draft first)', () {
       final off = _open(policy: false);
-      expect(off.lookup('still').trFreeDict.first, 'hareketsiz, durgun');
+      expect(off.lookup('still').trFreeDict.first, 'hareketsiz, kıpırdamadan');
       expect(off.lookup('still').trDraft, isEmpty);
-      expect(off.ownSenses('still').first.tr, 'hareketsiz, durgun');
+      expect(off.ownSenses('still').first.tr, 'hareketsiz, kıpırdamadan');
       expect(off.lookup('nationally').trFreeDict, ['ulusça', 'ulusal olarak']);
     });
   });
@@ -495,8 +509,9 @@ void main() {
     });
 
     test('wrong options never repeat any meaning of the word, drafts included', () {
-      final ch = ReviewQuiz(d, user, rnd: Random(3), trEn: trEn, senses: app.senses).choiceFor(saved('still', null, null))!;
-      final drafts = d.draftSenses('still').expand((s) => s.tr.split(RegExp('[,;]'))).map((t) => t.trim()).toSet();
+      final ch = ReviewQuiz(d, user, rnd: Random(3), trEn: trEn, senses: app.senses).choiceFor(saved('cold', null, null))!;
+      final drafts = d.draftSenses('cold').expand((s) => s.tr.split(RegExp('[,;]'))).map((t) => t.trim()).toSet();
+      expect(drafts, isNotEmpty);
       for (final o in ch.options.where((o) => o != ch.right)) {
         expect(o.split(RegExp('[,;]')).map((t) => t.trim()).any(drafts.contains), isFalse, reason: o);
       }
@@ -581,17 +596,17 @@ void main() {
   });
 
   group('panels', () {
-    testWidgets('word panel: still shows hâlâ; the drafts are closed and labelled', (tester) async {
-      await _pump(tester, WordPanel(app: app, surface: 'still'));
-      expect(find.text('hâlâ, hâlen, yine de'), findsWidgets);
+    testWidgets('word panel: cold shows soğuk; the drafts are closed and labelled', (tester) async {
+      await _pump(tester, WordPanel(app: app, surface: 'cold'));
+      expect(find.text('soğuk'), findsWidgets);
       expect(find.textContaining('Wiktionary ile uyumlu'), findsWidgets);
       expect(find.textContaining('Doğrulanmamış AI önerileri'), findsOneWidget);
       // Closed: the draft meanings are not on screen until the section is opened.
-      expect(find.text('hareketsiz, durgun'), findsNothing);
+      expect(find.text('bayat, soğumuş'), findsNothing);
       await tester.ensureVisible(find.byKey(const ValueKey('unverified-ai-toggle')));
       await tester.tap(find.byKey(const ValueKey('unverified-ai-toggle')));
       await tester.pump();
-      expect(find.text('hareketsiz, durgun'), findsOneWidget);
+      expect(find.text('bayat, soğumuş'), findsOneWidget);
       expect(find.byKey(const ValueKey('unverified-ai-note')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
