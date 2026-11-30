@@ -59,7 +59,7 @@ Map<String, String> get posNames => uiEnglish
 /// [WordInfo.trFreeDict]) come from Wiktionary and damdafayton/eng-tur-dictionary
 /// (tools/main_meanings.py); WordNet gives English senses and base forms.
 class DictDb {
-  static const _version = '37';
+  static const _version = '38';
 
   /// Version of the bundled dictionary; part of the context-meaning cache
   /// keys and of the "wrong meaning" reports.
@@ -462,6 +462,27 @@ class DictDb {
     if (!_hasWfd) return null;
     final r = db.select('SELECT w.json FROM fam f JOIN famg g ON g.id=f.gid JOIN wfd w ON w.root=g.root WHERE f.word=?', [lemma]);
     return r.isEmpty ? null : r.first.columnAt(0) as String;
+  }
+
+  late final bool _hasSfreq =
+      db.select("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sfreq'").isNotEmpty;
+
+  /// [senses] of [lemma], the ones people use most first: how often SemCor saw
+  /// each WordNet sense of the word (table sfreq, tools/own_dict/fixes/meaning_cleanup.py).
+  /// Senses with the same count keep their order. Without the table: unchanged.
+  /// "behind": "geride, arkada" (adverb, 3) before "popo, kıç" (noun, 1).
+  List<Sense> byUse(String lemma, List<Sense> senses) {
+    if (!_hasSfreq || senses.length < 2) return senses;
+    final n = {
+      for (final r in db.select('SELECT syn_id, n FROM sfreq WHERE lemma = ?', [lemma])) r.columnAt(0) as int: r.columnAt(1) as int,
+    };
+    if (n.isEmpty) return senses;
+    final order = [for (var i = 0; i < senses.length; i++) i]
+      ..sort((a, b) {
+        final c = (n[senses[b].synId] ?? 0).compareTo(n[senses[a].synId] ?? 0);
+        return c != 0 ? c : a.compareTo(b);
+      });
+    return [for (final i in order) senses[i]];
   }
 
   final Map<String, Set<String>> _lemmaPosCache = {};

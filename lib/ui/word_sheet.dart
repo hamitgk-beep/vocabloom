@@ -478,7 +478,7 @@ class _WordPanelState extends State<WordPanel> {
     } else {
       // No own entry: WordNet meanings that have Turkish, then the plain list.
       final shownTr = card ? sense!.tr : _trMain;
-      for (final x in info.senses.take(12)) {
+      for (final x in app.dict.byUse(lemma, info.senses).take(12)) {
         if (x.tr.isEmpty) continue;
         final t = x.tr.take(3).join(', ');
         if (t == shownTr) continue;

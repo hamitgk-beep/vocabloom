@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "dictionary-meaning-cleanup",
+      "area": "dictionary",
+      "tr": "Kelime anlamlarındaki yanlış, eskimiş ve kaba karşılıklar temizlendi: \"when\" artık \"haçan\" demiyor, \"behind\" kaba bir anlam göstermiyor, en sık 5.000 kelimenin 662'sinden kimsenin kullanmadığı Osmanlıca, lehçe ya da kaba karşılıklar çıkarıldı. Bir kelimenin diğer anlamları artık en çok kullanılandan başlıyor (\"be\": berilyum değil \"olmak\", \"come\": \"gelmek\").",
+      "en": "Wrong, outdated and vulgar Turkish meanings were cleaned up: \"when\" no longer says \"haçan\", \"behind\" no longer shows a vulgar meaning, and Ottoman, dialect or vulgar words nobody needs were removed from 662 of the 5,000 most common words. A word's other meanings now start with the most used one (\"be\": \"olmak\", not beryllium; \"come\": \"gelmek\")."
+    },
+    {
       "id": "library-checked-readings-6a",
       "area": "reader",
       "tr": "Uygulamayla gelen hikâyelerde kelimeye dokununca çıkan anlam artık tek tek kontrol edilmiş anlam: 309 hikâyenin bütün cümleleri okunup düzeltildi. \"king\", \"boy\", \"man\" gibi kelimelerin anlamı artık çıkıyor; \"carried the princess on his back\" gibi cümleler yanlışlıkla \"carry on\" olarak okunmuyor. Kütüphaneye 10 yeni klasik kitap eklendi (Anne of Avonlea, The Prince and the Pauper, Ozma of Oz ve diğerleri).",

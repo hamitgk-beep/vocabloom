@@ -1,0 +1,996 @@
+table	key	term	reason	detail
+ft	abandon	tabiilik	rare	tr_hits=1
+ft	abandon	tehire salmak	rare	tr_hits=0
+ft	ability	istidat	rare	tr_hits=17
+ft	able	istidatlı	rare	tr_hits=7
+ft	aboard	binikte	rare	tr_hits=0
+ft	about	doğrusunda	rare	tr_hits=14
+ft	about	baresinde	rare	tr_hits=0
+ft	about	muhiten	rare	tr_hits=0
+ft	above	fevkine	rare	tr_hits=1
+ft	abroad	hariçte	rare	tr_hits=17
+ft	abroad	harice	rare	tr_hits=7
+ft	absence	gaybubet	rare	tr_hits=4
+ft	absolute	saltık	rare	tr_hits=2
+ft	absurd	cefenk	rare	tr_hits=0
+ft	abuse	tanlamak	rare	tr_hits=7
+ft	abuse	abrını almak	rare	tr_hits=0
+ft	abuse	pis reftar etmek	rare	tr_hits=1
+ft	abuse	göbüt yanaşmak	rare	tr_hits=0
+ft	abuse	sövgü	rare	tr_hits=9
+ft	abuse	tanlak	rare	tr_hits=0
+ft	abuse	tahkir	rare	tr_hits=17
+ft	abuse	suiistifade	rare	tr_hits=0
+ft	accent	hususiyle nazara çarptırmak	rare	tr_hits=0
+ft	accept	ahzetmek	rare	tr_hits=0
+ft	accept	razılaşmak	rare	tr_hits=0
+ft	access	duhul	rare	tr_hits=9
+ft	accidentally	ittifaken	rare	tr_hits=0
+ft	accidentally	gözlenilmeden	rare	tr_hits=0
+ft	accompany	müşayaat etmek	rare	tr_hits=0
+ft	accomplish	husule getirmek	rare	tr_hits=0
+ft	accomplish	itmam etmek	rare	tr_hits=0
+ft	accomplished	başa çattırılmış	rare	tr_hits=0
+ft	accurate	sahih	rare	tr_hits=9
+ft	accurate	yanlışsız	rare	tr_hits=11
+ft	accused	müddeaaleyh	rare	tr_hits=0
+ft	accused	mukassir	rare	tr_hits=0
+ft	accused	taksirkâr	rare	tr_hits=0
+ft	accustomed	meluf	rare	tr_hits=0
+ft	ache	veca	rare	tr_hits=10
+ft	acid	turşuluk	rare	tr_hits=17
+ft	acid	tünt	rare	tr_hits=0
+ft	acquaintance	tanışlık	rare	tr_hits=0
+ft	acquaintance	ülfet	rare	tr_hits=0
+ft	acquired	akize	rare	tr_hits=0
+ft	acquired	müktesep	rare	tr_hits=2
+ft	across	haçvari olarak	rare	tr_hits=0
+ft	across	köndelen	rare	tr_hits=0
+ft	across	arkırı	rare	tr_hits=0
+ft	acting	muvakkati vazife ifa eden	rare	tr_hits=0
+ft	actor	mukallit	rare	tr_hits=1
+ft	actually	filhakika	rare	tr_hits=10
+ft	actually	halihazırki devirde	rare	tr_hits=0
+ft	adapt	uygunlaştırmak	rare	tr_hits=3
+ft	adapt	asanlaştırmak	rare	tr_hits=0
+ft	admission	duhul	rare	tr_hits=9
+ft	admit	ahzetmek	rare	tr_hits=0
+ft	adopt	imtisal etmek	rare	tr_hits=0
+ft	adopt	evlatlığa götürmek	rare	tr_hits=4
+ft	adopt	evlatlığa kabul etmek	rare	tr_hits=4
+ft	adorable	tapınılır	rare	tr_hits=5
+ft	adore	perestiş etmek	rare	tr_hits=1
+ft	adulteress	orospu	vulgar	
+ft	adultery	orospuluk	vulgar	
+ft	advance	derpiş etmek	rare	tr_hits=0
+ft	advanced	kabakçıl	rare	tr_hits=0
+ft	advanced	müterakki	rare	tr_hits=0
+ft	adventure	sermayei ticaret hissesi	rare	tr_hits=0
+ft	advice	geneş	rare	tr_hits=0
+ft	afford	yağdayı el vermek	rare	tr_hits=0
+ft	afraid	havfetmek	rare	tr_hits=0
+ft	after	badehu	rare	tr_hits=0
+ft	after	geriki	rare	tr_hits=8
+ft	afternoon	günortadan akşama dek olan vakit	rare	tr_hits=0
+ft	afterwards	badehu	rare	tr_hits=0
+ft	again	tekraren	rare	tr_hits=5
+ft	again	kaytadan	rare	tr_hits=0
+ft	against	hilafına	rare	tr_hits=3
+ft	against	hilafında	rare	tr_hits=3
+ft	age	ihtiyarlatmak	rare	tr_hits=2
+ft	age	yıllandırmak	rare	tr_hits=15
+ft	agent	vasıtacı	rare	tr_hits=0
+ft	aggressive	tecavüzkâr	rare	tr_hits=0
+ft	ago	bundan mukaddem	rare	tr_hits=2
+ft	agree	kavletmek	rare	tr_hits=0
+ft	agree	razılaşmak	rare	tr_hits=0
+ft	agree	muvafık gelmek	rare	tr_hits=4
+ft	agree	tevaffuk etmek	rare	tr_hits=0
+ft	agreement	kavil	rare	tr_hits=3
+ft	agreement	razılık	rare	tr_hits=1
+ft	agreement	saziş	rare	tr_hits=0
+ft	ah	diriğ	rare	tr_hits=0
+ft	ahead	kabakta	rare	tr_hits=15
+ft	aid	kömek	rare	tr_hits=0
+ft	aim	maksut	rare	tr_hits=8
+ft	air	yalpı yağday	rare	tr_hits=0
+ft	air	havalandırarak kurutmak	rare	tr_hits=2
+ft	alarm	havf	rare	tr_hits=5
+ft	alarm	tahvif etmek	rare	tr_hits=0
+ft	alarm	ihafe etmek	rare	tr_hits=0
+ft	alive	berhayat	rare	tr_hits=0
+ft	all	hamısı	rare	tr_hits=0
+ft	allow	cevaz vermek	rare	tr_hits=3
+ft	alphabet	elifba	rare	tr_hits=0
+ft	also	hemçinin	rare	tr_hits=0
+ft	alternative	seçimli	rare	tr_hits=12
+ft	although	karamazdan	rare	tr_hits=0
+ft	always	hemişe	rare	tr_hits=4
+ft	amateur	heveskâr	rare	tr_hits=3
+ft	amazing	hayretamiz	rare	tr_hits=0
+ft	amazing	füsunkâr	rare	tr_hits=0
+ft	ambulance	tacilî yardım	rare	tr_hits=0
+ft	anger	hiddetlendirmek	rare	tr_hits=9
+ft	angrily	gazapla	rare	tr_hits=17
+ft	anus	göt	vulgar	
+ft	anus	göt deliği	vulgar	
+ft	anxious	narahat	rare	tr_hits=0
+ft	anybody	allakim	rare	tr_hits=0
+ft	apart	bağsız	rare	tr_hits=10
+ft	appetite	iştiha	rare	tr_hits=6
+ft	appointment	tayinat	rare	tr_hits=0
+ft	appreciate	(yüksek) kıymetlendirmek	rare	tr_hits=8
+ft	argue	mübahase etmek	rare	tr_hits=0
+ft	argument	mübahase	rare	tr_hits=0
+ft	arm	yetke	rare	tr_hits=3
+ft	armament	yarak	vulgar	
+ft	armour	yarak	vulgar	
+ft	arrive	bir ereğe ulaşmak	rare	tr_hits=1
+ft	article	artikel	rare	tr_hits=4
+ft	ask	hahiş etmek	rare	tr_hits=0
+ft	ass	uzunkulak	rare	tr_hits=0
+ft	assist	kömek etmek	rare	tr_hits=0
+ft	assistance	kömek	rare	tr_hits=0
+ft	assistant	kömekçi	rare	tr_hits=0
+ft	assistant	orunbasar	rare	tr_hits=0
+ft	athletic	atletizmli ilgili	rare	tr_hits=0
+ft	atmosphere	atmofer	rare	tr_hits=2
+ft	atmosphere	gazyuvarı	rare	tr_hits=0
+ft	atmosphere	ihata	rare	tr_hits=1
+ft	atmosphere	şerait	rare	tr_hits=7
+ft	attached	bitişmiş	rare	tr_hits=4
+ft	attempt	ceht	rare	tr_hits=0
+ft	attention	hazırol yağdayı	rare	tr_hits=0
+ft	attractive	celbedici	rare	tr_hits=0
+ft	audience	temaşacılar	rare	tr_hits=0
+ft	author	teşebbüskâr	rare	tr_hits=0
+ft	author	sebepkâr	rare	tr_hits=0
+ft	autumn	payiz	rare	tr_hits=0
+ft	avoid	kuvveden salmak	rare	tr_hits=0
+ft	avoid	ləğvetmek	rare	tr_hits=0
+ft	awake	uyatmak	rare	tr_hits=0
+ft	awkward	yöndemsiz	rare	tr_hits=0
+ft	awkward	nakolay	rare	tr_hits=0
+ft	backed	astarlanmış	rare	tr_hits=2
+ft	background	artyetişim	rare	tr_hits=0
+ft	bakery	çörekhane	rare	tr_hits=0
+ft	balcony	eyvan	rare	tr_hits=3
+ft	ball	taşak	vulgar	
+ft	bang	sikmek	vulgar	
+ft	bang	sikişmek	vulgar	
+ft	barber	tellak	rare	tr_hits=8
+ft	base	özül	rare	tr_hits=11
+ft	base	başlangıç çekidi	rare	tr_hits=3
+ft	based	dayandırılmış	rare	tr_hits=10
+ft	basement	özül	rare	tr_hits=11
+ft	bathroom	hamamhane	rare	tr_hits=0
+ft	beach	çimerlik	rare	tr_hits=0
+ft	bear	dözmek	rare	tr_hits=4
+ft	beat	utmak	rare	tr_hits=2
+ft	beautiful	suluv	rare	tr_hits=0
+ft	bed	serir	rare	tr_hits=0
+ft	bed	çarpayi	rare	tr_hits=1
+ft	bed	orun	rare	tr_hits=19
+ft	before	evveller	rare	tr_hits=3
+ft	beginning	başlangıç çekidi	rare	tr_hits=3
+ft	belief	işanç	rare	tr_hits=0
+ft	believe	işanmak	rare	tr_hits=1
+ft	bent	ibne	vulgar	
+ft	bent	homo	vulgar	
+ft	berk	pezevenk	vulgar	
+ft	betray	satkınlık etmek	rare	tr_hits=0
+ft	biased	tarafgir	rare	tr_hits=7
+ft	biology	yaşambilim	rare	tr_hits=2
+ft	biology	dirimbilim	rare	tr_hits=0
+ft	birth	doğulma	rare	tr_hits=19
+ft	blame	günahlandırmak	rare	tr_hits=0
+ft	blanket	örtük	rare	tr_hits=12
+ft	blind	kavrayışsız	rare	tr_hits=2
+ft	blocked	bloklanmış	rare	tr_hits=3
+ft	blocked	öbeklenmiş	rare	tr_hits=2
+ft	bloom	verimleşmek	rare	tr_hits=1
+ft	boil	kaynama çekidi	rare	tr_hits=3
+ft	bone	sikişmek	vulgar	
+ft	bone	süyek	rare	tr_hits=12
+ft	bone	üstühan	rare	tr_hits=0
+ft	bonk	sikişmek	kept_only_meaning:vulgar	
+ft	bonk	sikiş	kept_only_meaning:vulgar	
+ft	book	alısün rehberi	rare	tr_hits=0
+ft	book	evvelceden sipariş etmek	rare	tr_hits=0
+ft	border	çekara	rare	tr_hits=0
+ft	border	devlet serhaddi	rare	tr_hits=0
+ft	border	hemserhat olmak	rare	tr_hits=0
+ft	boring	darıktırıcı	rare	tr_hits=0
+ft	boring	meraksız	rare	tr_hits=2
+ft	bother	narahat etmek	rare	tr_hits=0
+ft	bother	narahatlık	rare	tr_hits=0
+ft	bound	ciltlenmiş	rare	tr_hits=11
+ft	box	sınalgı	rare	tr_hits=0
+ft	bracelet	kolbak	rare	tr_hits=0
+ft	brave	koçak	rare	tr_hits=1
+ft	brazil	bakkam ağacı	rare	tr_hits=0
+ft	bread	hubz	rare	tr_hits=0
+ft	break	sındırmak	rare	tr_hits=15
+ft	breakfast	ertirlik	rare	tr_hits=0
+ft	breakfast	ertirlik edinmek	rare	tr_hits=0
+ft	bright	dupduru	rare	tr_hits=4
+ft	broken	uyulmamış	rare	tr_hits=2
+ft	brother	aynı türkümün erkek üyesi	rare	tr_hits=0
+ft	building	dikinti	rare	tr_hits=0
+ft	building	inşaatçılık	rare	tr_hits=8
+ft	bum	göt gezdirmek	vulgar	
+ft	bum	işini boktan yapan kimse	vulgar	
+ft	burglar	(ev/dükkân/vb. yaran) oğru	rare	tr_hits=3
+ft	business	kârhane	rare	tr_hits=1
+ft	butt	göt	vulgar	
+ft	butterfly	kepenek	rare	tr_hits=0
+ft	button	düğmelenmek	rare	tr_hits=12
+ft	buy	çirtmek	rare	tr_hits=0
+ft	cage	düşerge	rare	tr_hits=0
+ft	calendar	gündizme	rare	tr_hits=0
+ft	calendar	dallık	rare	tr_hits=0
+ft	call	alısünle arama	rare	tr_hits=0
+ft	calm	sakit	rare	tr_hits=7
+ft	calm	faysallı	rare	tr_hits=0
+ft	calm	sakitleştirmek	rare	tr_hits=0
+ft	camp	düşerge	rare	tr_hits=0
+ft	camp	düşerge yapmak	rare	tr_hits=0
+ft	camp	düşerge salmak	rare	tr_hits=0
+ft	camp	homo	vulgar	
+ft	camp	ibne	vulgar	
+ft	campfire	düşerge ateşi	rare	tr_hits=0
+ft	camping	düşerge yapma	rare	tr_hits=0
+ft	campus	şehircik	rare	tr_hits=0
+ft	campus	birdem şehirciği	rare	tr_hits=0
+ft	campus	birdem hayatı	rare	tr_hits=1
+ft	campus	birdem avlusu	rare	tr_hits=1
+ft	cancel	tehire salmak	rare	tr_hits=0
+ft	candy	kannadı	rare	tr_hits=0
+ft	candy	şirniyat	rare	tr_hits=0
+ft	cap	papak	rare	tr_hits=13
+ft	cap	kalpak	rare	tr_hits=16
+ft	car	kölük	rare	tr_hits=0
+ft	card	karşılaşma bağdarlaması	rare	tr_hits=0
+ft	carefully	usulcacık	rare	tr_hits=4
+ft	case	camadan	rare	tr_hits=15
+ft	cash	nukut	rare	tr_hits=0
+ft	catching	yolukucu	rare	tr_hits=0
+ft	cell	zirizemin	rare	tr_hits=0
+ft	cell	zirzemi	rare	tr_hits=0
+ft	cell	hüceyre	rare	tr_hits=0
+ft	cellar	zirizemin	rare	tr_hits=0
+ft	cellar	zirzemi	rare	tr_hits=0
+ft	centre	merkezleşmek	rare	tr_hits=2
+ft	certain	anık	rare	tr_hits=2
+ft	cesspool	bok çukuru	vulgar	
+ft	chair	sadır	rare	tr_hits=12
+ft	chair	çıngılı sandalye	rare	tr_hits=0
+ft	chairman	sadır	rare	tr_hits=12
+ft	character	ahlaklılık	rare	tr_hits=11
+ft	charge	tenbihlemek	rare	tr_hits=0
+ft	cheap	erzan	rare	tr_hits=0
+ft	cheap	elisıkı	rare	tr_hits=2
+ft	check	tekşirmek	rare	tr_hits=0
+ft	chocolate	itimil	rare	tr_hits=0
+ft	churl	pezevenk	vulgar	
+ft	clean	(hayvan) iç kılganlarını çıkartmak	rare	tr_hits=0
+ft	clean	sakatatını çıkartmak	rare	tr_hits=3
+ft	clear	anık	rare	tr_hits=2
+ft	clock	hızölçer	rare	tr_hits=13
+ft	clock	sögen tutarak süresini ölçmek	rare	tr_hits=0
+ft	cloth	desterhan	rare	tr_hits=0
+ft	clothes	paltar	rare	tr_hits=0
+ft	coast	kızakla kayılabilecek yokuş	rare	tr_hits=1
+ft	cold	meraksız	rare	tr_hits=2
+ft	collecting	devşirici	rare	tr_hits=0
+ft	college	bilimyurdu	rare	tr_hits=0
+ft	colour	tüs	rare	tr_hits=2
+ft	common	yalpı	rare	tr_hits=0
+ft	communication	komünikasyon jüyesi	rare	tr_hits=0
+ft	community	ortaklaşalık	rare	tr_hits=0
+ft	compare	salıştırmak	rare	tr_hits=0
+ft	competition	musabaka	rare	tr_hits=1
+ft	composed	kompoze	rare	tr_hits=2
+ft	composed	sakit	rare	tr_hits=7
+ft	composed	faysallı	rare	tr_hits=0
+ft	composition	bestecilik	rare	tr_hits=12
+ft	conceited	kurumlu	rare	tr_hits=9
+ft	concentrate	deriştirmek	rare	tr_hits=0
+ft	concentrate	derişmek	rare	tr_hits=16
+ft	condition	genel sağlık yağdayı	rare	tr_hits=0
+ft	congratulations	tesenna	rare	tr_hits=0
+ft	conscience	duyunç	rare	tr_hits=0
+ft	conservative	önlemli	rare	tr_hits=3
+ft	constant	direşimli	rare	tr_hits=0
+ft	constant	sebatkâr	rare	tr_hits=17
+ft	construction	dikinti	rare	tr_hits=0
+ft	construction	abatlık	rare	tr_hits=0
+ft	contact	kontaklens	rare	tr_hits=0
+ft	control	tekşirmek	rare	tr_hits=0
+ft	cook	aşpaz	rare	tr_hits=0
+ft	cookie	koğal	rare	tr_hits=0
+ft	cool	salkın	rare	tr_hits=2
+ft	cool	faysallı	rare	tr_hits=0
+ft	cool	serinkanlılık	rare	tr_hits=14
+ft	cool	serinkanlılıkla	rare	tr_hits=10
+ft	cop	sakçı	rare	tr_hits=0
+ft	copy	göçürmek	rare	tr_hits=12
+ft	corner	künç	rare	tr_hits=0
+ft	corner	künç darbesi	rare	tr_hits=0
+ft	correct	yanlışsız	rare	tr_hits=11
+ft	cough	yötelmek	rare	tr_hits=0
+ft	cough	yötel	rare	tr_hits=0
+ft	cough	yötelme	rare	tr_hits=0
+ft	courtesan	kahpe	vulgar	
+ft	crash	batkı	rare	tr_hits=3
+ft	crazy	kuduruk	rare	tr_hits=17
+ft	crazy	kuluduk	rare	tr_hits=0
+ft	credit	nisiye	rare	tr_hits=0
+ft	cross	köndelen	rare	tr_hits=0
+ft	cry	yığlamak	rare	tr_hits=0
+ft	cry	girye etmek	rare	tr_hits=1
+ft	cultural	ekinsel	rare	tr_hits=0
+ft	cure	sağaltım	rare	tr_hits=5
+ft	curiosity	bilseme	rare	tr_hits=0
+ft	custody	himayedarlık	rare	tr_hits=0
+ft	cut	seyrekleştirmek	rare	tr_hits=5
+ft	dad	atacan	rare	tr_hits=5
+ft	dancer	çengi	rare	tr_hits=13
+ft	dancer	köçek	rare	tr_hits=8
+ft	date	temr	rare	tr_hits=8
+ft	defecate	sıçmak	vulgar	
+ft	delay	yubanmak	rare	tr_hits=1
+ft	delay	yubatmak	rare	tr_hits=0
+ft	democracy	demorkasiyle yönetilen ülke	rare	tr_hits=0
+ft	depend	asılı olmaq	rare	tr_hits=0
+ft	depression	çökkünlük	rare	tr_hits=3
+ft	design	josparını çizmek	rare	tr_hits=0
+ft	designer	tasarçizimci	rare	tr_hits=0
+ft	despite	karamazdan	rare	tr_hits=0
+ft	diabolical	boktan	vulgar	
+ft	direct	duraklamadan	rare	tr_hits=9
+ft	discharge	(yarak/ok/vb.) ateşlemek	vulgar	
+ft	dislike	hoşlanmayış	rare	tr_hits=9
+ft	dog	(kurt/tilki/vb.) köpekgillerin erkeği	rare	tr_hits=0
+ft	doodle	sik	vulgar	
+ft	dork	sik	vulgar	
+ft	drama	sınalgı ya da tiyatroda oynanan) oyun	rare	tr_hits=0
+ft	dress	sevp	rare	tr_hits=0
+ft	dress	elbiselik	rare	tr_hits=6
+ft	drink	kimese/neyese içmek	rare	tr_hits=0
+ft	dull	sönükleştirmek	rare	tr_hits=3
+ft	dull	donuklaştırmak	rare	tr_hits=17
+ft	dye	boyanabilmek	rare	tr_hits=6
+ft	early	turfanda	rare	tr_hits=5
+ft	easy	asanlıkla	rare	tr_hits=0
+ft	economy	ekonomik jüye	rare	tr_hits=0
+ft	education	savat	rare	tr_hits=12
+ft	effective	sonuçlandırıcı	rare	tr_hits=1
+ft	electric	çıngıyla ilgili	rare	tr_hits=0
+ft	electric	çıngılık	rare	tr_hits=0
+ft	electric	çıngılı	rare	tr_hits=0
+ft	elevator	götürge	rare	tr_hits=5
+ft	end	bitiş çekidi	rare	tr_hits=3
+ft	end	son çekit	rare	tr_hits=4
+ft	end	uç çekit	rare	tr_hits=4
+ft	engine	kozgaltka	rare	tr_hits=0
+ft	enjoy	feyizyab olmak	rare	tr_hits=0
+ft	enjoy	mezelenmek	rare	tr_hits=0
+ft	entrance	esritmek	rare	tr_hits=0
+ft	era	mebdei tadadı evkat	rare	tr_hits=0
+ft	european	Avrupa sayağı	rare	tr_hits=0
+ft	eve	bosağa	rare	tr_hits=0
+ft	even	engebesiz	rare	tr_hits=3
+ft	ever	haçansa	rare	tr_hits=0
+ft	exact	anık	rare	tr_hits=2
+ft	expert	bilici	rare	tr_hits=9
+ft	expert	başbilen	rare	tr_hits=0
+ft	expert	belet	rare	tr_hits=9
+ft	expert	yüksek ihtisaslı	rare	tr_hits=3
+ft	explain	tavzih vermek	rare	tr_hits=0
+ft	exposed	muhafazasız	rare	tr_hits=5
+ft	extreme	en uzak çekit	rare	tr_hits=4
+ft	fair	hakça	rare	tr_hits=9
+ft	fairly	hakça	rare	tr_hits=9
+ft	fairly	yansızca	rare	tr_hits=4
+ft	fairy	ibne	vulgar	
+ft	faithful	yanlışsız	rare	tr_hits=11
+ft	fall	payiz	rare	tr_hits=0
+ft	falls	çaylan	rare	tr_hits=0
+ft	familiar	belet	rare	tr_hits=9
+ft	familiar	bambılı	rare	tr_hits=0
+ft	family	odbaşı	rare	tr_hits=0
+ft	fan	yelletke	rare	tr_hits=0
+ft	farewell	alahaısmarladık	rare	tr_hits=1
+ft	fashion	istihsal etmek	rare	tr_hits=0
+ft	fat	içyağı	rare	tr_hits=11
+ft	father	müdafaacı	rare	tr_hits=2
+ft	favourite	kayırılan kimse	rare	tr_hits=0
+ft	feces	bok	vulgar	
+ft	feculent	boklu	vulgar	
+ft	feel	duyumsama	rare	tr_hits=14
+ft	feeling	sezim	rare	tr_hits=12
+ft	feeling	dokunum	rare	tr_hits=3
+ft	feeling	duyarlık	rare	tr_hits=17
+ft	few	bir balaca	rare	tr_hits=0
+ft	fickle	kahpe	vulgar	
+ft	fickleness	kahpelik	vulgar	
+ft	fight	kavgacılık ruhu	rare	tr_hits=4
+ft	fill	istiap haddi	rare	tr_hits=1
+ft	fill	istenilen/gereksinilen miktar	rare	tr_hits=0
+ft	fine	yakşı	rare	tr_hits=6
+ft	first	İngiltere'de en yüksek birdem derecesi	rare	tr_hits=1
+ft	fix	boktan durum	vulgar	
+ft	fixing	kuraştırma	rare	tr_hits=0
+ft	flat	düzengâh	rare	tr_hits=0
+ft	flat	gazsız	rare	tr_hits=19
+ft	focus	merkez çekit	rare	tr_hits=4
+ft	focus	bir çekide toplamak	rare	tr_hits=1
+ft	fog	sislenmek	rare	tr_hits=17
+ft	food	akvat	rare	tr_hits=3
+ft	fool	giç	rare	tr_hits=18
+ft	fool	samsık	rare	tr_hits=0
+ft	forgiveness	geçirim	rare	tr_hits=17
+ft	form	ruh yağdayı	rare	tr_hits=0
+ft	freak	garibelik	rare	tr_hits=0
+ft	freak	şıltaklık	rare	tr_hits=0
+ft	freak	edabazlık	rare	tr_hits=0
+ft	freak	giç giç zarafat etmek	rare	tr_hits=0
+ft	freak	şıltaklık etmek	rare	tr_hits=0
+ft	freak	sefihlemek	rare	tr_hits=5
+ft	freak	sarsaklamak	rare	tr_hits=3
+ft	free	bağsız	rare	tr_hits=10
+ft	free	bambılı	rare	tr_hits=0
+ft	friend	tomdaş	rare	tr_hits=0
+ft	fruit	ibne	vulgar	
+ft	fruit	puşt	vulgar	
+ft	funny	kızık	rare	tr_hits=6
+ft	gang	kuldur destesi	rare	tr_hits=1
+ft	garbage	tullantı	rare	tr_hits=0
+ft	gay	homo	vulgar	
+ft	gay	ibne	vulgar	
+ft	general	yalpı	rare	tr_hits=0
+ft	generally	ayrıntısız	rare	tr_hits=2
+ft	generous	eliaçık	rare	tr_hits=14
+ft	glad	hursent	rare	tr_hits=0
+ft	glass	güzgü	rare	tr_hits=1
+ft	glass	piyale	rare	tr_hits=1
+ft	glasses	aynek	rare	tr_hits=0
+ft	going	yol yağdayı	rare	tr_hits=0
+ft	good	yakşı	rare	tr_hits=6
+ft	graduate	birdem mezunu	rare	tr_hits=1
+ft	graduate	hangise kursu/okulu bitirmiş	rare	tr_hits=0
+ft	graduated	taksimatlı	rare	tr_hits=0
+ft	grand	debdebeli	rare	tr_hits=14
+ft	grey	külrengi	rare	tr_hits=3
+ft	group	türkümlere ayırmak	rare	tr_hits=0
+ft	group	türkümlemek	rare	tr_hits=0
+ft	group	türkümleşmek	rare	tr_hits=0
+ft	guard	karakolcu	rare	tr_hits=0
+ft	guess	çamalamak	rare	tr_hits=2
+ft	guess	kestirim	rare	tr_hits=15
+ft	guide	yetekçi	rare	tr_hits=0
+ft	guts	göt	vulgar	
+ft	hammer	çekiçsümüğü	rare	tr_hits=0
+ft	hands	iyelik	rare	tr_hits=17
+ft	happy	yakşı	rare	tr_hits=6
+ft	happy	hursent	rare	tr_hits=0
+ft	hate	ikrah	rare	tr_hits=2
+ft	hate	zehlesi gitmek	rare	tr_hits=0
+ft	heating	ısıtma jüyesi	rare	tr_hits=0
+ft	heavy	salmaklı	rare	tr_hits=0
+ft	height	ana çekit	rare	tr_hits=4
+ft	helicopter	dikuçar	rare	tr_hits=0
+ft	help	kömek etmek	rare	tr_hits=0
+ft	help	kömek	rare	tr_hits=0
+ft	here	bu çekitte	rare	tr_hits=0
+ft	hesitant	ikircikli	rare	tr_hits=12
+ft	hidden	yaşırın	rare	tr_hits=0
+ft	hide	yaşırmak	rare	tr_hits=2
+ft	high	yüksek çekit	rare	tr_hits=4
+ft	home	evde yuapılmış	rare	tr_hits=0
+ft	homeless	yuvasız	rare	tr_hits=9
+ft	homesick	yurtsamış	rare	tr_hits=1
+ft	hospital	keselhane	rare	tr_hits=0
+ft	hospital	ağrıhane	rare	tr_hits=0
+ft	how	handay	rare	tr_hits=10
+ft	huge	pezevenk	vulgar	
+ft	hungry	gürisne	rare	tr_hits=0
+ft	hungry	acıktırıcı	rare	tr_hits=0
+ft	id	altben	rare	tr_hits=2
+ft	identical	bendeş	rare	tr_hits=0
+ft	identical	okşaş	rare	tr_hits=0
+ft	ignorant	bilisiz	rare	tr_hits=0
+ft	ignorant	inceliksiz	rare	tr_hits=8
+ft	illness	sayrılık	rare	tr_hits=0
+ft	illusion	ılgım	rare	tr_hits=0
+ft	image	remiz	rare	tr_hits=1
+ft	imagine	fikirleşmek	rare	tr_hits=1
+ft	impolite	inceliksiz	rare	tr_hits=8
+ft	improving	yenileştirici	rare	tr_hits=0
+ft	influence	sözü geçerlik	rare	tr_hits=2
+ft	innocence	günahsızlık	rare	tr_hits=1
+ft	instant	(yiyecek/vb.) çabuk ve kolay hazırlanabilen	rare	tr_hits=1
+ft	instead	ivazına	rare	tr_hits=0
+ft	interesting	kızık	rare	tr_hits=6
+ft	international	beynelhalk	rare	tr_hits=0
+ft	investigation	istintak	rare	tr_hits=0
+ft	irish	irlandaya ait	rare	tr_hits=1
+ft	irish	irlandaca	rare	tr_hits=1
+ft	irresponsible	bambılı	rare	tr_hits=0
+ft	issue	önemli çekit	rare	tr_hits=4
+ft	italian	italyalı	rare	tr_hits=0
+ft	job	orun	rare	tr_hits=19
+ft	join	birleşme çekidi	rare	tr_hits=3
+ft	joke	kaçırım	rare	tr_hits=2
+ft	jump	tullanmak	rare	tr_hits=1
+ft	junk	boktan şey	vulgar	
+ft	jupiter	Eşekkıran	rare	tr_hits=0
+ft	just	darı darına	rare	tr_hits=0
+ft	key	miftah	rare	tr_hits=0
+ft	kindergarten	balalar bahçesi	rare	tr_hits=0
+ft	kingdom	bitb	rare	tr_hits=1
+ft	law	sakçı	rare	tr_hits=0
+ft	lawyer	aklavcı	rare	tr_hits=0
+ft	lay	sikmek	vulgar	
+ft	leader	yedekçi	rare	tr_hits=1
+ft	lean	söykenmek	rare	tr_hits=0
+ft	light	yüngül	rare	tr_hits=0
+ft	limit	çekara	rare	tr_hits=0
+ft	line	alısün hattı	rare	tr_hits=0
+ft	list	siyahe	rare	tr_hits=0
+ft	list	siyaheye almak	rare	tr_hits=0
+ft	list	siyahe tertip etmek	rare	tr_hits=0
+ft	literally	abartmasız	rare	tr_hits=16
+ft	little	az kemiyet	rare	tr_hits=0
+ft	little	azca	rare	tr_hits=1
+ft	little	balaca	rare	tr_hits=0
+ft	live	çıngıyla yüklü	rare	tr_hits=0
+ft	location	orun	rare	tr_hits=19
+ft	loose	bağsız	rare	tr_hits=10
+ft	loose	başıboşlukla	rare	tr_hits=2
+ft	lost	değerlendirilmemiş	rare	tr_hits=4
+ft	lout	pezevenk	vulgar	
+ft	machine	kılga	rare	tr_hits=0
+ft	machine	kılgayla yapmak	rare	tr_hits=0
+ft	machine	öndürmek	rare	tr_hits=2
+ft	mad	kuluduk	rare	tr_hits=0
+ft	mad	mismis	rare	tr_hits=0
+ft	manager	manajer	rare	tr_hits=10
+ft	march	yürünen mesafe	rare	tr_hits=4
+ft	march	nevruz	rare	tr_hits=14
+ft	mars	Kızılyıldız	rare	tr_hits=2
+ft	material	özdeksel	rare	tr_hits=2
+ft	material	özdek	rare	tr_hits=8
+ft	matter	irinlenmek	rare	tr_hits=0
+ft	meal	desterhan	rare	tr_hits=0
+ft	measure	ölçme jüyesi	rare	tr_hits=0
+ft	meat	yarak	vulgar	
+ft	media	matbuat	rare	tr_hits=0
+ft	member	kılgan	rare	tr_hits=0
+ft	mental	akılsal	rare	tr_hits=6
+ft	mess	selikasızlık	rare	tr_hits=0
+ft	mess	nizamsızlık	rare	tr_hits=1
+ft	mess	katıkaşı	rare	tr_hits=0
+ft	mess	karmakarışıklık	rare	tr_hits=0
+ft	mess	cancal	rare	tr_hits=2
+ft	mess	orduevinin lokanta kısmı	rare	tr_hits=3
+ft	messy	selikasız	rare	tr_hits=0
+ft	messy	çirkli	rare	tr_hits=0
+ft	method	jüye	rare	tr_hits=0
+ft	mild	mutedil	rare	tr_hits=14
+ft	million	pekmen	rare	tr_hits=13
+ft	mind	anlak	rare	tr_hits=6
+ft	mirror	güzgü	rare	tr_hits=1
+ft	miss	darıkmak	rare	tr_hits=0
+ft	monday	düşembe	rare	tr_hits=0
+ft	motor	kozgaltka	rare	tr_hits=0
+ft	movie	yanka	rare	tr_hits=14
+ft	music	küy	rare	tr_hits=5
+ft	nationality	ulusallık	rare	tr_hits=0
+ft	naturally	doğallıkla	rare	tr_hits=11
+ft	naughty	şıltak	rare	tr_hits=0
+ft	neat	derlitoplu	rare	tr_hits=4
+ft	neat	düzensever	rare	tr_hits=0
+ft	neck	kıstak	rare	tr_hits=1
+ft	nice	yakşı	rare	tr_hits=6
+ft	nit	yavşak	vulgar	
+ft	noise	tavış	rare	tr_hits=0
+ft	nonsense	fasafiso	rare	tr_hits=14
+ft	not	emes	rare	tr_hits=15
+ft	notice	bildiriş varakası	rare	tr_hits=1
+ft	notice	haberdarlık mektubu	rare	tr_hits=1
+ft	notice	haberdarlık	rare	tr_hits=1
+ft	notice	bildiriş	rare	tr_hits=3
+ft	notice	paykamak	rare	tr_hits=0
+ft	notice	icmal vermek	rare	tr_hits=0
+ft	notice	haberdarlık etmek	rare	tr_hits=1
+ft	nurse	mümerrize	rare	tr_hits=0
+ft	nurse	mümerriz	rare	tr_hits=0
+ft	nut	taşak	vulgar	
+ft	object	tamamlık	rare	tr_hits=3
+ft	off	vazgeçilmiş	rare	tr_hits=17
+ft	officer	sakçı memuru	rare	tr_hits=0
+ft	okay	okeylemek	rare	tr_hits=5
+ft	okay	yakşı	rare	tr_hits=6
+ft	open	iliklenmemiş	rare	tr_hits=9
+ft	order	düzenlik	rare	tr_hits=3
+ft	organ	kılgan	rare	tr_hits=0
+ft	organ	yayın kılganı	rare	tr_hits=0
+ft	organization	teşkilatlanma	rare	tr_hits=7
+ft	original	hamıdan seçilen	rare	tr_hits=0
+ft	original	gayriadi	rare	tr_hits=0
+ft	other	özgesi	rare	tr_hits=0
+ft	package	kaplaştırma	rare	tr_hits=0
+ft	package	kaplaştırmak	rare	tr_hits=0
+ft	paid	verginli	rare	tr_hits=0
+ft	pansy	ibne	vulgar	
+ft	pants	boktan	vulgar	
+ft	pardon	geçirim	rare	tr_hits=17
+ft	particular	ayratın	rare	tr_hits=0
+ft	path	keçiyolu	rare	tr_hits=11
+ft	pathetic	acınırlı	rare	tr_hits=0
+ft	pathetic	boktan	vulgar	
+ft	paying	verginli	rare	tr_hits=0
+ft	peanut	yeryangak	rare	tr_hits=0
+ft	pen	tükenmezkalem	rare	tr_hits=1
+ft	pencil	karataş	rare	tr_hits=6
+ft	penis	yarak	vulgar	
+ft	penis	sik	vulgar	
+ft	pepper	istiot	rare	tr_hits=0
+ft	period	çekit	rare	tr_hits=4
+ft	pet	töm	rare	tr_hits=2
+ft	phone	çınka	rare	tr_hits=0
+ft	phone	alısün	rare	tr_hits=0
+ft	phone	hatif	rare	tr_hits=2
+ft	phone	çınka etmek	rare	tr_hits=0
+ft	phone	çınkalamak	rare	tr_hits=0
+ft	phone	alısünlemek	rare	tr_hits=0
+ft	phrase	sözce	rare	tr_hits=1
+ft	phrase	uygun sözcük ya da tümcelerle ifade etmek	rare	tr_hits=0
+ft	piker	kahpe	vulgar	
+ft	pillow	baliş	rare	tr_hits=0
+ft	pitch	pazarcının satış yeri	rare	tr_hits=3
+ft	place	orun	rare	tr_hits=19
+ft	plain	düzengâh	rare	tr_hits=0
+ft	plain	alımsız	rare	tr_hits=10
+ft	plan	kasarı	rare	tr_hits=1
+ft	plan	josparını çizmek	rare	tr_hits=0
+ft	platform	(saylavdan önce) parti bağdarlaması	rare	tr_hits=0
+ft	please	ötünem	rare	tr_hits=0
+ft	pleased	hursent	rare	tr_hits=0
+ft	plough	sikmek	vulgar	
+ft	poetry	koşuk	rare	tr_hits=3
+ft	point	çekit	rare	tr_hits=4
+ft	point	çekitlemek	rare	tr_hits=0
+ft	police	sakçı örgütü	rare	tr_hits=0
+ft	police	sakçılar	rare	tr_hits=0
+ft	police	sakçı denetiminde bulundurmak	rare	tr_hits=0
+ft	policeman	sakçı memuru	kept_only_meaning:rare	tr_hits=0
+ft	pool	su birinkintisi	rare	tr_hits=2
+ft	porch	evin kabağında ilave dikinti	rare	tr_hits=0
+ft	post	(yarışta) başlama/bitiş çekidi	rare	tr_hits=3
+ft	post	orun	rare	tr_hits=19
+ft	post	sakçı çekidi	rare	tr_hits=0
+ft	power	sözü geçerlik	rare	tr_hits=2
+ft	power	yetke	rare	tr_hits=3
+ft	practical	kılgısal	rare	tr_hits=0
+ft	praise	maktav	rare	tr_hits=0
+ft	praise	tesenna	rare	tr_hits=0
+ft	pregnant	semereli	rare	tr_hits=1
+ft	president	sadır	rare	tr_hits=12
+ft	pretty	suluv	rare	tr_hits=0
+ft	pretty	yakşı	rare	tr_hits=6
+ft	pride	vakarlılık	rare	tr_hits=0
+ft	pride	mağrurluk	rare	tr_hits=0
+ft	pride	fahir	rare	tr_hits=3
+ft	pride	teşahhusluluk	rare	tr_hits=0
+ft	pride	faharet	rare	tr_hits=0
+ft	pride	mağruriyet	rare	tr_hits=1
+ft	pride	şast	rare	tr_hits=0
+ft	pride	teşahhus	rare	tr_hits=0
+ft	pride	kendisiyle övünülen kişi ya da şey	rare	tr_hits=0
+ft	print	matbua	rare	tr_hits=0
+ft	print	emprime	rare	tr_hits=1
+ft	private	cinsel kılganlar	rare	tr_hits=0
+ft	pro	orospu	vulgar	
+ft	procure	pezevenklik etmek	vulgar	
+ft	produce	öndürmek	rare	tr_hits=2
+ft	program	bilgisayar bağdarlaması	rare	tr_hits=0
+ft	program	(bilgisayar) bağdarlamalamak	rare	tr_hits=0
+ft	project	izdüşürmek	rare	tr_hits=1
+ft	pronounce	ayıtmak	rare	tr_hits=10
+ft	proof	tanıtlanım	rare	tr_hits=0
+ft	property	iyelik	rare	tr_hits=17
+ft	prostitute	orospu	vulgar	
+ft	prostitute	sürtük	vulgar	
+ft	prostitute	kahpe	vulgar	
+ft	prostitution	orospuluk	vulgar	
+ft	prove	sübut etmek	rare	tr_hits=1
+ft	punctual	işi tam vaktinde yerine yetiren	rare	tr_hits=1
+ft	punctual	selikalı	rare	tr_hits=0
+ft	punk	siktiriboktan	vulgar	
+ft	puppy	it balası	rare	tr_hits=0
+ft	push	girginlik	rare	tr_hits=0
+ft	puzzle	tapmaca	rare	tr_hits=0
+ft	quarrel	adavet	rare	tr_hits=0
+ft	quarrel	adavet için bahane	rare	tr_hits=0
+ft	quarrel	şişekesen elmas	rare	tr_hits=0
+ft	quarrel	dilleşmek	rare	tr_hits=3
+ft	quarrel	mübahase etmek	rare	tr_hits=0
+ft	quarter	çeyrek sögen	rare	tr_hits=0
+ft	queen	ibne	vulgar	
+ft	queer	ibne	vulgar	
+ft	quiet	faysallı	rare	tr_hits=0
+ft	rabbit	adatavşanı	rare	tr_hits=0
+ft	racket	haraççılık	rare	tr_hits=11
+ft	radio	ünalgı	rare	tr_hits=0
+ft	radio	telsiz alısün ya da telgraf	rare	tr_hits=0
+ft	railroad	meclisten bir yasayı/josparı süratle geçirmek	rare	tr_hits=0
+ft	raise	öndürmek	rare	tr_hits=2
+ft	raising	tüylendirme	kept_only_meaning:rare	tr_hits=2
+ft	raising	şardonlama	kept_only_meaning:rare	tr_hits=0
+ft	reaction	gericilik	rare	tr_hits=10
+ft	reaction	irtica	rare	tr_hits=19
+ft	reform	düzeltim	rare	tr_hits=13
+ft	refrigerator	buzlatka	rare	tr_hits=0
+ft	refrigerator	sellace	rare	tr_hits=0
+ft	refrigerator	yahçal	rare	tr_hits=0
+ft	remind	esletmek	rare	tr_hits=0
+ft	remove	öçürmek	rare	tr_hits=0
+ft	remove	kohumluk derecesi	rare	tr_hits=0
+ft	repeat	kaytalamak	rare	tr_hits=0
+ft	repeat	yeniden yayınlanan bağdarlama	rare	tr_hits=0
+ft	repeated	tekraralanan	rare	tr_hits=0
+ft	repeating	tekralama	rare	tr_hits=0
+ft	respect	çekit	rare	tr_hits=4
+ft	rest	erinç	rare	tr_hits=3
+ft	rest	işlemezlik	rare	tr_hits=1
+ft	rest	dincelmek	rare	tr_hits=0
+ft	restaurant	aşhane	rare	tr_hits=5
+ft	revolution	çevriliş	rare	tr_hits=2
+ft	rich	bitek	rare	tr_hits=2
+ft	ring	alısünlemek	rare	tr_hits=0
+ft	rise	menba	rare	tr_hits=5
+ft	roll	gümbürdeme	rare	tr_hits=9
+ft	roll	tekerlenme	rare	tr_hits=0
+ft	romantic	coşumcu	rare	tr_hits=1
+ft	roof	en yüksek çekit ya da düzey	rare	tr_hits=4
+ft	room	orun	rare	tr_hits=19
+ft	rose	kızılgül	rare	tr_hits=0
+ft	rose	gül tüsü	rare	tr_hits=1
+ft	rotten	boktan	vulgar	
+ft	round	başlangıç çekidine dönerek	rare	tr_hits=0
+ft	round	-e saparak	rare	tr_hits=18
+ft	round	yuvarlaklaştırmak	rare	tr_hits=13
+ft	rubber	ovucu	rare	tr_hits=10
+ft	rude	inceliksiz	rare	tr_hits=8
+ft	rude	kabasaba	rare	tr_hits=1
+ft	ruin	batkı	rare	tr_hits=3
+ft	rule	düzçizer	rare	tr_hits=0
+ft	run	yüğürmek	rare	tr_hits=0
+ft	rush	tullanmak	rare	tr_hits=1
+ft	rush	hasırotu	rare	tr_hits=1
+ft	sad	gussalı	rare	tr_hits=0
+ft	safety	tehlikesizlik	rare	tr_hits=0
+ft	sand	kumlu çimerlik	rare	tr_hits=0
+ft	saturday	şembe	rare	tr_hits=0
+ft	schedule	sögenini saptamak	rare	tr_hits=0
+ft	scholarship	bilginlik	rare	tr_hits=5
+ft	scholarship	tekaüt	rare	tr_hits=1
+ft	school	bilimyurdu	rare	tr_hits=0
+ft	school	birdem	rare	tr_hits=1
+ft	scientific	bilimlik	rare	tr_hits=0
+ft	scissors	kaycı	rare	tr_hits=11
+ft	score	kertik	rare	tr_hits=10
+ft	score	(arg.) sikişmek	vulgar	
+ft	scram	siktir olup gitmek	vulgar	
+ft	screw	sikmek	vulgar	
+ft	screw	sikiş	vulgar	
+ft	screw	sikişmek	vulgar	
+ft	seat	oturga	rare	tr_hits=2
+ft	seat	orun	rare	tr_hits=19
+ft	second	göz kırpımı	rare	tr_hits=0
+ft	secret	yaşırın	rare	tr_hits=0
+ft	secretive	ağzısıkı	rare	tr_hits=2
+ft	secretive	karadinmez	rare	tr_hits=0
+ft	secretly	yaşırınca	rare	tr_hits=0
+ft	security	tehlikesizlik	rare	tr_hits=0
+ft	sense	paykamak	rare	tr_hits=0
+ft	sensible	sezilir	rare	tr_hits=3
+ft	september	Kırkümük	rare	tr_hits=0
+ft	settled	oturulan	rare	tr_hits=14
+ft	settled	şenelmiş	rare	tr_hits=0
+ft	several	birtalay	rare	tr_hits=0
+ft	sex	sikiş	vulgar	
+ft	shampoo	susabun	rare	tr_hits=0
+ft	sharp	ekşimsi	rare	tr_hits=8
+ft	shift	şanjman	rare	tr_hits=1
+ft	shop	kârhane	rare	tr_hits=1
+ft	shop	yapımevi	rare	tr_hits=3
+ft	short	gafleten	rare	tr_hits=0
+ft	shoulder	omuzlayarak özüne yol açmak	rare	tr_hits=1
+ft	sick	bulantılı	rare	tr_hits=6
+ft	signal	çınav	rare	tr_hits=0
+ft	signed	imli	rare	tr_hits=5
+ft	similar	bendeş	rare	tr_hits=0
+ft	similar	okşaş	rare	tr_hits=0
+ft	singer	hanende	rare	tr_hits=4
+ft	sister	mümerrize	rare	tr_hits=0
+ft	site	orun	rare	tr_hits=19
+ft	size	oylum	rare	tr_hits=3
+ft	size	ahar	rare	tr_hits=7
+ft	size	çirişlemek	rare	tr_hits=1
+ft	skill	kesp	rare	tr_hits=3
+ft	skin	pösteki	rare	tr_hits=5
+ft	skip	sıcramak	rare	tr_hits=4
+ft	slime	yavşak	vulgar	
+ft	small	balaca	rare	tr_hits=0
+ft	smoke	çilim	rare	tr_hits=10
+ft	smooth	saykallamak	rare	tr_hits=0
+ft	smooth	saykal çekmek	rare	tr_hits=0
+ft	snow	berf	rare	tr_hits=14
+ft	social	toplumcul	rare	tr_hits=2
+ft	social	girgin	rare	tr_hits=13
+ft	solution	yeçim	rare	tr_hits=0
+ft	some	keybir	rare	tr_hits=0
+ft	somebody	allakim	rare	tr_hits=0
+ft	sometimes	keyde	rare	tr_hits=4
+ft	song	mahnı	rare	tr_hits=0
+ft	sorry	gussalı	rare	tr_hits=0
+ft	sound	tavış	rare	tr_hits=0
+ft	space	orun	rare	tr_hits=19
+ft	space	espas	rare	tr_hits=2
+ft	spanish	ispanyollar	rare	tr_hits=19
+ft	speaker	aytar	rare	tr_hits=0
+ft	specific	ayratın	rare	tr_hits=0
+ft	speed	ivinti	rare	tr_hits=11
+ft	spot	orun	rare	tr_hits=19
+ft	spot	çekit	rare	tr_hits=4
+ft	spring	yaylılık	rare	tr_hits=0
+ft	square	kesirsiz	rare	tr_hits=0
+ft	staff	orun	rare	tr_hits=19
+ft	stage	tiyatroculuk	rare	tr_hits=14
+ft	stairs	pilleken	rare	tr_hits=0
+ft	stand	dikeltmek	rare	tr_hits=6
+ft	standard	miyar	rare	tr_hits=17
+ft	state	yağday	rare	tr_hits=0
+ft	state	ayıtmak	rare	tr_hits=10
+ft	steady	sebatkâr	rare	tr_hits=17
+ft	steam	istimle hareket etmek	rare	tr_hits=2
+ft	stiff	pekişmiş	rare	tr_hits=7
+ft	still	esintisiz	rare	tr_hits=1
+ft	still	gazsız	rare	tr_hits=19
+ft	stop	çekit	rare	tr_hits=4
+ft	story	nağıl	rare	tr_hits=0
+ft	straight	zıtcinsel	rare	tr_hits=2
+ft	strange	kızık	rare	tr_hits=6
+ft	street	küçe	rare	tr_hits=7
+ft	strength	etkililik	rare	tr_hits=7
+ft	stubborn	direngen	rare	tr_hits=4
+ft	student	okuvcu	rare	tr_hits=0
+ft	study	(çimke) bandıkmak	rare	tr_hits=0
+ft	study	kınıkmak	rare	tr_hits=0
+ft	stuff	ızır zıvır	rare	tr_hits=1
+ft	stupid	samsık	rare	tr_hits=0
+ft	subway	altulaşım	rare	tr_hits=0
+ft	sucker	piç	vulgar	
+ft	suitcase	camedan	rare	tr_hits=0
+ft	sunday	yekşembe	rare	tr_hits=0
+ft	supply	sağlama jüyesi	rare	tr_hits=0
+ft	support	iaşe	rare	tr_hits=16
+ft	supposed	zannedilen	rare	tr_hits=17
+ft	sure	anık	rare	tr_hits=2
+ft	swallow	karankuş	rare	tr_hits=0
+ft	swim	gicellenmek	rare	tr_hits=0
+ft	swimming	yüzücülük	rare	tr_hits=7
+ft	sympathy	duygudaşlık	rare	tr_hits=19
+ft	system	jüye	rare	tr_hits=0
+ft	tacky	boktan	vulgar	
+ft	tail	göt	vulgar	
+ft	tale	nağıl	rare	tr_hits=0
+ft	tale	ertek	rare	tr_hits=1
+ft	talkative	yanşak	rare	tr_hits=0
+ft	talkative	sirgep	rare	tr_hits=0
+ft	tart	sürtük	vulgar	
+ft	tart	orospu	vulgar	
+ft	taxi	tutgit	rare	tr_hits=0
+ft	tear	cırılmak	rare	tr_hits=5
+ft	technology	uygulayımbilim	rare	tr_hits=2
+ft	telephone	çınka	rare	tr_hits=0
+ft	telephone	hatif	rare	tr_hits=2
+ft	telephone	alısünlemek	rare	tr_hits=0
+ft	telescope	böngü	rare	tr_hits=0
+ft	television	sınalgı	rare	tr_hits=0
+ft	tell	ayıtmak	rare	tr_hits=10
+ft	test	tekşirmek	rare	tr_hits=0
+ft	testicle	taşak	vulgar	
+ft	the	belgili tanımlık	kept_only_meaning:rare	tr_hits=0
+ft	themselves	özlerine	rare	tr_hits=9
+ft	therapist	sağaltman	rare	tr_hits=0
+ft	thief	oğru	rare	tr_hits=3
+ft	thin	seyrekleştirmek	rare	tr_hits=5
+ft	think	fikirleşmek	rare	tr_hits=1
+ft	thirsty	susatıcı	rare	tr_hits=7
+ft	though	karamazdan	rare	tr_hits=0
+ft	tidy	temizkâr	rare	tr_hits=0
+ft	tidy	selikalı	rare	tr_hits=0
+ft	tidy	yığıştırmak	rare	tr_hits=0
+ft	tidy	selikaya salmak	rare	tr_hits=0
+ft	tinny	boktan	vulgar	
+ft	together	özdenetimli	rare	tr_hits=0
+ft	tomato	kızanak	rare	tr_hits=0
+ft	track	keçiyolu	rare	tr_hits=11
+ft	trade	kesp	rare	tr_hits=3
+ft	traffic	katnav	rare	tr_hits=0
+ft	tramp	orospu	vulgar	
+ft	treaty	saziş	rare	tr_hits=0
+ft	trip	badalak vurmak	rare	tr_hits=0
+ft	trip	sendeletmek	rare	tr_hits=16
+ft	trumpet	böğürtü	rare	tr_hits=11
+ft	trust	mutemetlik	rare	tr_hits=0
+ft	trust	işanmak	rare	tr_hits=1
+ft	truthful	doğrusözlü	rare	tr_hits=2
+ft	tuesday	seşembe	rare	tr_hits=0
+ft	tune	mahnı	rare	tr_hits=0
+ft	ugly	aybacar	rare	tr_hits=0
+ft	uniform	birörnek	rare	tr_hits=2
+ft	university	birdem	rare	tr_hits=1
+ft	unlikely	olasısız	rare	tr_hits=0
+ft	update	çağdaşlaştırmak	rare	tr_hits=1
+ft	upset	narahat	rare	tr_hits=0
+ft	urgent	şaşılınç	rare	tr_hits=0
+ft	useless	yaraksız	rare	tr_hits=2
+ft	vegetarian	etyemezler için	rare	tr_hits=4
+ft	village	kışlak	rare	tr_hits=0
+ft	voice	tavış	rare	tr_hits=0
+ft	weapon	yarak	vulgar	
+ft	weaponry	yarak	vulgar	
+ft	well	yakşı	rare	tr_hits=6
+ft	wether	taşak burmak	vulgar	
+ft	when	haçan	rare	tr_hits=1
+ft	where	haraya	rare	tr_hits=10
+ft	where	haradan	rare	tr_hits=3
+ft	whistle	fışkırık	rare	tr_hits=14
+ft	whole	hamısı	rare	tr_hits=0
+ft	win	yengi	rare	tr_hits=6
+ft	wind	külek	rare	tr_hits=0
+ft	wonder	kızıksınmak	rare	tr_hits=0
+ft	wonder	bilmeyi hahlamak	rare	tr_hits=0
+ft	wonder	teşvişlenmek	rare	tr_hits=0
+ft	wonder	taaccüplenmek	rare	tr_hits=0
+ft	wonder	hayretlenmek	rare	tr_hits=0
+ft	wonder	taaccüpleniş	rare	tr_hits=0
+ft	wonder	hayretleniş	rare	tr_hits=0
+ft	wonder	taaccüp	rare	tr_hits=0
+ft	wonder	acayibât	rare	tr_hits=0
+ft	working	çalışma jüyesi	rare	tr_hits=0
+ft	worry	narahatlık	rare	tr_hits=0
+ft	yap	boktan şeylerden konuşmak	vulgar	
+ft	yesterday	dünen	rare	tr_hits=0
+syn	3823	orospuluk	vulgar	synset: harlotry, prostitution, whoredom
+syn	7439	yavşak	vulgar	synset: nit
+syn	25494	yarak	vulgar	synset: arm, weapon, weapon system
+syn	30413	taşak	vulgar	synset: ball, ballock, bollock, egg, nut, orchis
+syn	30421	yarak	vulgar	synset: member, penis, phallus
+syn	30421	sik	vulgar	synset: member, penis, phallus
+syn	30477	göt	vulgar	synset: anus
+syn	30588	göt	vulgar	synset: arse, ass, backside, behind, bottom, bum
+syn	52550	sürtük	vulgar	synset: adulteress, fornicatress, hussy, jade, loose woman, slut
+syn	52550	orospu	vulgar	synset: adulteress, fornicatress, hussy, jade, loose woman, slut
+syn	52550	kahpe	vulgar	synset: adulteress, fornicatress, hussy, jade, loose woman, slut
+syn	52550	kaltak	vulgar	synset: adulteress, fornicatress, hussy, jade, loose woman, slut
+syn	52786	puşt	vulgar	synset: asshole, bastard, cocksucker, dickhead, mother fucker, motherfucker
+syn	52941	piç	vulgar	synset: bastard, by-blow, illegitimate, illegitimate child, love child, whoreson
+syn	54326	ibne	vulgar	synset: fag, faggot, fagot, fairy, nance, pansy
+syn	56488	pezevenk	vulgar	synset: fancy man, pandar, pander, panderer, pimp, ponce
+syn	79571	bok	vulgar	synset: bm, dejection, faecal matter, faeces, fecal matter, feces
+syn	82481	sıçmak	vulgar	synset: ca-ca, crap, defecate, make, shit, stool
+syn	83102	puşt olmak	vulgar	synset: crumble, decay, dilapidate
+syn	86211	bok atmak	vulgar	synset: asperse, besmirch, calumniate, defame, denigrate, slander
+syn	89201	sikişmek	vulgar	synset: bang, be intimate, bed, bonk, do it, eff
+syn	89201	sikmek	vulgar	synset: bang, be intimate, bed, bonk, do it, eff
+syn	89533	piç etmek	vulgar	synset: put
+syn	94683	bok etmek	vulgar	synset: ball up, blow, bobble, bodge, bollix, bollix up
+syn	94683	içine sıçmak	vulgar	synset: ball up, blow, bobble, bodge, bollix, bollix up
+syn	94683	sıçmak	vulgar	synset: ball up, blow, bobble, bodge, bollix, bollix up
