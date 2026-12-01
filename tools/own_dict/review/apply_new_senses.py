@@ -43,7 +43,13 @@ SPECIAL = {
     'dönüşlü zamir': ('zamir', 'dönüşlü'),
     'vurgulayıcı zamir': ('zamir', 'vurgulayıcı'),
     'modal yardımcı fiil': ('yardımcı fiil', 'modal'),
+    'fiil biçimi': ('fiil', 'çekimli biçim'),
+    'sayı sıfatı': ('sıfat', 'sayı'),
+    'isim, sıfat': ('isim', ''),
 }
+# Labels whose head is several words: "edat öbeği (according to)" -> edat, note "according to".
+HEADS = {'edat öbeği': ('edat', ''), 'edat işlevli': ('edat', ''), 'yardımcı fiil': ('yardımcı fiil', ''),
+         'özel ad': ('özel isim', ''), 'hitap': ('isim', 'hitap'), 'sayı': ('sıfat', 'sayı')}
 
 
 def pos_note(label):
@@ -51,6 +57,10 @@ def pos_note(label):
     label = ' '.join(str(label or '').split())
     if label in SPECIAL:
         return SPECIAL[label]
+    m = re.match(r'^(.+?)\s*\((.*)\)$', label)
+    if m and m.group(1) in HEADS:
+        pos, note = HEADS[m.group(1)]
+        return pos, ', '.join(x for x in (note, m.group(2).strip()) if x)
     m = re.match(r'^(\S+)\s*(?:\((.*)\))?$', label)
     if m and (m.group(1) in BASE or m.group(1) == 'kalıp'):
         return m.group(1), (m.group(2) or '').strip()

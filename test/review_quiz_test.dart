@@ -69,20 +69,21 @@ void main() {
     expect(ReviewQuiz(d, u, rnd: Random(1)).choiceFor(saved('course', golf)), isNull);
   });
 
-  test('simply is "sadece", with four choices', () {
+  test('simply: the first meaning of Hamit\'s list, graded only where it fits', () {
     final u = UserDb.open(Directory.systemTemp.createTempSync('rq'));
     const s = 'How often does some crime come to light simply by reason of a bit of unmitigated bungling, '
         'and each tune one asks oneself the question: If this hadn\'t been bungled, would anyone ever have known?';
     final q = ReviewQuiz(d, u, rnd: Random(2));
-    // The AI draft's "sadece, yalnızca" matches Wiktionary and leads (ft said "sadece").
-    expect(q.answerFor(saved('simply', s)).tr, 'sadece, yalnızca');
+    // Hamit's parti 4 list (tools/own_dict/review/apply_new_senses.py) leads with "basitçe, sade biçimde".
+    expect(q.answerFor(saved('simply', s)).tr, 'basitçe, sade biçimde');
     // Task 6A gave the meaning "and nothing more" its Turkish "sadece, yalnızca": the context picker now finds that
     // meaning with the saved Turkish in this sentence, so the card is graded (before, it was shown only).
-    expect(q.choiceFor(saved('simply', s)), isNotNull);
-    // No sentence: "sadece" is in the human translations of the word's example sentences.
+    // Since parti 4 the card's meaning is "basitçe", which this sentence does not use: shown, not graded.
+    expect(q.choiceFor(saved('simply', s)), isNull);
+    // No sentence: the card asks the first meaning of the list, with four choices.
     final trEn = TrEnDict(sqlite3.open('assets/tr_en.db', mode: OpenMode.readOnly));
     final ch = ReviewQuiz(d, u, rnd: Random(2), trEn: trEn).choiceFor(saved('simply', null))!;
-    expect(ch.right, 'sadece, yalnızca');
+    expect(ch.right, 'basitçe, sade biçimde');
     expect(ch.options.toSet().length, 4);
   });
 

@@ -42,7 +42,6 @@ void main() {
       ('fruit', 'ibne'),
       ('queen', 'ibne'),
       ('lay', 'sikmek'),
-      ('ball', 'taşak'),
       ('make', 'sıçmak'),
       ('seat', 'göt'),
     ]) {
@@ -51,6 +50,15 @@ void main() {
       expect(all, isNot(contains(bad)), reason: w);
       expect(info.trFreeDict, isNotEmpty, reason: w);
     }
+  });
+
+  test('"ball": Hamit\'s list keeps the slang sense, labelled and after the usual ones', () {
+    final own = d.ownSenses('ball');
+    expect(own.first.tr, 'top');
+    final slang = own.indexWhere((o) => o.tr.contains('taşak'));
+    expect(slang, greaterThan(0));
+    expect(own[slang].note, contains('argo'));
+    expect(d.lookup('ball').trFreeDict.first, 'top');
   });
 
   test('vulgar English words keep their honest translation', () {
