@@ -39,6 +39,10 @@ SPECIAL = {
     'sıfat işlevi': ('sıfat', ''),
     'kalıp': ('fiil', 'kalıp'),
     'unvan (Miss)': ('isim', 'unvan'),
+    'isim/fiilimsi': ('isim', 'fiilimsi'),
+    'dönüşlü zamir': ('zamir', 'dönüşlü'),
+    'vurgulayıcı zamir': ('zamir', 'vurgulayıcı'),
+    'modal yardımcı fiil': ('yardımcı fiil', 'modal'),
 }
 
 
@@ -48,7 +52,7 @@ def pos_note(label):
     if label in SPECIAL:
         return SPECIAL[label]
     m = re.match(r'^(\S+)\s*(?:\((.*)\))?$', label)
-    if m and m.group(1) in BASE:
+    if m and (m.group(1) in BASE or m.group(1) == 'kalıp'):
         return m.group(1), (m.group(2) or '').strip()
     return label, ''
 
@@ -72,6 +76,10 @@ def main(xlsx, db_path, dart_out):
     db = sqlite3.connect(db_path)
     changed = hidden = added = 0
     for w, senses in new.items():
+        # A capitalised headword ("Chinese") is the row of its lower-case
+        # spelling, unless the sheet has that one too ("God" next to "god": a name, left alone).
+        if w != w.lower() and w.lower() not in new and not db.execute('SELECT 1 FROM own_word WHERE word=?', (w,)).fetchone():
+            w = w.lower()
         r = db.execute('SELECT senses FROM own_word WHERE word=? AND reviewed = 0', (w,)).fetchone()
         if not r:
             print('no draft row, left alone:', w)

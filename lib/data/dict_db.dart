@@ -60,7 +60,7 @@ Map<String, String> get posNames => uiEnglish
 /// [WordInfo.trFreeDict]) come from Wiktionary and damdafayton/eng-tur-dictionary
 /// (tools/main_meanings.py); WordNet gives English senses and base forms.
 class DictDb {
-  static const _version = '41';
+  static const _version = '42';
 
   /// Version of the bundled dictionary; part of the context-meaning cache
   /// keys and of the "wrong meaning" reports.

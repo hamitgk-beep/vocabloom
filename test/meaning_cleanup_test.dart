@@ -140,6 +140,11 @@ void reviewTests() {
     expect(order, contains('sipariş vermek'));
   });
 
+  test('parti 3: "Chinese" in the list fills the "chinese" row', () {
+    expect(d.ownSenses('chinese').map((o) => o.tr), containsAll(['Çince', 'Çinliler']));
+    expect(d.draftSenses('chinese'), isEmpty);
+  });
+
   test('a reviewed sense counts only while its Turkish is the one Hamit checked', () {
     final t = DictDb.tiered([
       {'tr': 'ne zaman', 'wk': 1},

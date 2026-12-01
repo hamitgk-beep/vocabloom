@@ -109,14 +109,15 @@ void main() {
   group('word search and the word panel data', () {
     // Draft senses whose Turkish matches Wiktionary ("wk", tools/own_dict/fixes/wiktionary_agree.py)
     // lead and are labelled; every other draft sense is still only a suggestion.
-    test('short: the sense matching Wiktionary leads, the other drafts are only suggestions', () {
-      final i = d.lookup('short');
-      expect(i.trFreeDict.first, 'kısa, süreli');
-      expect(i.trFreeDict, containsAll(_ft(d, 'short')));
-      expect(i.trDraft, contains('yetersiz, eksik'));
-      expect(d.ownSenses('short').every((s) => s.wk), isTrue);
-      expect(d.draftSenses('short').map((s) => s.tr), contains('yetersiz, eksik'));
-      expect(app.shortMeaning('short'), contains('kısa'));
+    // A word from the last review part (parti 12), so it keeps draft senses longest.
+    test('orbit: the sense matching Wiktionary leads, the other drafts are only suggestions', () {
+      final i = d.lookup('orbit');
+      expect(i.trFreeDict.first, 'yörünge');
+      expect(i.trFreeDict, containsAll(_ft(d, 'orbit')));
+      expect(i.trDraft, contains('göz çukuru, göz yuvası'));
+      expect(d.ownSenses('orbit').every((s) => s.wk), isTrue);
+      expect(d.draftSenses('orbit').map((s) => s.tr), contains('göz çukuru, göz yuvası'));
+      expect(app.shortMeaning('orbit'), contains('yörünge'));
     });
 
     // Hamit's review (tools/own_dict/review/apply_review.py) checked every other
@@ -509,8 +510,8 @@ void main() {
     });
 
     test('wrong options never repeat any meaning of the word, drafts included', () {
-      final ch = ReviewQuiz(d, user, rnd: Random(3), trEn: trEn, senses: app.senses).choiceFor(saved('short', null, null))!;
-      final drafts = d.draftSenses('short').expand((s) => s.tr.split(RegExp('[,;]'))).map((t) => t.trim()).toSet();
+      final ch = ReviewQuiz(d, user, rnd: Random(3), trEn: trEn, senses: app.senses).choiceFor(saved('orbit', null, null))!;
+      final drafts = d.draftSenses('orbit').expand((s) => s.tr.split(RegExp('[,;]'))).map((t) => t.trim()).toSet();
       expect(drafts, isNotEmpty);
       for (final o in ch.options.where((o) => o != ch.right)) {
         expect(o.split(RegExp('[,;]')).map((t) => t.trim()).any(drafts.contains), isFalse, reason: o);
@@ -596,17 +597,17 @@ void main() {
   });
 
   group('panels', () {
-    testWidgets('word panel: short shows kısa; the drafts are closed and labelled', (tester) async {
-      await _pump(tester, WordPanel(app: app, surface: 'short'));
-      expect(find.text('kısa, süreli'), findsWidgets);
+    testWidgets('word panel: orbit shows yörünge; the drafts are closed and labelled', (tester) async {
+      await _pump(tester, WordPanel(app: app, surface: 'orbit'));
+      expect(find.text('yörünge'), findsWidgets);
       expect(find.textContaining('Wiktionary ile uyumlu'), findsWidgets);
       expect(find.textContaining('Doğrulanmamış AI önerileri'), findsOneWidget);
       // Closed: the draft meanings are not on screen until the section is opened.
-      expect(find.text('yetersiz, eksik'), findsNothing);
+      expect(find.text('göz çukuru, göz yuvası'), findsNothing);
       await tester.ensureVisible(find.byKey(const ValueKey('unverified-ai-toggle')));
       await tester.tap(find.byKey(const ValueKey('unverified-ai-toggle')));
       await tester.pump();
-      expect(find.text('yetersiz, eksik'), findsOneWidget);
+      expect(find.text('göz çukuru, göz yuvası'), findsOneWidget);
       expect(find.byKey(const ValueKey('unverified-ai-note')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
