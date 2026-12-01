@@ -420,12 +420,12 @@ void main() {
         expect(app.senses.fit('want', 'I want it.', 'istemek', synonyms: false).confirmed, isFalse);
         // A noun's meaning never confirms a verb answer.
         expect(q.fit('book', 'I read a good book.', 'ayırtmak').confirmed, isFalse);
-        // "hafifletmek" is the first meaning of "relieve" and of "alleviate",
+        // "hafifletmek" leads the first meaning of "relieve" and of "alleviate",
         // whose first sense is the synset the picker chose here. (The synset's
         // own Turkish in the data is another word; this checks the answer the
         // card shows, not that record.)
         const relieve = 'First of the problems attacked would be fatigue and emotional tension, since action relieves both.';
-        expect(d.commonMeaning('relieve').tr, 'hafifletmek');
+        expect(d.commonMeaning('relieve').tr, 'hafifletmek, gidermek');
         final r = q.fit('relieve', relieve, 'hafifletmek');
         expect(r.confirmed, isTrue);
         expect(r.why, 'co-translation');
