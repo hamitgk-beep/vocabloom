@@ -30,6 +30,10 @@ HoverMeaning? hoverMeaning(AppState app, List<Token> tokens, List<Match> matches
   // The base form the word panel opens, then the wider list as a fallback.
   final cands = <String>{for (final b in dict.baseForms(lower)) b.lemma, ...?dict.irregularOf[lower], ...dict.lemmatizer.lemmas(lower), lower}.toList();
   final opens = text != null && opensSentence(text, tokens[i]);
+  // A capitalised word with a row of its own ("China": Çin), unless the
+  // capital may only open the sentence (no text: treated as opening it).
+  final capital = dict.capitalEntry(tokens[i].text, opensSentence: text == null || opens);
+  if (capital != null) cands.insert(0, capital);
   for (final c in cands) {
     final own = dict.ownSenses(c);
     if (own.isEmpty) continue;

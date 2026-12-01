@@ -91,7 +91,7 @@ void main() {
 
   group('data stays as it is', () {
     test('own rows keep their numbers and status; the database is read-only', () {
-      expect(counts['w:ai_draft_unreviewed:0'], 41177);
+      expect(counts['w:ai_draft_unreviewed:0'], 41292); // 115 capitalised rows ("China", "ID") added
       expect(counts['w:contrib:1'], 92);
       expect(counts['e:ai_draft_unreviewed:0'], 10092);
       expect(counts['e:contrib:1'], 689);
@@ -109,15 +109,25 @@ void main() {
   group('word search and the word panel data', () {
     // Draft senses whose Turkish matches Wiktionary ("wk", tools/own_dict/fixes/wiktionary_agree.py)
     // lead and are labelled; every other draft sense is still only a suggestion.
-    // Its drafts are names ("Yengeç burcu"), which the review left out, so they stay drafts.
-    test('cancer: the sense matching Wiktionary leads, the other drafts are only suggestions', () {
+    // Its name sense ("Yengeç burcu") was checked in Hamit's proper-name review
+    // (apply_name_decisions.py): it comes after the Wiktionary-matching one.
+    test('cancer: the sense matching Wiktionary leads, then the name sense Hamit checked', () {
       final i = d.lookup('cancer');
       expect(i.trFreeDict.first, 'kanser');
       expect(i.trFreeDict, containsAll(_ft(d, 'cancer')));
-      expect(i.trDraft, contains('Yengeç burcu'));
-      expect(d.ownSenses('cancer').every((s) => s.wk), isTrue);
-      expect(d.draftSenses('cancer').map((s) => s.tr), contains('Yengeç burcu'));
+      expect(d.ownSenses('cancer').first.wk, isTrue);
+      expect(d.ownSenses('cancer').map((s) => s.tr), contains('Yengeç burcu'));
+      expect(d.draftSenses('cancer'), isEmpty);
       expect(app.shortMeaning('cancer'), contains('kanser'));
+    });
+
+    // The common words are all reviewed now; a rarer word still has only drafts.
+    test('albatross: the dictionary meaning leads, the AI drafts are only suggestions', () {
+      final i = d.lookup('albatross');
+      expect(i.trFreeDict, containsAll(_ft(d, 'albatross')));
+      expect(i.trDraft, contains('ağır yük, ayak bağı, engel'));
+      expect(d.ownSenses('albatross'), isEmpty);
+      expect(d.draftSenses('albatross').map((s) => s.tr), contains('ağır yük, ayak bağı, engel'));
     });
 
     // Hamit's review (tools/own_dict/review/apply_review.py) checked every other
@@ -175,7 +185,7 @@ void main() {
     });
 
     test('a word whose only Turkish is an AI draft still has a meaning, marked as a draft', () {
-      final r = d.db.select("SELECT o.word FROM own_word o WHERE o.reviewed = 0 AND NOT EXISTS (SELECT 1 FROM ft WHERE ft.word = o.word) "
+      final r = d.db.select("SELECT o.word FROM own_word o WHERE o.reviewed = 0 AND o.word = lower(o.word) AND NOT EXISTS (SELECT 1 FROM ft WHERE ft.word = o.word) "
           "AND NOT EXISTS (SELECT 1 FROM sense x JOIN syn s ON s.id = x.syn_id WHERE x.lemma = o.word AND s.tr IS NOT NULL AND s.tr != '[]')");
       expect(r, hasLength(1));
       final w = r.first['word'] as String;
@@ -264,8 +274,8 @@ void main() {
         'She took a course in French.', 'Of course I will help you.', 'The ship changed course.',
         'Well, my boy, what now?', 'She sings well.', 'Why do you think so?', 'I know her very well.',
         'They sat on the bank of the river.', 'The bank approved the loan.', 'He ran through the plan again.',
-        // The words above now have only Hamit's checked senses; "cancer" keeps name drafts ("Yengeç burcu").
-        'She was born under the sign of Cancer.', 'Cancer is a constellation in the northern sky.',
+        // The words above now have only Hamit's checked senses; the rarer "albatross" keeps drafts.
+        'An albatross glided over the waves.', 'The old debt became an albatross around his neck.',
       ];
       for (final s in sentences) {
         for (final w in tokenize(s).map((t) => t.lower).where((w) => w.length > 2).toSet()) {
@@ -485,7 +495,7 @@ void main() {
       });
 
       test('a word whose only Turkish is an AI draft is never graded', () {
-        final r = d.db.select("SELECT o.word FROM own_word o WHERE o.reviewed = 0 AND NOT EXISTS (SELECT 1 FROM ft WHERE ft.word = o.word) "
+        final r = d.db.select("SELECT o.word FROM own_word o WHERE o.reviewed = 0 AND o.word = lower(o.word) AND NOT EXISTS (SELECT 1 FROM ft WHERE ft.word = o.word) "
             "AND NOT EXISTS (SELECT 1 FROM sense x JOIN syn s ON s.id = x.syn_id WHERE x.lemma = o.word AND s.tr IS NOT NULL AND s.tr != '[]')");
         final w = r.single['word'] as String;
         final a = ReviewQuiz(d, user, rnd: Random(1), trEn: trEn, senses: app.senses).answerFor(saved(w, null, null));
@@ -512,8 +522,8 @@ void main() {
     });
 
     test('wrong options never repeat any meaning of the word, drafts included', () {
-      final ch = ReviewQuiz(d, user, rnd: Random(3), trEn: trEn, senses: app.senses).choiceFor(saved('cancer', null, null))!;
-      final drafts = d.draftSenses('cancer').expand((s) => s.tr.split(RegExp('[,;]'))).map((t) => t.trim()).toSet();
+      final ch = ReviewQuiz(d, user, rnd: Random(3), trEn: trEn, senses: app.senses).choiceFor(saved('albatross', null, null))!;
+      final drafts = d.draftSenses('albatross').expand((s) => s.tr.split(RegExp('[,;]'))).map((t) => t.trim()).toSet();
       expect(drafts, isNotEmpty);
       for (final o in ch.options.where((o) => o != ch.right)) {
         expect(o.split(RegExp('[,;]')).map((t) => t.trim()).any(drafts.contains), isFalse, reason: o);
@@ -599,17 +609,23 @@ void main() {
   });
 
   group('panels', () {
-    testWidgets('word panel: cancer shows kanser; the drafts are closed and labelled', (tester) async {
+    testWidgets('word panel: cancer shows kanser, labelled as matching Wiktionary', (tester) async {
       await _pump(tester, WordPanel(app: app, surface: 'cancer'));
       expect(find.text('kanser'), findsWidgets);
       expect(find.textContaining('Wiktionary ile uyumlu'), findsWidgets);
+      expect(find.textContaining('Doğrulanmamış AI önerileri'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('word panel: albatross keeps its drafts closed and labelled', (tester) async {
+      await _pump(tester, WordPanel(app: app, surface: 'albatross'));
       expect(find.textContaining('Doğrulanmamış AI önerileri'), findsOneWidget);
       // Closed: the draft meanings are not on screen until the section is opened.
-      expect(find.text('Yengeç burcu'), findsNothing);
+      expect(find.text('ağır yük, ayak bağı, engel'), findsNothing);
       await tester.ensureVisible(find.byKey(const ValueKey('unverified-ai-toggle')));
       await tester.tap(find.byKey(const ValueKey('unverified-ai-toggle')));
       await tester.pump();
-      expect(find.text('Yengeç burcu'), findsOneWidget);
+      expect(find.text('ağır yük, ayak bağı, engel'), findsOneWidget);
       expect(find.byKey(const ValueKey('unverified-ai-note')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

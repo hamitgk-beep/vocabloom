@@ -8,7 +8,9 @@ For every word in the sheet that has an AI draft row (own_word, reviewed = 0):
     except meanings users contributed (src "storilex"), which stay, without
     the Wiktionary mark, so they come after Hamit's list;
   - the new senses are appended with "rv": 1 and their example.
-A word with no draft row is listed and left alone (e.g. "Nice", a place name).
+A capitalised headword with no row of its own ("God" next to "god", "ID")
+gets a new row with just these senses; any other word with no draft row is
+listed and left alone (a phrase such as "graveyard shift").
 Running it again changes nothing. Then run apply_review.py's writer
 (lib/data/review_verified.dart) via:
 
@@ -124,9 +126,19 @@ def main(xlsx, db_path, dart_out):
         if w != w.lower() and w.lower() not in new and not db.execute('SELECT 1 FROM own_word WHERE word=?', (w,)).fetchone():
             w = w.lower()
         target.setdefault(w, []).extend(senses)
-    changed = hidden = added = 0
+    changed = hidden = added = created = 0
     for w, senses in target.items():
         r = db.execute('SELECT senses FROM own_word WHERE word=? AND reviewed = 0', (w,)).fetchone()
+        if not r and w != w.lower() and re.fullmatch(r"[A-Za-z][A-Za-z'-]*", w) \
+                and not db.execute('SELECT 1 FROM own_word WHERE word=?', (w,)).fetchone():
+            # A capitalised headword of its own ("God", "China", "ID"): a new row
+            # with only Hamit's senses; the lower-case row ("god") stays as it is.
+            db.execute("INSERT INTO own_word(word, senses, keep_tr, status, reviewed, source) "
+                       "VALUES (?, ?, '[]', 'ai_draft_unreviewed', 0, 'hamit_review')",
+                       (w, json.dumps(senses, ensure_ascii=False)))
+            created += 1
+            added += len(senses)
+            continue
         if not r:
             print('no draft row, left alone:', w)
             continue
@@ -152,7 +164,7 @@ def main(xlsx, db_path, dart_out):
         changed += 1
     db.commit()
     n = write_verified(db, dart_out)
-    print('words changed', changed, 'old senses hidden', hidden, 'new senses', added, 'verified senses', n)
+    print('words changed', changed, 'capitalised rows created', created, 'old senses hidden', hidden, 'new senses', added, 'verified senses', n)
     db.execute('VACUUM')
     db.close()
 

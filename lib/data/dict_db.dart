@@ -60,7 +60,7 @@ Map<String, String> get posNames => uiEnglish
 /// [WordInfo.trFreeDict]) come from Wiktionary and damdafayton/eng-tur-dictionary
 /// (tools/main_meanings.py); WordNet gives English senses and base forms.
 class DictDb {
-  static const _version = '50';
+  static const _version = '51';
 
   /// Version of the bundled dictionary; part of the context-meaning cache
   /// keys and of the "wrong meaning" reports.
@@ -263,6 +263,34 @@ class DictDb {
         if (r.isEmpty) return null;
         return verifiedRow(r.first['reviewed'], r.first['status']) ? SourceTier.verified : SourceTier.draft;
       });
+
+  /// Capitalised own_word rows by their lower-case spelling: "china" ->
+  /// ["China"], "id" -> ["ID"]. They are words of their own (a country, an
+  /// abbreviation), next to the lower-case row ("china": porselen).
+  late final Map<String, List<String>> _capitalRows = () {
+    final m = <String, List<String>>{};
+    if (!useOwnDictionary || !_hasOwnWord) return m;
+    for (final r in db.select('SELECT word FROM own_word WHERE word <> lower(word)')) {
+      final w = r.columnAt(0) as String;
+      (m[w.toLowerCase()] ??= []).add(w);
+    }
+    return m;
+  }();
+
+  /// The capitalised rows written like [lower] in other letters ("China" for "china").
+  List<String> capitalRows(String lower) => _capitalRows[lower.toLowerCase()] ?? const [];
+
+  /// The capitalised row a word written [surface] in a text stands for:
+  /// "China", "God" or "ID" exactly as written ("China's" too). Null for a
+  /// capital that only opens the sentence ("March came early" is more likely
+  /// the verb), except for an all-capital word of two or more letters ("ID").
+  String? capitalEntry(String surface, {bool opensSentence = false}) {
+    var s = surface.replaceAll('\u2019', "'");
+    if (s.endsWith("'s") || s.endsWith("'S")) s = s.substring(0, s.length - 2);
+    if (s == s.toLowerCase() || !capitalRows(s).contains(s)) return null;
+    final allCaps = s.length > 1 && s == s.toUpperCase();
+    return opensSentence && !allCaps ? null : s;
+  }
 
   /// [tiered] senses of [lemma]'s own_word row (empty without a row).
   List<(int, Map<String, dynamic>, bool)> ownWordTiered(String lemma) {

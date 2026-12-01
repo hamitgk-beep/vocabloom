@@ -124,7 +124,9 @@ class _WordPanelState extends State<WordPanel> {
     // for words only the learner's own dictionary knows.
     final forms = [for (final b in app.dict.baseForms(lower)) b.lemma];
     final cands = [...forms, ...app.dict.lemmatizer.lemmas(lower).where((l) => !forms.contains(l))];
-    lemma = widget.lemma ?? cands.first;
+    // A capitalised word with a row of its own ("China" is Çin, "china" porselen).
+    final capital = widget.lemma == null ? app.dict.capitalEntry(widget.surface, opensSentence: widget.ctx?.indexInSentence == 0) : null;
+    lemma = widget.lemma ?? capital ?? cands.first;
     info = app.dict.lookup(lemma);
     if (info.isEmpty) {
       for (final c in cands) {
@@ -149,13 +151,16 @@ class _WordPanelState extends State<WordPanel> {
         info = app.dict.lookup(fix);
       }
     }
-    if (lower != lemma && cands.contains(lower)) {
+    if (lower != lemma && lower != lemma.toLowerCase() && cands.contains(lower)) {
       final si = app.dict.lookup(lower);
       if (!si.isEmpty) surfaceInfo = si;
     }
     final ctx = widget.ctx;
-    if (ctx != null) best = app.dict.bestSense(info, ctx.sentenceTokens, ctx.indexInSentence);
-    if (ctx != null) {
+    // The context engine knows the lower-case words only: it would pick a
+    // sense of "china" for "China". A capitalised row shows its own list.
+    final capitalRow = lemma != lemma.toLowerCase();
+    if (ctx != null && !capitalRow) best = app.dict.bestSense(info, ctx.sentenceTokens, ctx.indexInSentence);
+    if (ctx != null && !capitalRow) {
       sense = ContextSenseCard.resolve(app, ctx, lemma: lemma);
       // The sense list below marks the meaning the card chose.
       final id = sense?.best?.id;
@@ -534,6 +539,44 @@ class _WordPanelState extends State<WordPanel> {
           child: LangLine(en: false, child: Text(surfaceInfo!.trFreeDict.take(4).join('; '), style: panelTrStyle(theme))),
         ),
       );
+    }
+
+    // ---------------- the same word in other letters: "China" (Çin) under
+    // "china" (porselen) and back, so a capital at the start of a sentence
+    // or a search for the lower-case word still reaches it.
+    final others = [
+      if (lemma != lemma.toLowerCase() && !app.dict.lookup(lemma.toLowerCase()).isEmpty) lemma.toLowerCase(),
+      for (final c in app.dict.capitalRows(lemma)) if (c != lemma) c,
+    ];
+    if (others.isNotEmpty) {
+      children.add(PanelHeading(L('BAŞKA YAZILIŞLA', 'WRITTEN DIFFERENTLY')));
+      children.add(PanelCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final o in others)
+              InkWell(
+                onTap: () => showWordSheet(context, app, o, lemma: o),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Row(
+                    children: [
+                      Text(o, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: LangLine(
+                          en: false,
+                          child: Text(app.dict.lookup(o).trFreeDict.take(2).join('; '), style: panelTrStyle(theme), overflow: TextOverflow.ellipsis),
+                        ),
+                      ),
+                      Icon(Icons.chevron_right, color: theme.hintColor),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ));
     }
 
     // ---------------- example sentences with their Turkish (when the own

@@ -2,6 +2,18 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "dictionary-capital-headwords",
+      "area": "dictionary",
+      "tr": "Büyük harfle yazılan kelimeler artık kendi anlamıyla açılıyor: cümle içindeki \"China\" Çin, \"God\" Tanrı, \"ID\" kimlik (115 yeni kayıt). Küçük harfli kelimenin panelinde \"Başka yazılışla\" bölümü öbürüne götürüyor.",
+      "en": "Capitalised words now open with their own meaning: \"China\" in a sentence is Çin, \"God\" Tanrı, \"ID\" kimlik (115 new entries). A \"Written differently\" section in the panel of the lower-case word leads to the other one."
+    },
+    {
+      "id": "dictionary-review-proper-names",
+      "area": "dictionary",
+      "tr": "Özel ad, dil ve millet anlamları elle incelendi: 489 kelimede 755 anlam onaylandı (90'ı düzeltildi), 68 gereksiz anlam kaldırıldı.",
+      "en": "Proper-name, language and nationality meanings were reviewed by hand: 755 meanings of 489 words confirmed (90 of them corrected), 68 unneeded ones removed."
+    },
+    {
       "id": "dictionary-review-10000-22500-2",
       "area": "dictionary",
       "tr": "Sıklık listesindeki kelimelerin incelemesi tamamlandı: seyrek 2.365 kelimenin daha anlamları elle yazılan listeyle değiştirildi (4.506 onaylı anlam, örnek cümleleri ve Türkçeleriyle).",
