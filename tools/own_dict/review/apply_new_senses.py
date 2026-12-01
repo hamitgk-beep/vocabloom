@@ -48,12 +48,14 @@ SPECIAL = {
     'isim, sıfat': ('isim', ''),
     'isim, sayı': ('isim', 'sayı'),
     'unvan': ('isim', 'unvan'),
+    'kısaltma': ('isim', 'kısaltma'),
+    'iyelik': ('zamir', 'iyelik'),
     'iyelik zamiri': ('zamir', 'iyelik'),
     'sıfat/zarf (Britanya, argo)': ('sıfat', 'Britanya, argo'),
 }
 # Labels whose head is several words: "edat öbeği (according to)" -> edat, note "according to".
 HEADS = {'edat öbeği': ('edat', ''), 'edat işlevli': ('edat', ''), 'yardımcı fiil': ('yardımcı fiil', ''),
-         'özel ad': ('özel isim', ''), 'özel isim': ('özel isim', ''), 'hitap': ('isim', 'hitap'), 'kısaltma': ('isim', 'kısaltma'), 'sayı': ('sıfat', 'sayı')}
+         'özel ad': ('özel isim', ''), 'özel isim': ('özel isim', ''), 'hitap': ('isim', 'hitap'), 'kısaltma': ('isim', 'kısaltma'), 'simge': ('isim', 'simge'), 'sayı': ('sıfat', 'sayı')}
 
 
 def pos_note(label):
@@ -88,12 +90,16 @@ def main(xlsx, db_path, dart_out):
                 {'pos': pos, 'tr': d['Türkçe anlam'], 'note': note, 'en': '',
                  'ex': d.get('İngilizce örnek', ''), 'ex_tr': d.get('Türkçe örnek', ''), 'rv': 1})
     db = sqlite3.connect(db_path)
-    changed = hidden = added = 0
+    # A capitalised headword ("Chinese") is the row of its lower-case
+    # spelling, unless the sheet has that one too ("God" next to "god": a name,
+    # left alone). Spellings that land on one row ("Co", "CO") share it, in sheet order.
+    target = {}
     for w, senses in new.items():
-        # A capitalised headword ("Chinese") is the row of its lower-case
-        # spelling, unless the sheet has that one too ("God" next to "god": a name, left alone).
         if w != w.lower() and w.lower() not in new and not db.execute('SELECT 1 FROM own_word WHERE word=?', (w,)).fetchone():
             w = w.lower()
+        target.setdefault(w, []).extend(senses)
+    changed = hidden = added = 0
+    for w, senses in target.items():
         r = db.execute('SELECT senses FROM own_word WHERE word=? AND reviewed = 0', (w,)).fetchone()
         if not r:
             print('no draft row, left alone:', w)
