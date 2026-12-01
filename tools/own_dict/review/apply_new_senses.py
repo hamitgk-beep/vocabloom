@@ -49,7 +49,7 @@ SPECIAL = {
 }
 # Labels whose head is several words: "edat öbeği (according to)" -> edat, note "according to".
 HEADS = {'edat öbeği': ('edat', ''), 'edat işlevli': ('edat', ''), 'yardımcı fiil': ('yardımcı fiil', ''),
-         'özel ad': ('özel isim', ''), 'hitap': ('isim', 'hitap'), 'sayı': ('sıfat', 'sayı')}
+         'özel ad': ('özel isim', ''), 'özel isim': ('özel isim', ''), 'hitap': ('isim', 'hitap'), 'sayı': ('sıfat', 'sayı')}
 
 
 def pos_note(label):

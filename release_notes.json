@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "dictionary-review-batch-6",
+      "area": "dictionary",
+      "tr": "244 sık kelimenin daha anlamları elle yazılan listeyle değiştirildi: 944 onaylı anlam, örnek cümleleri ve Türkçeleriyle.",
+      "en": "The meanings of 244 more common words were replaced with the hand-written list: 944 reviewed meanings with example sentences and their Turkish."
+    },
+    {
       "id": "dictionary-review-batch-4-5",
       "area": "dictionary",
       "tr": "501 sık kelimenin daha anlamları elle yazılan listeyle değiştirildi: 2.092 onaylı anlam, örnek cümleleri ve Türkçeleriyle.",
