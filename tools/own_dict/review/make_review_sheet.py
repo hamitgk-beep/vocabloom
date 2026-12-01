@@ -5,7 +5,9 @@ Turkish that no draft sense covers). Names ("John, Yahya") are left out.
 
   python3 tools/own_dict/review/make_review_sheet.py <check.jsonl> <out.xlsx> [skip_words] [limit] [part]
 skip_words: words of earlier parts to skip (number of "Belirsiz" words already sent).
-part: the part's name in the title ("Parti 2"). Senses Hamit already decided
+part: the part's name in the title ("Parti 2").
+verdicts: the draft senses listed in "Belirsiz" ("unknown"; words past the first
+5,000 have no Wiktionary marks in the app, so all their senses are listed: "agree,unknown"). Senses Hamit already decided
 are left out by wiktionary_check.py. The columns are the ones Hamit added to
 parti 1 (example Turkish, a proposed new example, an editor note), which
 apply_review.py reads.
@@ -22,13 +24,13 @@ def name(s):
     return s['pos'] == 'özel isim' or str(s['tr'])[:1].isupper()
 
 
-def main(src, out, skip=0, limit=600, part=''):
+def main(src, out, skip=0, limit=600, part='', verdicts=('unknown',)):
     rows = [json.loads(l) for l in open(src, encoding='utf-8')]
     fl = [[r['w'], s['i'] + 1, s['pos'], s['tr'], s['en'], s['ex'], '; '.join(s['why']), '', '', s.get('ex_tr', ''), '', '', '']
           for r in rows for s in r['senses'] if s['v'] == 'flag']
     un, words, seen = [], [], 0
     for r in rows:
-        u = [s for s in r['senses'] if s['v'] == 'unknown' and not name(s)]
+        u = [s for s in r['senses'] if s['v'] in verdicts and not name(s)]
         if not u:
             continue
         seen += 1
@@ -39,6 +41,10 @@ def main(src, out, skip=0, limit=600, part=''):
         if len(un) >= limit:
             break
     ws_ = set(words)
+    # A part's flagged senses are those of its own words; the first part also
+    # gets the flagged words that have nothing else to review.
+    listed = {r['w'] for r in rows if any(s['v'] in verdicts and not name(s) for s in r['senses'])}
+    fl = [f for f in fl if f[0] in ws_ or (not skip and f[0] not in listed)]
     mi = [[r['w'], m['pos'], m['g'], ', '.join(m['tr']), '', '', '', '', ''] for r in rows if r['w'] in ws_ for m in r['missing']]
 
     wb = Workbook()
@@ -54,6 +60,7 @@ def main(src, out, skip=0, limit=600, part=''):
                  f'1) Şüpheli ({len(fl)}): eskimiş, kaba, bozuk yazılmış ya da Türkçede neredeyse kullanılmayan kelime içeren anlamlar.',
                  f'2) Belirsiz ({len(un)}): Wiktionary\'de karşılığı bulunmayan anlamlar, {len(words)} kelime.',
                  f'3) Eksik ({len(mi)}): Wiktionary\'de olup bizde olmayan anlamlar. "Ekle" derseniz eklerim.', '',
+                 'Kelimelerin bütün taslak anlamları bu dosyada (Wiktionary ile uyuşanlar dahil).' if 'agree' in verdicts else
                  'Wiktionary ile uyuşan anlamlar bu dosyada yok: uygulamada "Wiktionary ile uyumlu" etiketiyle öne çıkıyorlar.']:
         ws.append([line])
     ws['A1'].font = Font(bold=True, size=14)
@@ -90,4 +97,5 @@ def main(src, out, skip=0, limit=600, part=''):
 
 if __name__ == '__main__':
     main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 0, int(sys.argv[4]) if len(sys.argv) > 4 else 600,
-         sys.argv[5] if len(sys.argv) > 5 else '')
+         sys.argv[5] if len(sys.argv) > 5 else '',
+         tuple(sys.argv[6].split(',')) if len(sys.argv) > 6 else ('unknown',))

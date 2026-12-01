@@ -73,6 +73,31 @@ def pos_note(label):
     return label, ''
 
 
+# The 5.000-10.000 lists name the columns in English terms and the part of
+# speech in English ("noun"), with a separate usage label ("Tıp, eskimiş").
+COLUMNS = {'İngilizce kelime': 'İngilizce', 'Kelime türü': 'Tür',
+           'İngilizce örnek cümle': 'İngilizce örnek', 'Türkçe örnek cümle': 'Türkçe örnek'}
+EN_POS = {'noun': ('isim', ''), 'verb': ('fiil', ''), 'adjective': ('sıfat', ''), 'adverb': ('zarf', ''),
+          'proper noun': ('özel isim', ''), 'abbreviation': ('isim', 'kısaltma'), 'interjection': ('ünlem', ''),
+          'preposition': ('edat', ''), 'numeral': ('sıfat', 'sayı'), 'pronoun': ('zamir', ''),
+          'conjunction': ('bağlaç', ''), 'determiner': ('belirleyici', ''), 'prefix': ('önek', ''),
+          'suffix': ('sonek', ''), 'modal verb': ('yardımcı fiil', 'modal')}
+# Usage labels in the words the app already shows ("US" -> "ABD").
+LABEL_WORDS = {'US': 'ABD', 'UK': 'Britanya'}
+
+
+def usage(label):
+    """"Tıp, eskimiş" -> "tıp, eskimiş"; "UK, Günlük konuşma" -> "Britanya, günlük konuşma"."""
+    out = []
+    for p in str(label or '').split(','):
+        words = [LABEL_WORDS.get(w, w) for w in p.split()]
+        if words and not words[0][:2].isupper() and words[0] not in LABEL_WORDS.values():
+            words[0] = words[0][0].lower() + words[0][1:]
+        if words:
+            out.append(' '.join(words))
+    return ', '.join(out)
+
+
 def cell(v):
     return ' '.join(str(v).split()) if v is not None else ''
 
@@ -80,12 +105,13 @@ def cell(v):
 def main(xlsx, db_path, dart_out):
     ws = openpyxl.load_workbook(xlsx, data_only=True)['Yeni Sözlük']
     it = ws.iter_rows(values_only=True)
-    head = [cell(h) for h in next(it)]
+    head = [COLUMNS.get(cell(h), cell(h)) for h in next(it)]
     new = {}
     for r in it:
         d = {head[i]: cell(v) for i, v in enumerate(r) if i < len(head)}
         if d.get('İngilizce') and d.get('Türkçe anlam'):
-            pos, note = pos_note(d.get('Tür'))
+            pos, note = EN_POS.get(d.get('Tür')) or pos_note(d.get('Tür'))
+            note = ', '.join(x for x in (note, usage(d.get('Kullanım etiketi'))) if x)
             new.setdefault(d['İngilizce'], []).append(
                 {'pos': pos, 'tr': d['Türkçe anlam'], 'note': note, 'en': '',
                  'ex': d.get('İngilizce örnek', ''), 'ex_tr': d.get('Türkçe örnek', ''), 'rv': 1})
