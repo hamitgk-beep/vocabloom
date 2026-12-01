@@ -109,15 +109,15 @@ void main() {
   group('word search and the word panel data', () {
     // Draft senses whose Turkish matches Wiktionary ("wk", tools/own_dict/fixes/wiktionary_agree.py)
     // lead and are labelled; every other draft sense is still only a suggestion.
-    // A word from the last review part (parti 12), so it keeps draft senses longest.
-    test('orbit: the sense matching Wiktionary leads, the other drafts are only suggestions', () {
-      final i = d.lookup('orbit');
-      expect(i.trFreeDict.first, 'yörünge');
-      expect(i.trFreeDict, containsAll(_ft(d, 'orbit')));
-      expect(i.trDraft, contains('göz çukuru, göz yuvası'));
-      expect(d.ownSenses('orbit').every((s) => s.wk), isTrue);
-      expect(d.draftSenses('orbit').map((s) => s.tr), contains('göz çukuru, göz yuvası'));
-      expect(app.shortMeaning('orbit'), contains('yörünge'));
+    // Its drafts are names ("Yengeç burcu"), which the review left out, so they stay drafts.
+    test('cancer: the sense matching Wiktionary leads, the other drafts are only suggestions', () {
+      final i = d.lookup('cancer');
+      expect(i.trFreeDict.first, 'kanser');
+      expect(i.trFreeDict, containsAll(_ft(d, 'cancer')));
+      expect(i.trDraft, contains('Yengeç burcu'));
+      expect(d.ownSenses('cancer').every((s) => s.wk), isTrue);
+      expect(d.draftSenses('cancer').map((s) => s.tr), contains('Yengeç burcu'));
+      expect(app.shortMeaning('cancer'), contains('kanser'));
     });
 
     // Hamit's review (tools/own_dict/review/apply_review.py) checked every other
@@ -264,8 +264,8 @@ void main() {
         'She took a course in French.', 'Of course I will help you.', 'The ship changed course.',
         'Well, my boy, what now?', 'She sings well.', 'Why do you think so?', 'I know her very well.',
         'They sat on the bank of the river.', 'The bank approved the loan.', 'He ran through the plan again.',
-        // The words above now have only Hamit's checked senses; these (last review parts) still have drafts.
-        'The nurses had to work overtime during the epidemic.', 'She wears a hijab when she goes to the mosque.',
+        // The words above now have only Hamit's checked senses; "cancer" keeps name drafts ("Yengeç burcu").
+        'She was born under the sign of Cancer.', 'Cancer is a constellation in the northern sky.',
       ];
       for (final s in sentences) {
         for (final w in tokenize(s).map((t) => t.lower).where((w) => w.length > 2).toSet()) {
@@ -512,8 +512,8 @@ void main() {
     });
 
     test('wrong options never repeat any meaning of the word, drafts included', () {
-      final ch = ReviewQuiz(d, user, rnd: Random(3), trEn: trEn, senses: app.senses).choiceFor(saved('orbit', null, null))!;
-      final drafts = d.draftSenses('orbit').expand((s) => s.tr.split(RegExp('[,;]'))).map((t) => t.trim()).toSet();
+      final ch = ReviewQuiz(d, user, rnd: Random(3), trEn: trEn, senses: app.senses).choiceFor(saved('cancer', null, null))!;
+      final drafts = d.draftSenses('cancer').expand((s) => s.tr.split(RegExp('[,;]'))).map((t) => t.trim()).toSet();
       expect(drafts, isNotEmpty);
       for (final o in ch.options.where((o) => o != ch.right)) {
         expect(o.split(RegExp('[,;]')).map((t) => t.trim()).any(drafts.contains), isFalse, reason: o);
@@ -599,17 +599,17 @@ void main() {
   });
 
   group('panels', () {
-    testWidgets('word panel: orbit shows yörünge; the drafts are closed and labelled', (tester) async {
-      await _pump(tester, WordPanel(app: app, surface: 'orbit'));
-      expect(find.text('yörünge'), findsWidgets);
+    testWidgets('word panel: cancer shows kanser; the drafts are closed and labelled', (tester) async {
+      await _pump(tester, WordPanel(app: app, surface: 'cancer'));
+      expect(find.text('kanser'), findsWidgets);
       expect(find.textContaining('Wiktionary ile uyumlu'), findsWidgets);
       expect(find.textContaining('Doğrulanmamış AI önerileri'), findsOneWidget);
       // Closed: the draft meanings are not on screen until the section is opened.
-      expect(find.text('göz çukuru, göz yuvası'), findsNothing);
+      expect(find.text('Yengeç burcu'), findsNothing);
       await tester.ensureVisible(find.byKey(const ValueKey('unverified-ai-toggle')));
       await tester.tap(find.byKey(const ValueKey('unverified-ai-toggle')));
       await tester.pump();
-      expect(find.text('göz çukuru, göz yuvası'), findsOneWidget);
+      expect(find.text('Yengeç burcu'), findsOneWidget);
       expect(find.byKey(const ValueKey('unverified-ai-note')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
