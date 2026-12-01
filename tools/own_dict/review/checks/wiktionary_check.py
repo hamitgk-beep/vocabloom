@@ -12,7 +12,10 @@ Each draft sense gets one verdict:
 and each word gets the Wiktionary senses with Turkish that no draft sense
 covers ("missing"), first three Wiktionary senses only.
 
-  python3 tools/own_dict/review/checks/wiktionary_check.py assets/dict.db <out.jsonl> [tr_full.txt]
+  python3 tools/own_dict/review/checks/wiktionary_check.py assets/dict.db <out.jsonl> [tr_full.txt] [start end]
+
+start/end: the frequency ranks to check (default 0 5000; 5000 10000 for the
+next words, whose Wiktionary senses are in the same data).
 
 Reads only; writes one JSON line per word.
 """
@@ -75,9 +78,9 @@ def bad_turkish(t, reg, freq=None):
     return sorted(out)
 
 
-def main(db_path, out_path, freq_path=None):
+def main(db_path, out_path, freq_path=None, start=0, end=TOP):
     db = sqlite3.connect(db_path)
-    wf = [w for w, _ in sorted(db.execute('SELECT word, n FROM wfreq'), key=lambda r: -r[1])][:TOP]
+    wf = [w for w, _ in sorted(db.execute('SELECT word, n FROM wfreq'), key=lambda r: -r[1])][start:end]
     wk = {}
     with gzip.open(EN, 'rt', encoding='utf-8') as f:
         for line in f:
@@ -140,4 +143,5 @@ def main(db_path, out_path, freq_path=None):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
+    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None,
+         *(int(x) for x in sys.argv[4:6]))
