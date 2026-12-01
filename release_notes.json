@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "dictionary-review-10000-22500-2",
+      "area": "dictionary",
+      "tr": "Sıklık listesindeki kelimelerin incelemesi tamamlandı: seyrek 2.365 kelimenin daha anlamları elle yazılan listeyle değiştirildi (4.506 onaylı anlam, örnek cümleleri ve Türkçeleriyle).",
+      "en": "The review of the words in the frequency list is complete: the meanings of 2,365 more less common words were replaced with the hand-written list (4,506 reviewed meanings with example sentences and their Turkish)."
+    },
+    {
       "id": "dictionary-review-10000-22500-1",
       "area": "dictionary",
       "tr": "Daha seyrek 3.173 kelimenin (sıklık listesinde 10.000 sonrası) anlamları elle yazılan listeyle değiştirildi: 8.160 onaylı anlam, örnek cümleleri, Türkçeleri ve kullanım etiketleriyle.",
