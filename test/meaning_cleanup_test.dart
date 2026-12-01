@@ -128,6 +128,23 @@ void reviewTests() {
     expect(d.ownSenses('hard').where((o) => o.pos == 'zarf'), isNotEmpty);
   });
 
+  test('parti 2: Hamit\'s new sense list replaced the drafts ("snow", "order")', () {
+    final snow = d.ownSenses('snow');
+    expect(snow.map((o) => o.tr), ['kar', 'ekran karıncalanması', 'kar yağmak', 'lafla kandırmak']);
+    expect(snow[1].note, 'elektronik');
+    expect(snow.first.ex, 'Snow covered the mountains.');
+    expect(d.draftSenses('snow'), isEmpty);
+    // A meaning a user contributed stays, after Hamit's.
+    final order = d.ownSenses('order').map((o) => o.tr).toList();
+    expect(order.first, 'sıra, düzen');
+    expect(order, contains('sipariş vermek'));
+  });
+
+  test('parti 3: "Chinese" in the list fills the "chinese" row', () {
+    expect(d.ownSenses('chinese').map((o) => o.tr), containsAll(['Çince', 'Çinliler']));
+    expect(d.draftSenses('chinese'), isEmpty);
+  });
+
   test('a reviewed sense counts only while its Turkish is the one Hamit checked', () {
     final t = DictDb.tiered([
       {'tr': 'ne zaman', 'wk': 1},

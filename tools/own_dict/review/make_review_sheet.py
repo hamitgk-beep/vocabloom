@@ -3,8 +3,12 @@
 frequent words first, about [limit] rows) and "Eksik" (Wiktionary senses with
 Turkish that no draft sense covers). Names ("John, Yahya") are left out.
 
-  python3 tools/own_dict/review/make_review_sheet.py <check.jsonl> <out.xlsx> [skip_words] [limit]
+  python3 tools/own_dict/review/make_review_sheet.py <check.jsonl> <out.xlsx> [skip_words] [limit] [part]
 skip_words: words of earlier parts to skip (number of "Belirsiz" words already sent).
+part: the part's name in the title ("Parti 2"). Senses Hamit already decided
+are left out by wiktionary_check.py. The columns are the ones Hamit added to
+parti 1 (example Turkish, a proposed new example, an editor note), which
+apply_review.py reads.
 """
 import json
 import sys
@@ -18,9 +22,9 @@ def name(s):
     return s['pos'] == 'özel isim' or str(s['tr'])[:1].isupper()
 
 
-def main(src, out, skip=0, limit=600):
+def main(src, out, skip=0, limit=600, part=''):
     rows = [json.loads(l) for l in open(src, encoding='utf-8')]
-    fl = [[r['w'], s['i'] + 1, s['pos'], s['tr'], s['en'], s['ex'], '; '.join(s['why']), '', '']
+    fl = [[r['w'], s['i'] + 1, s['pos'], s['tr'], s['en'], s['ex'], '; '.join(s['why']), '', '', s.get('ex_tr', ''), '', '', '']
           for r in rows for s in r['senses'] if s['v'] == 'flag']
     un, words, seen = [], [], 0
     for r in rows:
@@ -31,21 +35,22 @@ def main(src, out, skip=0, limit=600):
         if seen <= skip:
             continue
         words.append(r['w'])
-        un += [[r['w'], s['i'] + 1, s['pos'], s['tr'], s['en'], s['ex'], '', ''] for s in u]
+        un += [[r['w'], s['i'] + 1, s['pos'], s['tr'], s['en'], s['ex'], '', '', s.get('ex_tr', ''), '', '', ''] for s in u]
         if len(un) >= limit:
             break
     ws_ = set(words)
-    mi = [[r['w'], m['pos'], m['g'], ', '.join(m['tr']), '', ''] for r in rows if r['w'] in ws_ for m in r['missing']]
+    mi = [[r['w'], m['pos'], m['g'], ', '.join(m['tr']), '', '', '', '', ''] for r in rows if r['w'] in ws_ for m in r['missing']]
 
     wb = Workbook()
     ws = wb.active
     ws.title = 'Nasıl doldurulur'
-    for line in [f'Storilex sözlük incelemesi: en sık kelimeler, {skip + 1}.–{skip + len(words)}. sıradaki kelimeler', '',
+    for line in [f'Storilex sözlük incelemesi{" – " + part if part else ""}: {len(words)} kelime ({words[0]} … {words[-1]})', '',
                  'Her satır, kendi sözlüğümüzdeki bir yapay zekâ taslak anlamı.',
                  '"Karar" sütunundan birini seçin: Doğru / Yanlış / Düzelt.',
                  'Düzelt seçerseniz doğru Türkçeyi "Doğru Türkçe" sütununa yazın.',
                  'Doğru dedikleriniz uygulamada sizin onayınızla (en güvenilir) gösterilir; Yanlış dedikleriniz kaldırılır.',
-                 'Boş bıraktığınız satırlar olduğu gibi kalır (taslak).', '',
+                 'Boş bıraktığınız satırlar olduğu gibi kalır (taslak).',
+                 'Örnek cümlenin Türkçesini düzeltebilir, yeni bir örnek önerebilir, "Editör notu"na not yazabilirsiniz.', '',
                  f'1) Şüpheli ({len(fl)}): eskimiş, kaba, bozuk yazılmış ya da Türkçede neredeyse kullanılmayan kelime içeren anlamlar.',
                  f'2) Belirsiz ({len(un)}): Wiktionary\'de karşılığı bulunmayan anlamlar, {len(words)} kelime.',
                  f'3) Eksik ({len(mi)}): Wiktionary\'de olup bizde olmayan anlamlar. "Ekle" derseniz eklerim.', '',
@@ -71,14 +76,18 @@ def main(src, out, skip=0, limit=600):
         w.freeze_panes = 'B2'
 
     base = ['Kelime', 'Sıra', 'Tür', 'Taslak Türkçe', 'İngilizce tanım', 'Örnek cümle']
-    if not skip:
-        sheet('Şüpheli', base + ['Neden şüpheli', 'Karar', 'Doğru Türkçe'], fl, ['Doğru', 'Yanlış', 'Düzelt'], [14, 6, 10, 30, 40, 40, 34, 10, 30])
-    sheet('Belirsiz', base + ['Karar', 'Doğru Türkçe'], un, ['Doğru', 'Yanlış', 'Düzelt'], [14, 6, 10, 30, 40, 40, 10, 30])
-    sheet('Eksik', ['Kelime', 'Tür (İngilizce)', 'Wiktionary anlamı', 'Wiktionary Türkçesi', 'Karar', 'Türkçe (isterseniz düzeltin)'],
-          mi, ['Ekle', 'Ekleme'], [14, 10, 60, 30, 10, 30])
+    if fl:
+        sheet('Şüpheli', base + ['Neden şüpheli', 'Karar', 'Doğru Türkçe', 'Örnek cümle Türkçesi (kaynak)', 'Önerilen yeni İngilizce örnek', 'Önerilen örnek Türkçesi', 'Editör notu'], fl, ['Doğru', 'Yanlış', 'Düzelt'],
+              [14, 6, 10, 30, 40, 40, 34, 10, 30, 40, 40, 40, 30])
+    sheet('Belirsiz', base + ['Karar', 'Doğru Türkçe', 'Örnek cümle Türkçesi (kaynak)', 'Önerilen yeni İngilizce örnek', 'Önerilen örnek Türkçesi', 'Editör notu'], un, ['Doğru', 'Yanlış', 'Düzelt'],
+          [14, 6, 10, 30, 40, 40, 10, 30, 40, 40, 40, 30])
+    sheet('Eksik', ['Kelime', 'Tür (İngilizce)', 'Wiktionary anlamı', 'Wiktionary Türkçesi', 'Karar', 'Türkçe (isterseniz düzeltin)',
+                    'Yeni İngilizce örnek', 'Örnek cümle Türkçesi', 'Editör notu'],
+          mi, ['Ekle', 'Ekleme'], [14, 10, 60, 30, 10, 30, 40, 40, 30])
     wb.save(out)
     print('flag', len(fl), 'unknown', len(un), 'words', len(words), 'missing', len(mi))
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 0, int(sys.argv[4]) if len(sys.argv) > 4 else 600)
+    main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 0, int(sys.argv[4]) if len(sys.argv) > 4 else 600,
+         sys.argv[5] if len(sys.argv) > 5 else '')

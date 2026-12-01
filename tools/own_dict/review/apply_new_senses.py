@@ -1,0 +1,118 @@
+"""Replaces the AI draft senses of a batch of words with the sense list Hamit
+sent back instead of decisions ("Yeni Sözlük" sheet: Anlam ID, İngilizce,
+Tür, Türkçe anlam, İngilizce örnek, Türkçe örnek). Hamit chose on 2026-11-30
+that it replaces the old senses and counts as his check ("Yerine koy, onaylı say").
+
+For every word in the sheet that has an AI draft row (own_word, reviewed = 0):
+  - each old sense gets "rej": 1 (hidden, kept so sense numbers stay the same),
+    except meanings users contributed (src "storilex"), which stay, without
+    the Wiktionary mark, so they come after Hamit's list;
+  - the new senses are appended with "rv": 1 and their example.
+A word with no draft row is listed and left alone (e.g. "Nice", a place name).
+Running it again changes nothing. Then run apply_review.py's writer
+(lib/data/review_verified.dart) via:
+
+  python3 tools/own_dict/review/apply_new_senses.py <workbook.xlsx> assets/dict.db lib/data/review_verified.dart
+"""
+import json
+import re
+import sqlite3
+import sys
+
+import openpyxl
+
+from apply_review import write_verified
+
+BASE = ['isim', 'fiil', 'sıfat', 'zarf', 'edat', 'ünlem', 'bağlaç', 'zamir', 'belirleyici']
+# Labels that do not start with a part of speech the app knows.
+SPECIAL = {
+    'özel ad': ('özel isim', ''),
+    'fiil çekimi': ('fiil', 'çekimli biçim'),
+    'fiil (çekimli)': ('fiil', 'çekimli biçim'),
+    'isim çekimi': ('isim', 'çekimli biçim'),
+    'kip yardımcı fiili': ('fiil', 'kip yardımcı fiili'),
+    'ilgi zamiri': ('zamir', 'ilgi zamiri'),
+    'soru zamiri': ('zamir', 'soru zamiri'),
+    'soru belirleyicisi': ('belirleyici', 'soru'),
+    'sıra sayısı': ('sıfat', 'sıra sayısı'),
+    'sayı': ('sıfat', 'sayı'),
+    'sıfat işlevi': ('sıfat', ''),
+    'kalıp': ('fiil', 'kalıp'),
+    'unvan (Miss)': ('isim', 'unvan'),
+    'isim/fiilimsi': ('isim', 'fiilimsi'),
+    'dönüşlü zamir': ('zamir', 'dönüşlü'),
+    'vurgulayıcı zamir': ('zamir', 'vurgulayıcı'),
+    'modal yardımcı fiil': ('yardımcı fiil', 'modal'),
+}
+
+
+def pos_note(label):
+    """"isim (elektronik)" -> ("isim", "elektronik")."""
+    label = ' '.join(str(label or '').split())
+    if label in SPECIAL:
+        return SPECIAL[label]
+    m = re.match(r'^(\S+)\s*(?:\((.*)\))?$', label)
+    if m and (m.group(1) in BASE or m.group(1) == 'kalıp'):
+        return m.group(1), (m.group(2) or '').strip()
+    return label, ''
+
+
+def cell(v):
+    return ' '.join(str(v).split()) if v is not None else ''
+
+
+def main(xlsx, db_path, dart_out):
+    ws = openpyxl.load_workbook(xlsx, data_only=True)['Yeni Sözlük']
+    it = ws.iter_rows(values_only=True)
+    head = [cell(h) for h in next(it)]
+    new = {}
+    for r in it:
+        d = {head[i]: cell(v) for i, v in enumerate(r) if i < len(head)}
+        if d.get('İngilizce') and d.get('Türkçe anlam'):
+            pos, note = pos_note(d.get('Tür'))
+            new.setdefault(d['İngilizce'], []).append(
+                {'pos': pos, 'tr': d['Türkçe anlam'], 'note': note, 'en': '',
+                 'ex': d.get('İngilizce örnek', ''), 'ex_tr': d.get('Türkçe örnek', ''), 'rv': 1})
+    db = sqlite3.connect(db_path)
+    changed = hidden = added = 0
+    for w, senses in new.items():
+        # A capitalised headword ("Chinese") is the row of its lower-case
+        # spelling, unless the sheet has that one too ("God" next to "god": a name, left alone).
+        if w != w.lower() and w.lower() not in new and not db.execute('SELECT 1 FROM own_word WHERE word=?', (w,)).fetchone():
+            w = w.lower()
+        r = db.execute('SELECT senses FROM own_word WHERE word=? AND reviewed = 0', (w,)).fetchone()
+        if not r:
+            print('no draft row, left alone:', w)
+            continue
+        old = json.loads(r[0])
+        done = any(s.get('rv') == 1 and s.get('tr') == senses[0]['tr'] and s.get('ex') == senses[0]['ex'] for s in old)
+        out = []
+        for s in old:
+            if s.get('src') == 'storilex' or s.get('rej') == 1 or done:
+                # A user's meaning stays, but after Hamit's list: it no longer
+                # leads as a Wiktionary match ("order": "sipariş vermek").
+                out.append({k: v for k, v in s.items() if k != 'wk'} if s.get('src') == 'storilex' else s)
+                continue
+            s = {k: v for k, v in s.items() if k not in ('wk', 'rv')}
+            s['rej'] = 1
+            hidden += 1
+            out.append(s)
+        if not done:
+            out += senses
+            added += len(senses)
+        if out == old:
+            continue
+        db.execute('UPDATE own_word SET senses=? WHERE word=?', (json.dumps(out, ensure_ascii=False), w))
+        changed += 1
+    db.commit()
+    n = write_verified(db, dart_out)
+    print('words changed', changed, 'old senses hidden', hidden, 'new senses', added, 'verified senses', n)
+    db.execute('VACUUM')
+    db.close()
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 4:
+        print(__doc__)
+        sys.exit(2)
+    main(*sys.argv[1:])

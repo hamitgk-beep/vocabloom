@@ -2,6 +2,18 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "dictionary-review-batch-3",
+      "area": "dictionary",
+      "tr": "241 sık kelimenin daha anlamları elle yazılan listeyle değiştirildi: 1.191 onaylı anlam, örnek cümleleri ve Türkçeleriyle (ör. \"chinese\": Çince, Çinliler, Çin yemeği).",
+      "en": "The meanings of 241 more common words were replaced with the hand-written list: 1,191 reviewed meanings with example sentences and their Turkish (e.g. \"chinese\": Çince, Çinliler, Çin yemeği)."
+    },
+    {
+      "id": "dictionary-review-batch-2",
+      "area": "dictionary",
+      "tr": "229 sık kelimenin anlamları elle yeniden yazılan bir listeyle değiştirildi: 1.036 onaylı anlam, her biri örnek cümlesi ve Türkçesiyle (ör. \"snow\": kar, kar yağmak, ekran karıncalanması). Bu kelimelerin eski taslak anlamları artık gösterilmiyor.",
+      "en": "The meanings of 229 common words were replaced with a hand-written list: 1,036 reviewed meanings, each with an example sentence and its Turkish (e.g. \"snow\": kar, kar yağmak, ekran karıncalanması). The old draft meanings of these words are no longer shown."
+    },
+    {
       "id": "dictionary-review-batch-1",
       "area": "dictionary",
       "tr": "En sık kelimelerden 228'inin belirsiz anlamları elle incelendi: 710 anlam onaylandı ya da düzeltildi, 117 eksik anlam eklendi, 7 yanlış anlam kaldırıldı (ör. \"when\": \"-dığında, -dığı sırada\"; \"a\" artık angstrom ya da amper demiyor). Onaylanan anlamlar taslak bölümünden çıkıp kelimenin anlamları arasına geçti.",
