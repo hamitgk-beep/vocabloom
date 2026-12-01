@@ -48,6 +48,8 @@ SPECIAL = {
     'isim, sıfat': ('isim', ''),
     'isim, sayı': ('isim', 'sayı'),
     'unvan': ('isim', 'unvan'),
+    'iyelik zamiri': ('zamir', 'iyelik'),
+    'sıfat/zarf (Britanya, argo)': ('sıfat', 'Britanya, argo'),
 }
 # Labels whose head is several words: "edat öbeği (according to)" -> edat, note "according to".
 HEADS = {'edat öbeği': ('edat', ''), 'edat işlevli': ('edat', ''), 'yardımcı fiil': ('yardımcı fiil', ''),

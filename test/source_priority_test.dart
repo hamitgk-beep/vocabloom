@@ -264,6 +264,8 @@ void main() {
         'She took a course in French.', 'Of course I will help you.', 'The ship changed course.',
         'Well, my boy, what now?', 'She sings well.', 'Why do you think so?', 'I know her very well.',
         'They sat on the bank of the river.', 'The bank approved the loan.', 'He ran through the plan again.',
+        // The words above now have only Hamit's checked senses; these (last review parts) still have drafts.
+        'The nurses had to work overtime during the epidemic.', 'She wears a hijab when she goes to the mosque.',
       ];
       for (final s in sentences) {
         for (final w in tokenize(s).map((t) => t.lower).where((w) => w.length > 2).toSet()) {
