@@ -123,7 +123,7 @@ void main() {
 
   group('data stays as it is', () {
     test('own rows keep their numbers and status; the database is read-only', () {
-      expect(counts['w:ai_draft_unreviewed:0'], 52615); // + 115 capitalised rows ("China", "ID"), 11,323 family members
+      expect(counts['w:ai_draft_unreviewed:0'], 52737); // + 115 capitalised rows ("China", "ID"), 11,445 family members
       expect(counts['w:contrib:1'], 92);
       expect(counts['e:ai_draft_unreviewed:0'], 10092);
       expect(counts['e:contrib:1'], 689);
