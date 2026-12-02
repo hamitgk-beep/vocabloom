@@ -273,6 +273,9 @@ String? negativeTr(DictDb dict, String base, String pos) {
   return pos == 'v' ? 'tersi: $first' : '$first olmayan';
 }
 
+/// The family's part of speech for an own-dictionary label ("isim" -> n).
+const _ownPos = {'isim': 'n', 'fiil': 'v', 'sıfat': 'a', 'zarf': 'r'};
+
 /// Family from the bundled dictionary (WordNet derivations), or null.
 WordFamily? offlineFamily(DictDb dict, String lemma) {
   final List<Map<String, Object?>> r;
@@ -305,9 +308,14 @@ WordFamily? offlineFamily(DictDb dict, String lemma) {
     return bt == null ? null : derivedTr(bt, d!.$2, p);
   }
 
-  (String?, String?) example(String w) {
+  (String?, String?) example(String w, String p) {
     final e = dict.examples('w:$w', limit: 1);
-    return e.isEmpty ? (null, null) : (e.first.$1, e.first.$2);
+    if (e.isNotEmpty) return (e.first.$1, e.first.$2);
+    // Otherwise a checked meaning's own example (the family lists Hamit
+    // filled in), of the same part of speech first.
+    final own = [for (final o in dict.ownSenses(w)) if (o.ex.isNotEmpty) o];
+    final o = own.where((o) => _ownPos[o.pos] == p).firstOrNull ?? own.firstOrNull;
+    return o == null ? (null, null) : (o.ex, o.exTr.isEmpty ? null : o.exTr);
   }
 
   return WordFamily(root, trFor(dict, root, rootPos), [
@@ -315,14 +323,14 @@ WordFamily? offlineFamily(DictDb dict, String lemma) {
       FamilyEntry(m[0] as String, m[1] as String,
           tr: memberTr(m[0] as String, m[1] as String),
           affixNote: baseNote(m[0] as String, m[1] as String),
-          exEn: example(m[0] as String).$1,
-          exTr: example(m[0] as String).$2),
+          exEn: example(m[0] as String, m[1] as String).$1,
+          exTr: example(m[0] as String, m[1] as String).$2),
     for (final n in negs)
       FamilyEntry(n[0] as String, n[1] as String,
           tr: trFor(dict, n[0] as String, n[1] as String) ?? negativeTr(dict, n[2] as String, n[1] as String),
           affixNote: explainPrefix(n[2] as String, n[0] as String) ?? L('zıt anlam: ${n[2]}', 'opposite of: ${n[2]}'),
           negative: true,
-          exEn: example(n[0] as String).$1,
-          exTr: example(n[0] as String).$2),
+          exEn: example(n[0] as String, n[1] as String).$1,
+          exTr: example(n[0] as String, n[1] as String).$2),
   ]);
 }
