@@ -836,6 +836,13 @@ class SenseEngine {
         if (c.pos == null || (_allowedPos(lower, c.lemma)?.contains(c.pos) ?? true)) c,
     ];
     if (fits.isNotEmpty) cands = fits;
+    // "She keeps the china in a cabinet": a word written in lower case is not
+    // the name WordNet writes only with a capital ("China" the country). Such
+    // senses drop out while a common sense is left.
+    if (tok.text == lower) {
+      final common = [for (final c in cands) if (!_nameOnly(c)) c];
+      if (common.isNotEmpty) cands = common;
+    }
     if (cands.isEmpty) {
       return ContextSense(headword: lemmas.firstOrNull ?? lower, confidence: SenseConfidence.none, reason: 'no dictionary meaning');
     }
@@ -1600,6 +1607,14 @@ class SenseEngine {
     }
     if (k < 0 || k >= sentence.length) return false;
     return !':"“‘(\'[-–—•*>'.contains(sentence[k]);
+  }
+
+  /// Whether a WordNet sense writes its word only with a capital ("China"
+  /// the country, never "china"): a name's sense, not the lower-case word's.
+  static bool _nameOnly(SenseCandidate c) {
+    if (!c.id.startsWith('wn:')) return false;
+    final l = c.lemma.toLowerCase();
+    return !c.synonyms.contains(l) && c.synonyms.any((w) => w != l && w.toLowerCase() == l);
   }
 
   /// Whether a meaning is a name's own (a place, a month, a firm): WordNet
