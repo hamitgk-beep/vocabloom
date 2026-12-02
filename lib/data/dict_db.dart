@@ -60,7 +60,7 @@ Map<String, String> get posNames => uiEnglish
 /// [WordInfo.trFreeDict]) come from Wiktionary and damdafayton/eng-tur-dictionary
 /// (tools/main_meanings.py); WordNet gives English senses and base forms.
 class DictDb {
-  static const _version = '62';
+  static const _version = '63';
 
   /// Version of the bundled dictionary; part of the context-meaning cache
   /// keys and of the "wrong meaning" reports.
@@ -252,7 +252,14 @@ class DictDb {
     // meanings. Hamit's review checked the uncertain ones, often rarer
     // ("still": "hâlâ" before the reviewed "hareketsiz"), and meanings users
     // added come after his ("order": "sıra, düzen" before "sipariş vermek").
-    // Order is kept within each group.
+    // Order is kept within each group; a checked sense that took the place of
+    // a hidden duplicate sorts at that place ("ord",
+    // tools/own_dict/review/apply_name_decisions.py: "but": "ama, fakat").
+    int at((int, Map<String, dynamic>, bool) x) => (x.$2['ord'] as int?) ?? x.$1;
+    final placed = [...out]..sort((a, b) => at(a) != at(b) ? at(a).compareTo(at(b)) : a.$1.compareTo(b.$1));
+    out
+      ..clear()
+      ..addAll(placed);
     return [
       for (final x in out) if (!x.$3 && x.$2['wk'] == 1) x,
       for (final x in out) if (!x.$3 && x.$2['wk'] != 1 && x.$2['rv'] == 1) x,

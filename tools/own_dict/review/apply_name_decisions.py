@@ -10,9 +10,18 @@ a kept sense matching Wiktionary keeps its "wk" label there).
 A row whose draft Turkish is no longer the one in the sheet is skipped and
 listed. Running it again changes nothing.
 
+A hidden sense that matched Wiktionary ("wk", sheet column "Wiktionary" =
+"evet") was one of the word's leading meanings ("but": "ama, fakat"). Its
+"Kaldır" means a checked sense already says the same ("ama, fakat"), so that
+sense takes its place: the one sharing its first Turkish term, then the most
+terms, gets
+"wk": 1 (the shared terms are the Wiktionary match) and "ord": the hidden
+sense's number, which DictDb.tiered sorts by. Without such a sense nothing moves.
+
   python3 tools/own_dict/review/apply_name_decisions.py <workbook.xlsx> assets/dict.db lib/data/review_verified.dart
 """
 import json
+import re
 import sqlite3
 import sys
 
@@ -35,6 +44,7 @@ def main(xlsx, db_path, dart_out):
     db = sqlite3.connect(db_path)
     counts = {'Tut': 0, 'Düzelt': 0, 'Kaldır': 0, 'skipped': 0}
     rows = {}
+    heirs = []  # hidden leading senses: (word, index, Turkish)
     for r in it:
         d = {head[i]: cell(v) for i, v in enumerate(r) if i < len(head)}
         karar = d.get('Karar')
@@ -59,6 +69,8 @@ def main(xlsx, db_path, dart_out):
             print('skipped (draft changed):', w, i + 1, s.get('tr'))
             counts['skipped'] += 1
             continue
+        if karar == 'Kaldır' and not names and s.get('wk') == 1 and d.get('Wiktionary') == 'evet':
+            heirs.append((w, i, d['Taslak Türkçe']))
         if names or karar != 'Tut':
             # a kept sense that matches Wiktionary stays labelled (and keeps leading)
             s.pop('wk', None)
@@ -70,6 +82,31 @@ def main(xlsx, db_path, dart_out):
             s['tr'] = tr
             s['rv'] = 1
         counts[karar] += 1
+    def terms(t):
+        return {x.strip().lower() for x in re.split(r'[,;()]', t or '') if x.strip()}
+
+    counts['label moved'] = 0
+    taken = set()
+    for w, i, tr in heirs:
+        senses, gone = rows[w], terms(tr)
+        first = next(iter(sorted(terms(tr.split(',')[0]))), None)
+        best = None
+        for j, x in enumerate(senses):
+            if j == i or (w, j) in taken or x.get('rej') == 1 or x.get('src') or x.get('rv') != 1:
+                continue
+            if 'ord' in x and x['ord'] < i:
+                continue  # already holds an earlier place
+            shared = terms(x.get('tr')) & gone
+            # its first Turkish term counts most ("still": "hâlâ, henüz" over "yine de")
+            score = (first in shared, len(shared))
+            if shared and (best is None or score > best[0]):
+                best = (score, j)
+        if best:
+            x = senses[best[1]]
+            x['wk'] = 1
+            x['ord'] = min(i, x.get('ord', i))
+            taken.add((w, best[1]))
+            counts['label moved'] += 1
     changed = 0
     for w, senses in rows.items():
         if senses is None:
