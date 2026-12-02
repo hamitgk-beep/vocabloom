@@ -608,8 +608,11 @@ void main() {
       (golf, 'course', 'course', 'saha, pist', true), // sure
       ('She took an evening course in English literature.', 'course', 'course', null, true), // only likely; common meaning confirmed
       ('We took a through train from London to Edinburgh.', 'through', 'through', null, false),
-      ('They sat on the bank of the river.', 'bank', 'bank', null, false), // only likely
-      ('I booked a table for two.', 'booked', 'book', 'rezerve etmek, rezerve ettirmek, rezervasyon yapmak', true),
+      // Sure since the river sense reads Hamit's checked "kıyı, nehir kenarı"
+      // (its old Turkish was derived from a damdafayton line).
+      ('They sat on the bank of the river.', 'bank', 'bank', 'kıyı, nehir kenarı', true),
+      ('He went to the bank.', 'bank', 'bank', null, true), // only likely; common meaning "banka" confirmed
+      ('I booked a table for two.', 'booked', 'book', 'rezerve ettirmek, rezerve etmek, rezervasyon yapmak', true),
     ]) {
       testWidgets('$lemma in "$sentence"', (tester) async {
         final m = await saveFrom(tester, WordPanel(app: app, surface: word, lemma: lemma, ctx: ctxOf(sentence, word)), lemma);

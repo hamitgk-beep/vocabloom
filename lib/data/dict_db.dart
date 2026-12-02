@@ -57,10 +57,11 @@ Map<String, String> get posNames => uiEnglish
     : const {'n': 'isim', 'v': 'fiil', 'a': 'sıfat', 'r': 'zarf'};
 
 /// Read-only bundled dictionary. Turkish word meanings (`ft`, read as
-/// [WordInfo.trFreeDict]) come from Wiktionary and damdafayton/eng-tur-dictionary
-/// (tools/main_meanings.py); WordNet gives English senses and base forms.
+/// [WordInfo.trFreeDict]) come from Wiktionary (tools/main_meanings.py; the
+/// damdafayton meanings were taken out: tools/lexicon_provenance/drop_damdafayton.py);
+/// WordNet gives English senses and base forms.
 class DictDb {
-  static const _version = '63';
+  static const _version = '64';
 
   /// Version of the bundled dictionary; part of the context-meaning cache
   /// keys and of the "wrong meaning" reports.
@@ -112,6 +113,14 @@ class DictDb {
     }
     for (final r in db.select('SELECT word FROM ft')) {
       known.add(r.columnAt(0) as String);
+    }
+    // Words with an own_word row are known too: since the damdafayton meanings
+    // left ft (tools/lexicon_provenance/drop_damdafayton.py), "the" or "abolish"
+    // have their Turkish only there.
+    if (ownEnabled && db.select("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'own_word'").isNotEmpty) {
+      for (final r in db.select("SELECT word FROM own_word WHERE word = lower(word) AND word NOT LIKE '% %'")) {
+        known.add(r.columnAt(0) as String);
+      }
     }
     final exc = <String, List<String>>{};
     for (final r in db.select('SELECT form, lemma, pos FROM exc')) {

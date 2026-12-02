@@ -4,10 +4,12 @@
     dictionary by Murat Uysal (github.com/mybottles/kindle-en-tr-dictionary,
     content CC BY-SA 4.0 / GFDL from English Wiktionary via kaikki.org).
     These come first: they are grouped by sense in Wiktionary's order.
-  * damdafayton/eng-tur-dictionary (github.com/damdafayton/eng-tur-dictionary,
-    MIT according to its README): only a helper. It decides which Wiktionary
-    sense is shown first when they disagree, and fills in words Wiktionary
-    lacks.
+  * damdafayton/eng-tur-dictionary (github.com/damdafayton/eng-tur-dictionary):
+    still in the build input ("dm"), but no longer used. Its README says MIT,
+    yet there is no licence file and its data origin is unknown
+    (docs/lexicon_provenance/LICENSE_AUDIT.md), so `apply` builds ft from the
+    Wiktionary part alone (tools/lexicon_provenance/drop_damdafayton.py did
+    the same to the shipped databases, 2026-12-02).
 
 The FreeDict and KeNet meanings are no longer shown: `ft` holds only these
 two sources, and a WordNet sense keeps only the Turkish words these two
@@ -159,7 +161,7 @@ def apply(db):
             w = j['w']
             if w not in known and inflected(w):
                 continue  # "went", "books": the reader finds them under go, book
-            new = merged(w, j.get('wk', []), j.get('dm', []))
+            new = merged(w, j.get('wk', []), [])  # damdafayton not used (see above)
             if new:
                 ft[w] = new
     db.execute('DELETE FROM ft')

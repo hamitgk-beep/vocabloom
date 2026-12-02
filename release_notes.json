@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "dictionary-drop-damdafayton",
+      "area": "dictionary",
+      "tr": "Lisansı belgelenemeyen damdafayton sözlüğünün anlamları çıkarıldı. Kelime anlamları artık Wiktionary ve kontrol edilmiş kendi sözlüğümüzden geliyor; Türkçe–İngilizce aramada bu kaynaktan gelen seyrek kelimeler kaldırıldı.",
+      "en": "The meanings from the damdafayton dictionary, whose licence could not be documented, were removed. Word meanings now come from Wiktionary and our own checked dictionary; rare words from that source were removed from Turkish–English search."
+    },
+    {
       "id": "dictionary-review-leftover-senses-2",
       "area": "dictionary",
       "tr": "Sık kelimelerde ayrılan 168 ek anlam ikinci kez elden geçirildi: 22 anlam onaylandı, onaylı anlamların tekrarı olan 146 anlam gizlendi. Gizlenen yaygın anlamın yerini onaylı karşılığı aldı (\"but\": ama, fakat).",
