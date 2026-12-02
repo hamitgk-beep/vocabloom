@@ -138,6 +138,7 @@ class DictDb {
     for (final r in db.select('SELECT id, phrase, cat, tr, en, forms${hasEx ? ', ex' : ''}${hasEnTr ? ', entr, extr' : ''} FROM expr')) {
       var trOwn = r['tr'] as String?;
       String? trDraft;
+      var trChecked = false;
       final key = '${r['phrase']}|${r['cat']}';
       final own = ownExpr[key];
       if (own != null) {
@@ -149,12 +150,14 @@ class DictDb {
         final t = trs(false), d = trs(true);
         if (t.isNotEmpty) trOwn = t.join(', ');
         if (d.isNotEmpty) trDraft = d.join(', ');
+        trChecked = d.isNotEmpty && senses.where((x) => x.$3).every((x) => exprReviewed(x.$2, 'e:$key#${x.$1}'));
       }
       if (trOwn != null && trOwn.trim().isEmpty) trOwn = null;
       final e = Expr(r['id'] as int, r['phrase'] as String, r['cat'] as String, trOwn,
           r['en'] as String?, patternOf(r['phrase'] as String),
           ex: hasEx ? r['ex'] as String? : null, enTr: hasEnTr ? r['entr'] as String? : null, exTr: hasEnTr ? r['extr'] as String? : null)
-        ..trDraft = trDraft;
+        ..trDraft = trDraft
+        ..trDraftChecked = trChecked;
       if (e.pattern.isEmpty) continue;
       exprs.add(e);
       exprById[e.id] = e;
@@ -195,6 +198,14 @@ class DictDb {
   /// [reviewVerified] holding the same Turkish (tools/own_dict/review/apply_review.py).
   static bool personReviewed(Map s, String key) => s['rv'] == 1 && reviewVerified[key] == s['tr'];
 
+  /// An expression sense Hamit checked in his idiom lists
+  /// (tools/own_dict/review/apply_expr_senses.py). [tiered] keeps it with the AI
+  /// drafts, so the built-in meaning ([Expr.tr], exd) stays first and the reader's
+  /// choices do not change; the app shows it as a checked extra meaning, without
+  /// the "unverified" label ([Expr.trDraftChecked], [exprDraftDetail] "checked").
+  /// [key] is "e:phrase|cat#i".
+  static bool exprReviewed(Map s, String key) => key.startsWith('e:') && personReviewed(s, key);
+
   /// A row of own_word / own_expr is a verified contribution: the user checked it.
   static bool verifiedRow(Object? reviewed, Object? status) => reviewed == 1 && status != 'ai_draft_unreviewed';
 
@@ -219,7 +230,9 @@ class DictDb {
       // Its Turkish matches a Wiktionary translation of the word
       // (tools/own_dict/fixes/wiktionary_agree.py): shown as a checked meaning,
       // labelled "matches Wiktionary" ([wiktionaryChecked]), never as the user's.
-      if (s['wk'] == 1 || personReviewed(s, '$key#$i')) {
+      // An expression sense Hamit checked ([exprReviewed]) stays in the extra tier:
+      // the built-in meaning leads, and the reader decides as before.
+      if (s['wk'] == 1 || (!key.startsWith('e:') && personReviewed(s, '$key#$i'))) {
         out.add((i, s, false));
         continue;
       }
@@ -473,13 +486,26 @@ class DictDb {
     ]);
   }
 
-  /// The unreviewed AI draft senses of an expression, in the [exprDetail] shape, or
-  /// null. Shown only in a closed, labelled section; never a verified meaning.
+  /// The senses of an expression after its built-in meaning, in the [exprDetail]
+  /// shape, or null: the unreviewed AI drafts and the senses Hamit checked
+  /// ([exprReviewed], marked "checked": true). The reader weighs them all as
+  /// before; the panel shows the checked ones as extra meanings and only the
+  /// rest in the closed, labelled section.
   String? exprDraftDetail(String phrase, String cat) {
     final own = _ownExprRow(phrase, cat);
     if (own == null || own.$2 == null) return null;
-    final d = [for (final s in tiered(jsonDecode(own.$1) as List, false, 'e:$phrase|$cat')) if (s.$3) s.$2];
-    return d.isEmpty ? null : _ownExprDetail(jsonEncode(d));
+    final d = [
+      for (final s in tiered(jsonDecode(own.$1) as List, false, 'e:$phrase|$cat'))
+        if (s.$3) {...s.$2, if (exprReviewed(s.$2, 'e:$phrase|$cat#${s.$1}')) 'checked': true},
+    ];
+    if (d.isEmpty) return null;
+    // [_ownExprDetail] drops senses without Turkish; keep the marks lined up.
+    final kept = [for (final m in d) if ((m['tr'] as String? ?? '').trim().isNotEmpty) m];
+    final out = jsonDecode(_ownExprDetail(jsonEncode(kept))) as List;
+    for (var i = 0; i < out.length; i++) {
+      if (kept[i]['checked'] == true) (out[i] as Map)['checked'] = true;
+    }
+    return jsonEncode(out);
   }
 
   late final bool _ownExprHasReview =

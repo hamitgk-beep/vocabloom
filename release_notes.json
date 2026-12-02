@@ -4,8 +4,8 @@
     {
       "id": "dictionary-review-expressions",
       "area": "dictionary",
-      "tr": "Deyim ve kalıp ifadelerin taslak anlamları elle yazılan listeyle yenilendi (10.092 ifade, 13.215 anlam, örnek cümleleri ve Türkçeleriyle).",
-      "en": "The draft meanings of idioms and set phrases were renewed with the hand-written list (10,092 expressions, 13,215 meanings with example sentences and their Turkish)."
+      "tr": "Deyim ve kalıp ifadelerin anlamları kontrol edilmiş listeyle yenilendi (10.092 ifade, 13.215 anlam, örnek cümleleri ve Türkçeleriyle). Sözlüğün kendi anlamı ve uyarıları önde kalır; yeni anlamlar \"Ek anlamlar\" başlığıyla, \"doğrulanmamış\" etiketi olmadan gösterilir.",
+      "en": "The meanings of idioms and set phrases were renewed with a checked list (10,092 expressions, 13,215 meanings with example sentences and their Turkish). The dictionary's own meaning and warnings stay first; the new meanings appear under \"More meanings\", without the \"unverified\" label."
     },
     {
       "id": "dictionary-review-leftover-senses",

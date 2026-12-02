@@ -41,16 +41,27 @@ class ExprPanel extends StatefulWidget {
 class _ExprPanelState extends State<ExprPanel> {
   List<ExprSense>? senses;
 
-  /// Unreviewed AI draft senses (own_expr, reviewed = 0): only in the closed section.
-  late final List<ExprSense> drafts = () {
+  /// The senses after the built-in meaning ([DictDb.exprDraftDetail]), with their
+  /// index there (the reader's "xd:" id) and whether Hamit checked them.
+  late final List<(int, ExprSense, bool)> _after = () {
     final js = app.dict.exprDraftDetail(expr.phrase, expr.cat);
-    if (js == null) return const <ExprSense>[];
+    if (js == null) return const <(int, ExprSense, bool)>[];
     try {
-      return [for (final s in (jsonDecode(js) as List)) ExprSense.fromJson((s as Map).cast<String, dynamic>())];
+      final list = jsonDecode(js) as List;
+      return [
+        for (var i = 0; i < list.length; i++)
+          (i, ExprSense.fromJson((list[i] as Map).cast<String, dynamic>()), (list[i] as Map)['checked'] == true),
+      ];
     } catch (_) {
-      return const <ExprSense>[];
+      return const <(int, ExprSense, bool)>[];
     }
   }();
+
+  /// Senses Hamit checked: shown as extra meanings after the built-in ones.
+  late final List<(int, ExprSense)> extras = [for (final x in _after) if (x.$3) (x.$1, x.$2)];
+
+  /// Unreviewed AI draft senses (own_expr, reviewed = 0): only in the closed section.
+  late final List<ExprSense> drafts = [for (final x in _after) if (!x.$3) x.$2];
 
   /// The meaning chosen for the book's sentence.
   ContextSense? sense;
@@ -318,6 +329,49 @@ class _ExprPanelState extends State<ExprPanel> {
           ]),
         ));
       }
+    }
+
+    // Senses Hamit checked: extra meanings after the dictionary's own, open and
+    // without the "unverified" label.
+    if (extras.isNotEmpty) {
+      // After the dictionary's meaning they are extras; alone they are its meanings.
+      final builtIn = (senses?.isNotEmpty ?? false) || expr.tr != null;
+      children.add(section(builtIn ? L('Ek anlamlar', 'More meanings') : L('Örnekleriyle anlamları', 'Meanings with examples')));
+      final chosen = sense?.shown == true ? sense?.best?.id : null;
+      for (var j = 0; j < extras.length; j++) {
+        final (i, s) = extras[j];
+        final here = chosen == 'xd:${expr.phrase}|${expr.cat}#$i';
+        children.add(Container(
+          key: ValueKey('expr-extra-$j'),
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            border: Border(left: BorderSide(color: color, width: 4)),
+            color: here ? c.color.withValues(alpha: 0.12) : theme.colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${j + 1}. ${tr || s.titleEn.isEmpty ? s.titleTr : s.titleEn}',
+                style: trStyle(theme).copyWith(fontWeight: FontWeight.w700, fontSize: 16)),
+            if (here)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(L('Bu cümledeki olası anlamı', 'Possible meaning in this sentence'),
+                    style: theme.textTheme.labelSmall?.copyWith(color: color)),
+              ),
+            if (tr && s.explainTr.isNotEmpty) Text(s.explainTr, style: trStyle(theme, const TextStyle(fontStyle: FontStyle.italic), false)),
+            for (final ex in s.examples)
+              if (ex.$1.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                if (en || !tr || ex.$2.isEmpty) TapText('• ${ex.$1}', style: enStyle(theme, const TextStyle(fontStyle: FontStyle.italic), false)),
+                if (tr && ex.$2.isNotEmpty)
+                  Padding(padding: EdgeInsets.only(left: en ? 12 : 0), child: Text(en ? ex.$2 : '• ${ex.$2}', style: trStyle(theme, null, false))),
+              ],
+          ]),
+        ));
+      }
+      children.add(Text(L('Kaynak: sözlük editörünün kontrol ettiği anlamlar', 'Source: meanings checked by the dictionary editor'),
+          style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor)));
     }
 
     // Unreviewed AI drafts: closed and labelled, after the checked meanings.

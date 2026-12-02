@@ -219,7 +219,7 @@ class _ContextSenseCardState extends State<ContextSenseCard> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        b.unverified
+                        b.unverified && !b.checked
                             ? L(
                                 'Bu anlam doğrulanmamış bir AI önerisine dayanıyor; kesin değil.',
                                 'This meaning comes from an unverified AI suggestion; it is not certain.',

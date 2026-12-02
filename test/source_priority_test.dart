@@ -242,10 +242,21 @@ void main() {
     });
 
     test('mouse bubble: an expression with only an AI draft is marked', () {
-      final e = d.exprs.firstWhere((e) => e.tr == null && e.trDraft != null && e.pattern.length >= 2 && e.pattern.every((w) => w.isNotEmpty));
+      // Hamit's idiom lists checked every expression that had only a draft, so
+      // the rule is shown on a made-up row.
+      expect(d.exprs.where((e) => e.tr == null && e.trDraft != null && !e.trDraftChecked), isEmpty);
+      final e = Expr(0, 'made up', 'idioms', null, null, patternOf('made up'))..trDraft = 'uydurma';
       expect(e.trShown, e.trDraft);
       expect(e.trShownIsDraft, isTrue);
       expect(e.needsAi, isFalse, reason: 'no new AI requests for it');
+    });
+
+    test("mouse bubble: an expression with only Hamit's checked senses is not marked", () {
+      final e = _expr(d, 'be after', 'phrasal_verbs');
+      expect(e.tr, isNull);
+      expect(e.trDraftChecked, isTrue);
+      expect(e.trShown, contains('peşinde olmak'));
+      expect(e.trShownIsDraft, isFalse);
     });
   });
 
@@ -665,10 +676,15 @@ void main() {
       expect(find.byKey(const ValueKey('unverified-ai-toggle')), findsNothing);
     });
 
-    testWidgets('expression panel: class shows the dictionary meaning; drafts closed', (tester) async {
+    testWidgets("expression panel: class shows the dictionary meaning first, Hamit's senses as extras", (tester) async {
       await _pump(tester, ExprPanel(app: app, expr: _expr(d, 'class', 'false_friends'), words: const ['class']));
       expect(find.textContaining('≠ klas'), findsWidgets);
-      expect(find.textContaining('Doğrulanmamış AI önerileri'), findsOneWidget);
+      // His checked senses: open, after the dictionary's meaning, not in the draft section.
+      expect(find.text('EK ANLAMLAR'), findsOneWidget);
+      expect(find.byKey(const ValueKey('expr-extra-0')), findsOneWidget);
+      expect(find.textContaining('Doğrulanmamış AI önerileri'), findsNothing);
+      expect(tester.getTopLeft(find.textContaining('≠ klas').first).dy,
+          lessThan(tester.getTopLeft(find.byKey(const ValueKey('expr-extra-0'))).dy));
       expect(tester.takeException(), isNull);
     });
   });
