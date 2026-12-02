@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "dictionary-review-expressions",
+      "area": "dictionary",
+      "tr": "Deyim ve kalıp ifadelerin taslak anlamları elle yazılan listeyle yenilendi (10.092 ifade, 13.215 anlam, örnek cümleleri ve Türkçeleriyle).",
+      "en": "The draft meanings of idioms and set phrases were renewed with the hand-written list (10,092 expressions, 13,215 meanings with example sentences and their Turkish)."
+    },
+    {
       "id": "dictionary-review-leftover-senses",
       "area": "dictionary",
       "tr": "Sık kelimelerde onaylı anlamların yanında kalan ek anlamlar elden geçirildi: 538 anlam onaylandı, 212 tekrar ya da hatalı anlam gizlendi.",
