@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "dictionary-review-leftover-senses",
+      "area": "dictionary",
+      "tr": "Sık kelimelerde onaylı anlamların yanında kalan ek anlamlar elden geçirildi: 538 anlam onaylandı, 212 tekrar ya da hatalı anlam gizlendi.",
+      "en": "The extra meanings left next to the reviewed ones in frequent words were checked: 538 meanings approved, 212 repeated or wrong ones hidden."
+    },
+    {
       "id": "dictionary-family-review-3",
       "area": "dictionary",
       "tr": "Kelime ailelerinde boş kalan türetilmiş kelimelere Türkçe anlam ve örnek cümle eklendi (123 onaylı anlam, 122 yeni kelime).",

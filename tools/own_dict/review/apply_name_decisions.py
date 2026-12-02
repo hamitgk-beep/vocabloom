@@ -1,6 +1,8 @@
 """Applies Hamit's decisions on the capitalised AI draft senses (proper names,
 languages, nationalities, letters: make_review_sheet.name()) that the word
-lists left out ("Özel ad" sheet: Kelime, Sıra, Taslak Türkçe, Karar, Doğru Türkçe).
+lists left out ("Özel ad" sheet: Kelime, Sıra, Taslak Türkçe, Karar, Doğru Türkçe),
+or on the unchecked senses left next to checked ones ("Anlam kararı" sheet, same columns;
+a kept sense matching Wiktionary keeps its "wk" label there).
 
   Tut     the sense counts as checked ("rv": 1)
   Düzelt  the same, with Hamit's Turkish ("Doğru Türkçe")
@@ -24,7 +26,10 @@ def cell(v):
 
 
 def main(xlsx, db_path, dart_out):
-    ws = openpyxl.load_workbook(xlsx, data_only=True)['Özel ad']
+    wb = openpyxl.load_workbook(xlsx, data_only=True)
+    # "Özel ad": capitalised drafts; "Anlam kararı": the unchecked senses left next to checked ones.
+    names = 'Özel ad' in wb.sheetnames
+    ws = wb['Özel ad'] if names else wb['Anlam kararı']
     it = ws.iter_rows(values_only=True)
     head = [cell(h) for h in next(it)]
     db = sqlite3.connect(db_path)
@@ -46,11 +51,17 @@ def main(xlsx, db_path, dart_out):
             counts['skipped'] += 1
             continue
         s = senses[i]
+        if s.get('src'):
+            # a meaning a user contributed: verified already, never hidden by a review
+            counts['skipped'] += 1
+            continue
         if cell(s.get('tr')) not in (d['Taslak Türkçe'], tr):
             print('skipped (draft changed):', w, i + 1, s.get('tr'))
             counts['skipped'] += 1
             continue
-        s.pop('wk', None)
+        if names or karar != 'Tut':
+            # a kept sense that matches Wiktionary stays labelled (and keeps leading)
+            s.pop('wk', None)
         if karar == 'Kaldır':
             s.pop('rv', None)
             s['rej'] = 1
