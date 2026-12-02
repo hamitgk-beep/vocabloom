@@ -603,7 +603,7 @@ void main() {
     }
     // Meanings shown in the word lists, the dictionary tab and the quiz.
     content.addAll([for (final q in ['kopek', 'wor']) for (final (_, m) in d.searchTurkish(q)) m]);
-    for (final w in [...d.searchWords('wor', limit: 60), ...d.searchWords('b', limit: 101), ...d.commonWords(limit: 101), 'though', 'work', 'differ', ...quizWords, 'give up', 'decide', 'remember', 'improve', 'careful', 'borrow', 'journey', 'achieve', 'enough', 'suddenly', 'weather', 'appreciate', 'think', 'thought']) {
+    for (final w in [...d.searchWords('wor', limit: 60), ...d.searchWords('kopek', limit: 40), ...d.searchWords('b', limit: 101), ...d.commonWords(limit: 101), 'though', 'work', 'differ', ...quizWords, 'give up', 'decide', 'remember', 'improve', 'careful', 'borrow', 'journey', 'achieve', 'enough', 'suddenly', 'weather', 'appreciate', 'think', 'thought']) {
       final m = app.shortMeaning(w);
       if (m != null) content.addAll([m, ...m.split(', ')]);
       final info = d.lookup(w);
