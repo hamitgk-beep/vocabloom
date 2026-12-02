@@ -2,6 +2,18 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "dictionary-family-review-3",
+      "area": "dictionary",
+      "tr": "Kelime ailelerinde boş kalan türetilmiş kelimelere Türkçe anlam ve örnek cümle eklendi (123 onaylı anlam, 122 yeni kelime).",
+      "en": "Turkish meanings and example sentences were added to the derived words left empty in word families (123 reviewed meanings, 122 new words)."
+    },
+    {
+      "id": "dictionary-review-rare-5",
+      "area": "dictionary",
+      "tr": "Nadir kelimelerin incelemesi tamamlandı: kalan 2.625 kelimenin anlamları da elle yazılan listeyle değiştirildi (4.784 onaylı anlam, örnek cümleleri ve Türkçeleriyle).",
+      "en": "The review of rare words is finished: the meanings of the remaining 2,625 words were replaced with the hand-written list too (4,784 reviewed meanings with example sentences and their Turkish)."
+    },
+    {
       "id": "dictionary-review-rare-4",
       "area": "dictionary",
       "tr": "Nadir kelimelerin ilk turu tamamlandı: 6.962 kelimenin daha anlamları elle yazılan listeyle değiştirildi (11.282 onaylı anlam, örnek cümleleri ve Türkçeleriyle).",
