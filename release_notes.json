@@ -2,6 +2,24 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "dictionary-review-leftover-senses-2",
+      "area": "dictionary",
+      "tr": "Sık kelimelerde ayrılan 168 ek anlam ikinci kez elden geçirildi: 22 anlam onaylandı, onaylı anlamların tekrarı olan 146 anlam gizlendi. Gizlenen yaygın anlamın yerini onaylı karşılığı aldı (\"but\": ama, fakat).",
+      "en": "The 168 extra meanings set aside in frequent words were checked a second time: 22 approved, 146 that repeated a reviewed meaning hidden. The reviewed equivalent took the place of a hidden common meaning (\"but\": ama, fakat)."
+    },
+    {
+      "id": "dictionary-review-expressions",
+      "area": "dictionary",
+      "tr": "Deyim ve kalıp ifadelerin anlamları kontrol edilmiş listeyle yenilendi (10.092 ifade, 13.215 anlam, örnek cümleleri ve Türkçeleriyle). Sözlüğün kendi anlamı ve uyarıları önde kalır; yeni anlamlar \"Ek anlamlar\" başlığıyla, \"doğrulanmamış\" etiketi olmadan gösterilir.",
+      "en": "The meanings of idioms and set phrases were renewed with a checked list (10,092 expressions, 13,215 meanings with example sentences and their Turkish). The dictionary's own meaning and warnings stay first; the new meanings appear under \"More meanings\", without the \"unverified\" label."
+    },
+    {
+      "id": "dictionary-review-leftover-senses",
+      "area": "dictionary",
+      "tr": "Sık kelimelerde onaylı anlamların yanında kalan ek anlamlar elden geçirildi: 538 anlam onaylandı, 212 tekrar ya da hatalı anlam gizlendi.",
+      "en": "The extra meanings left next to the reviewed ones in frequent words were checked: 538 meanings approved, 212 repeated or wrong ones hidden."
+    },
+    {
       "id": "dictionary-family-review-3",
       "area": "dictionary",
       "tr": "Kelime ailelerinde boş kalan türetilmiş kelimelere Türkçe anlam ve örnek cümle eklendi (123 onaylı anlam, 122 yeni kelime).",

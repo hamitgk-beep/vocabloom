@@ -261,8 +261,12 @@ class Expr {
   /// user's own AI translation.
   String? get trShown => tr ?? trDraft ?? aiTr;
 
+  /// [trDraft] holds only senses Hamit checked (DictDb.exprReviewed): an extra
+  /// meaning after the dictionary's, shown without the "unverified" label.
+  bool trDraftChecked = false;
+
   /// [trShown] comes from an unreviewed AI draft.
-  bool get trShownIsDraft => tr == null && trDraft != null;
+  bool get trShownIsDraft => tr == null && trDraft != null && !trDraftChecked;
 
   /// Whether the AI still has something to translate for this entry.
   bool get needsAi => tr == null && trDraft == null && aiTr == null && en != null;

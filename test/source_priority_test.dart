@@ -165,17 +165,26 @@ void main() {
 
     // Hamit's review (tools/own_dict/review/apply_review.py) checked every other
     // "still" sense: they are no longer drafts, and come after the Wiktionary-matching ones.
+    // His second look hid "hâlâ, hâlen, yine de" as a repeat of his "hâlâ, henüz",
+    // which took its place (apply_name_decisions.py: "ord").
     test('still: the Wiktionary-matching senses lead, then the senses Hamit checked; no drafts left', () {
       final i = d.lookup('still');
-      expect(i.trFreeDict.first, 'hâlâ, hâlen, yine de');
+      expect(i.trFreeDict.first, 'hâlâ, henüz');
       expect(i.trFreeDict, containsAll(_ft(d, 'still')));
       expect(i.trDraft, isEmpty);
       final own = d.ownSenses('still');
-      expect(own.take(2).map((s) => s.tr), ['hâlâ, hâlen, yine de', 'yine de, buna rağmen']);
+      expect(own.take(2).map((s) => s.tr), ['hâlâ, henüz', 'yine de, buna rağmen']);
       expect(own.map((s) => s.tr), contains('hareketsiz, kıpırdamadan'));
+      expect(own.map((s) => s.tr), isNot(contains('hâlâ, hâlen, yine de')));
       expect(own.skip(2).every((s) => !s.wk), isTrue, reason: 'a person checked them, not Wiktionary');
       expect(d.draftSenses('still'), isEmpty);
       expect(app.shortMeaning('still'), contains('hâlâ'));
+    });
+
+    test("hidden repeats: Hamit's checked equivalent keeps the common meaning first", () {
+      for (final (w, first) in [('but', 'ama, fakat'), ('time', 'zaman, vakit'), ('like', 'sevmek, hoşlanmak, beğenmek'), ('please', 'lütfen, rica ederim (kibar istek)')]) {
+        expect(d.lookup(w).trFreeDict.first, first, reason: w);
+      }
     });
 
     test('course: the Wiktionary-matching "kurs, ders" now leads, ft\'s "mecra" stays in the list', () {
@@ -237,15 +246,26 @@ void main() {
     test('mouse bubble: still gives the dictionary meaning', () {
       final toks = tokenize('He is still here.');
       final m = hoverMeaning(app, toks, const [], 2)!;
-      expect(m.tr, 'hâlâ, hâlen, yine de');
+      expect(m.tr, 'hâlâ, henüz');
       expect(m.draft, isFalse);
     });
 
     test('mouse bubble: an expression with only an AI draft is marked', () {
-      final e = d.exprs.firstWhere((e) => e.tr == null && e.trDraft != null && e.pattern.length >= 2 && e.pattern.every((w) => w.isNotEmpty));
+      // Hamit's idiom lists checked every expression that had only a draft, so
+      // the rule is shown on a made-up row.
+      expect(d.exprs.where((e) => e.tr == null && e.trDraft != null && !e.trDraftChecked), isEmpty);
+      final e = Expr(0, 'made up', 'idioms', null, null, patternOf('made up'))..trDraft = 'uydurma';
       expect(e.trShown, e.trDraft);
       expect(e.trShownIsDraft, isTrue);
       expect(e.needsAi, isFalse, reason: 'no new AI requests for it');
+    });
+
+    test("mouse bubble: an expression with only Hamit's checked senses is not marked", () {
+      final e = _expr(d, 'be after', 'phrasal_verbs');
+      expect(e.tr, isNull);
+      expect(e.trDraftChecked, isTrue);
+      expect(e.trShown, contains('peşinde olmak'));
+      expect(e.trShownIsDraft, isFalse);
     });
   });
 
@@ -353,7 +373,7 @@ void main() {
     final cases = <(String, String?, String?, String, bool)>[
       // Hamit's four examples, saved with no meaning (old cards and new ones alike).
       ('course', evening, null, 'kurs, ders', true), // the Wiktionary-matching sense, confirmed
-      ('still', water, null, 'hâlâ, hâlen', false),
+      ('still', water, null, 'hâlâ, henüz', false),
       ('bank', river, null, 'banka', false),
       ('course', golf, null, 'kurs, ders', false),
       // The same, with the meaning an old version saved: kept, never graded as right.
@@ -373,12 +393,12 @@ void main() {
       ('bank', 'The bank approved the loan.', null, 'banka', true),
       // More of Hamit's examples.
       ('book', 'I booked a table for two.', null, 'kitap', false),
-      ('still', 'Keep still.', null, 'hâlâ, hâlen', false),
+      ('still', 'Keep still.', null, 'hâlâ, henüz', false),
       // A Turkish synonym from a checked source confirms: the picker says "arzu etmek".
       ('want', 'I want it.', null, 'istemek, arzulamak', true),
       // No sentence on the card: graded only when a second checked source
       // says it is a main meaning of the word.
-      ('still', null, null, 'hâlâ, hâlen', true), // the word's own entry in the expression list
+      ('still', null, null, 'hâlâ, henüz', true), // the word's own entry in the expression list
       ('water', null, null, 'su', true), // human translations of its example sentences
       ('course', null, 'kurs, ders', 'kurs, ders', true), // KeNet
       ('course', null, null, 'kurs, ders', true),
@@ -610,7 +630,7 @@ void main() {
     }
 
     testWidgets('no sentence: the checked first meaning', (tester) async {
-      expect(await saveFrom(tester, WordPanel(app: app, surface: 'still'), 'still'), 'hâlâ, hâlen, yine de');
+      expect(await saveFrom(tester, WordPanel(app: app, surface: 'still'), 'still'), 'hâlâ, henüz');
       expect(await saveFrom(tester, WordPanel(app: app, surface: 'book'), 'book'), contains('kitap'));
     });
 
@@ -665,10 +685,15 @@ void main() {
       expect(find.byKey(const ValueKey('unverified-ai-toggle')), findsNothing);
     });
 
-    testWidgets('expression panel: class shows the dictionary meaning; drafts closed', (tester) async {
+    testWidgets("expression panel: class shows the dictionary meaning first, Hamit's senses as extras", (tester) async {
       await _pump(tester, ExprPanel(app: app, expr: _expr(d, 'class', 'false_friends'), words: const ['class']));
       expect(find.textContaining('≠ klas'), findsWidgets);
-      expect(find.textContaining('Doğrulanmamış AI önerileri'), findsOneWidget);
+      // His checked senses: open, after the dictionary's meaning, not in the draft section.
+      expect(find.text('EK ANLAMLAR'), findsOneWidget);
+      expect(find.byKey(const ValueKey('expr-extra-0')), findsOneWidget);
+      expect(find.textContaining('Doğrulanmamış AI önerileri'), findsNothing);
+      expect(tester.getTopLeft(find.textContaining('≠ klas').first).dy,
+          lessThan(tester.getTopLeft(find.byKey(const ValueKey('expr-extra-0'))).dy));
       expect(tester.takeException(), isNull);
     });
   });

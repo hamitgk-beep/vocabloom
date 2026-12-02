@@ -100,6 +100,11 @@ class SenseCandidate {
   /// "sure" meaning ([DictDb.sourcePolicy]).
   final bool unverified;
 
+  /// An expression sense Hamit checked (DictDb.exprReviewed). The reader still
+  /// weighs it as [unverified], after the built-in meaning, so its choices do
+  /// not change; only the "unverified AI" label is left off.
+  final bool checked;
+
   double score = 0;
   final Map<String, double> parts = {};
 
@@ -123,12 +128,13 @@ class SenseCandidate {
     this.literal = false,
     this.synonyms = const [],
     this.unverified = false,
+    this.checked = false,
   });
 
   SenseCandidate withTr(List<String> t, {bool derived = false}) => SenseCandidate(
         id: id, source: source, lemma: lemma, pos: pos, en: en, tr: t, trDerived: derived, explainTr: explainTr,
         explainEn: explainEn, note: note, examples: examples, examplesTr: examplesTr, rank: rank, literal: literal,
-        synonyms: synonyms, unverified: unverified,
+        synonyms: synonyms, unverified: unverified, checked: checked,
       )
         ..score = score
         ..parts.addAll(parts);
@@ -1414,6 +1420,7 @@ class SenseEngine {
           (draft ? drafts : out).add(SenseCandidate(
             id: '${draft ? 'xd' : 'ex'}:${e.phrase}|${e.cat}#$i',
             unverified: draft,
+            checked: draft && s['checked'] == true,
             source: 'expr',
             lemma: e.phrase,
             pos: e.cat == 'phrasal_verbs' ? 'v' : null,
@@ -1449,6 +1456,7 @@ class SenseEngine {
       out.add(SenseCandidate(
         id: d.id, source: d.source, lemma: d.lemma, pos: d.pos, en: d.en, tr: d.tr, explainTr: d.explainTr,
         explainEn: d.explainEn, examples: d.examples, examplesTr: d.examplesTr, rank: d.rank + out.length, unverified: true,
+        checked: d.checked,
       ));
     }
     return out;
