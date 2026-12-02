@@ -37,9 +37,11 @@ DictDb _open({bool policy = true}) {
   return d;
 }
 
-/// A word whose only Turkish is an AI draft. The bundled data has none left
-/// (the last one, "monarchical", got a checked meaning from Hamit's family
-/// lists), so a copy of the dictionary gets one.
+/// A copy of the dictionary for the drafts' behaviour, which the bundled data
+/// no longer shows as Hamit's lists cover more words: a word whose only
+/// Turkish is an AI draft (the last real one, "monarchical", got a checked
+/// meaning), and "albatross" as it was before its review (dictionary meaning
+/// plus AI drafts).
 const _draftOnly = 'glimmerish';
 DictDb? _draftDb;
 DictDb _withDraftOnlyWord() => _draftDb ??= () {
@@ -52,11 +54,20 @@ DictDb _withDraftOnlyWord() => _draftDb ??= () {
           {'pos': 'sıfat', 'tr': 'hafifçe parıldayan', 'note': '', 'en': 'faintly glimmering', 'ex': 'A glimmerish light.', 'ex_tr': 'Hafifçe parıldayan bir ışık.'}
         ]),
       ]);
+      final alb = jsonDecode(db.select("SELECT senses FROM own_word WHERE word = 'albatross'").first.columnAt(0) as String) as List;
+      final drafts = [
+        for (final x in alb)
+          if (x['rej'] == 1) {for (final e in (x as Map).entries) if (e.key != 'rej') e.key: e.value}
+      ];
+      db.execute("UPDATE own_word SET senses = ? WHERE word = 'albatross'", [jsonEncode(drafts)]);
       final d = DictDb();
       d.db = db;
       d.load();
       return d;
     }();
+
+AppState? _draftAppState;
+AppState _draftApp(UserDb user) => _draftAppState ??= AppState(_withDraftOnlyWord(), user)..localAi = KeyAi(user);
 
 List<String> _ft(DictDb d, String w) {
   final r = d.db.select('SELECT tr FROM ft WHERE word = ?', [w]);
@@ -144,6 +155,7 @@ void main() {
 
     // The common words are all reviewed now; a rarer word still has only drafts.
     test('albatross: the dictionary meaning leads, the AI drafts are only suggestions', () {
+      final d = _withDraftOnlyWord();
       final i = d.lookup('albatross');
       expect(i.trFreeDict, containsAll(_ft(d, 'albatross')));
       expect(i.trDraft, contains('ağır yük, ayak bağı, engel'));
@@ -292,9 +304,10 @@ void main() {
         'She took a course in French.', 'Of course I will help you.', 'The ship changed course.',
         'Well, my boy, what now?', 'She sings well.', 'Why do you think so?', 'I know her very well.',
         'They sat on the bank of the river.', 'The bank approved the loan.', 'He ran through the plan again.',
-        // The words above now have only Hamit's checked senses; the rarer "albatross" keeps drafts.
+        // The words above now have only Hamit's checked senses; "albatross" keeps its drafts in the copy.
         'An albatross glided over the waves.', 'The old debt became an albatross around his neck.',
       ];
+      final app = _draftApp(user), d = app.dict;
       for (final s in sentences) {
         for (final w in tokenize(s).map((t) => t.lower).where((w) => w.length > 2).toSet()) {
           final r = _sense(app, s, w);
@@ -537,8 +550,9 @@ void main() {
     });
 
     test('wrong options never repeat any meaning of the word, drafts included', () {
-      final ch = ReviewQuiz(d, user, rnd: Random(3), trEn: trEn, senses: app.senses).choiceFor(saved('albatross', null, null))!;
-      final drafts = d.draftSenses('albatross').expand((s) => s.tr.split(RegExp('[,;]'))).map((t) => t.trim()).toSet();
+      final dd = _withDraftOnlyWord();
+      final ch = ReviewQuiz(dd, user, rnd: Random(3), trEn: trEn, senses: _draftApp(user).senses).choiceFor(saved('albatross', null, null))!;
+      final drafts = dd.draftSenses('albatross').expand((s) => s.tr.split(RegExp('[,;]'))).map((t) => t.trim()).toSet();
       expect(drafts, isNotEmpty);
       for (final o in ch.options.where((o) => o != ch.right)) {
         expect(o.split(RegExp('[,;]')).map((t) => t.trim()).any(drafts.contains), isFalse, reason: o);
@@ -633,7 +647,7 @@ void main() {
     });
 
     testWidgets('word panel: albatross keeps its drafts closed and labelled', (tester) async {
-      await _pump(tester, WordPanel(app: app, surface: 'albatross'));
+      await _pump(tester, WordPanel(app: _draftApp(user), surface: 'albatross'));
       expect(find.textContaining('Doğrulanmamış AI önerileri'), findsOneWidget);
       // Closed: the draft meanings are not on screen until the section is opened.
       expect(find.text('ağır yük, ayak bağı, engel'), findsNothing);
