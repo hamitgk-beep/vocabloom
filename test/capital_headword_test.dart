@@ -9,6 +9,7 @@ import 'package:kelime_okur/ai/key_ai.dart';
 import 'package:kelime_okur/app_state.dart';
 import 'package:kelime_okur/data/dict_db.dart';
 import 'package:kelime_okur/data/user_db.dart';
+import 'package:kelime_okur/nlp/context_sense.dart';
 import 'package:kelime_okur/nlp/text.dart';
 import 'package:kelime_okur/ui/hover_meaning.dart';
 import 'package:kelime_okur/ui/theme.dart';
@@ -72,6 +73,17 @@ void main() {
     const t = 'She keeps the china in a cabinet.';
     final toks2 = tokenize(t);
     expect(hoverMeaning(app, toks2, const [], toks2.indexWhere((x) => x.text == 'china'), text: t)?.tr, startsWith('porselen'));
+  });
+
+  test('the context engine reads a lower-case "china" as porcelain, never as the country', () {
+    for (final s in ['She keeps the china in a cabinet.', 'We used the good china for the guests.']) {
+      final r = app.senses.resolve(SenseQuery.find(app.dict, s, 'china'));
+      expect(r.best?.tr.first, isNot(contains('Çin')), reason: s);
+      expect(r.ranked.any((c) => c.tr.any((t) => t.contains('Cumhuriyeti'))), isFalse, reason: s);
+    }
+    // A word with only a name's sense keeps it ("Mars" has no lower-case sense to fall back on).
+    final m = app.senses.resolve(SenseQuery.find(app.dict, 'They talked about mars all night.', 'mars'));
+    expect(m.ranked, isNotEmpty);
   });
 
   testWidgets('word panel: "China" in a sentence opens Çin, with "china" under another spelling', (tester) async {
