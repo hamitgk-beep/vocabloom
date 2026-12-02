@@ -57,6 +57,9 @@ List<Lit> scan(String path) {
   final stack = <_Frame>[];
   var ids = 0;
   var i = 0;
+  // Line of the current literal, counted forward (counting from the file's
+  // start for every literal is quadratic on the large data files).
+  var line = 1, lineAt = 0;
   final n = s.length;
   final word = RegExp(r'[A-Za-z0-9_$.]');
 
@@ -145,7 +148,10 @@ List<Lit> scan(String path) {
         b.write(s[j]);
         j++;
       }
-      final line = '\n'.allMatches(s.substring(0, start)).length + 1;
+      while (lineAt < start) {
+        if (s.codeUnitAt(lineAt) == 10) line++;
+        lineAt++;
+      }
       out.add(Lit(path, line, b.toString(), [for (final f in stack) f.name, namedBefore(start)],
           stack.isEmpty ? -1 : stack.last.id, stack.isEmpty ? -1 : stack.last.arg));
       i = j + q.length;

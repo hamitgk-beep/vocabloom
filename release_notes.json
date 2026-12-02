@@ -2,6 +2,18 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "dictionary-review-rare-3",
+      "area": "dictionary",
+      "tr": "Nadir kelimelerin incelemesi sürüyor: 8.025 kelimenin daha anlamları elle yazılan listeyle değiştirildi (10.923 onaylı anlam, örnek cümleleri ve Türkçeleriyle).",
+      "en": "The review of rare words continues: the meanings of 8,025 more words were replaced with the hand-written list (10,923 reviewed meanings with example sentences and their Turkish)."
+    },
+    {
+      "id": "dictionary-review-frequent-rest",
+      "area": "dictionary",
+      "tr": "En sık 5.000 kelimeden incelenmemiş kalan 626 kelimenin anlamları elle yazılan listeyle değiştirildi (1.486 onaylı anlam, örnek cümleleri ve Türkçeleriyle).",
+      "en": "The meanings of the last 626 unreviewed words among the 5,000 most frequent were replaced with the hand-written list (1,486 reviewed meanings with example sentences and their Turkish)."
+    },
+    {
       "id": "dictionary-review-rare-2",
       "area": "dictionary",
       "tr": "Nadir kelimelerin incelemesi sürüyor: 7.297 kelimenin daha anlamları elle yazılan listeyle değiştirildi (10.437 onaylı anlam, örnek cümleleri ve Türkçeleriyle).",
