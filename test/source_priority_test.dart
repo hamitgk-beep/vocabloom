@@ -37,6 +37,27 @@ DictDb _open({bool policy = true}) {
   return d;
 }
 
+/// A word whose only Turkish is an AI draft. The bundled data has none left
+/// (the last one, "monarchical", got a checked meaning from Hamit's family
+/// lists), so a copy of the dictionary gets one.
+const _draftOnly = 'glimmerish';
+DictDb? _draftDb;
+DictDb _withDraftOnlyWord() => _draftDb ??= () {
+      final path = '${Directory.systemTemp.createTempSync('vocabloom_draft').path}/dict.db';
+      File('assets/dict.db').copySync(path);
+      final db = sqlite3.open(path);
+      db.execute("INSERT INTO own_word(word, senses, keep_tr, status, reviewed, source) VALUES (?, ?, '[]', 'ai_draft_unreviewed', 0, 'ai_generated')", [
+        _draftOnly,
+        jsonEncode([
+          {'pos': 'sıfat', 'tr': 'hafifçe parıldayan', 'note': '', 'en': 'faintly glimmering', 'ex': 'A glimmerish light.', 'ex_tr': 'Hafifçe parıldayan bir ışık.'}
+        ]),
+      ]);
+      final d = DictDb();
+      d.db = db;
+      d.load();
+      return d;
+    }();
+
 List<String> _ft(DictDb d, String w) {
   final r = d.db.select('SELECT tr FROM ft WHERE word = ?', [w]);
   return r.isEmpty ? const [] : (jsonDecode(r.first.columnAt(0) as String) as List).cast<String>();
@@ -91,7 +112,7 @@ void main() {
 
   group('data stays as it is', () {
     test('own rows keep their numbers and status; the database is read-only', () {
-      expect(counts['w:ai_draft_unreviewed:0'], 41292); // 115 capitalised rows ("China", "ID") added
+      expect(counts['w:ai_draft_unreviewed:0'], 45692); // + 115 capitalised rows ("China", "ID"), 4,400 family members
       expect(counts['w:contrib:1'], 92);
       expect(counts['e:ai_draft_unreviewed:0'], 10092);
       expect(counts['e:contrib:1'], 689);
@@ -185,13 +206,10 @@ void main() {
     });
 
     test('a word whose only Turkish is an AI draft still has a meaning, marked as a draft', () {
-      final r = d.db.select("SELECT o.word FROM own_word o WHERE o.reviewed = 0 AND o.word = lower(o.word) AND NOT EXISTS (SELECT 1 FROM ft WHERE ft.word = o.word) "
-          "AND NOT EXISTS (SELECT 1 FROM sense x JOIN syn s ON s.id = x.syn_id WHERE x.lemma = o.word AND s.tr IS NOT NULL AND s.tr != '[]')");
-      expect(r, hasLength(1));
-      final w = r.first['word'] as String;
-      expect(d.lookup(w).trFreeDict, isEmpty);
-      expect(d.lookup(w).trDraft, isNotEmpty);
-      expect(d.commonMeaning(w).tr, isNotNull);
+      final dd = _withDraftOnlyWord();
+      expect(dd.lookup(_draftOnly).trFreeDict, isEmpty);
+      expect(dd.lookup(_draftOnly).trDraft, isNotEmpty);
+      expect(dd.commonMeaning(_draftOnly).tr, isNotNull);
     });
 
     test('policy off gives exactly the order before it (AI draft first)', () {
@@ -495,10 +513,7 @@ void main() {
       });
 
       test('a word whose only Turkish is an AI draft is never graded', () {
-        final r = d.db.select("SELECT o.word FROM own_word o WHERE o.reviewed = 0 AND o.word = lower(o.word) AND NOT EXISTS (SELECT 1 FROM ft WHERE ft.word = o.word) "
-            "AND NOT EXISTS (SELECT 1 FROM sense x JOIN syn s ON s.id = x.syn_id WHERE x.lemma = o.word AND s.tr IS NOT NULL AND s.tr != '[]')");
-        final w = r.single['word'] as String;
-        final a = ReviewQuiz(d, user, rnd: Random(1), trEn: trEn, senses: app.senses).answerFor(saved(w, null, null));
+        final a = ReviewQuiz(_withDraftOnlyWord(), user, rnd: Random(1), trEn: trEn, senses: app.senses).answerFor(saved(_draftOnly, null, null));
         expect(a.tr, isNotNull);
         expect(a.choice, isFalse);
       });

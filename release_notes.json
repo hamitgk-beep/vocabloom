@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "dictionary-family-review",
+      "area": "dictionary",
+      "tr": "Kelime ailelerinde eksik Türkçe ve örnek cümleler tamamlandı: 3.574 ailede 7.077 kelimeye elle kontrol edilmiş anlam ve örnek eklendi.",
+      "en": "Missing Turkish and example sentences in word families were filled in: 7,077 words in 3,574 families got a hand-checked meaning and example."
+    },
+    {
       "id": "dictionary-capital-headwords",
       "area": "dictionary",
       "tr": "Büyük harfle yazılan kelimeler artık kendi anlamıyla açılıyor: cümle içindeki \"China\" Çin, \"God\" Tanrı, \"ID\" kimlik (115 yeni kayıt). Küçük harfli kelimenin panelinde \"Başka yazılışla\" bölümü öbürüne götürüyor.",
