@@ -12,8 +12,9 @@ library;
 import 'text.dart';
 
 /// Whether the reader underlines expression [e] matched on tokens [idx] of paragraph [text].
-/// [sentences] are the paragraph's [sentenceRanges].
-bool readerShows(Expr e, String text, List<Token> toks, List<int> idx, List<(int, int)> sentences) {
+/// [sentences] are the paragraph's [sentenceRanges]. [phraseStarts] are the tokens where another expression
+/// of the paragraph begins: a prepositional phrase, discourse marker or chunk of two or more words.
+bool readerShows(Expr e, String text, List<Token> toks, List<int> idx, List<(int, int)> sentences, {Set<int> phraseStarts = const {}}) {
   if (idx.isEmpty) return true;
   final c = _Context(text, toks, idx, sentences);
   final phrase = e.phrase.toLowerCase();
@@ -63,6 +64,19 @@ bool readerShows(Expr e, String text, List<Token> toks, List<int> idx, List<(int
         final place = _placeVerbs.contains(pw[0]) && _placeParticles.contains(pw[1]) && !(pw[0] == 'go' && (pw[1] == 'through' || pw[1] == 'on')) ||
             const {'stand', 'sit', 'lie'}.contains(pw[0]) && pw[1] == 'by';
         if (place && _placeStarts.contains(c.wordAfter)) return false;
+      }
+      // "I've fallen by this time", "go on by the way", "stay in the morning": the preposition opens a
+      // phrase of its own (time, way, manner), so it is not the verb's particle. Checked two ways: another
+      // dictionary expression starts at the preposition ("by the way", "at last", "in time"), or a time word follows.
+      if (pw.length == 2 && idx.length == 2 && _openingPrepositions.contains(pw[1])) {
+        if (phraseStarts.contains(idx[1])) return false;
+        final a = c.wordAfter, a2 = c.secondWordAfter;
+        // not after "at", "for", "with", "about", "into", "after", "through": "look at the time", "wait for the
+        // morning", "think about that day" and "gone through that day" take the time as their object
+        if (const {'by', 'in', 'on', 'till', 'until', 'since', 'before', 'during', 'within'}.contains(pw[1]) &&
+            (_timeWords.contains(a) || _timeDeterminers.contains(a) && _timeNouns.contains(a2))) {
+          return false;
+        }
       }
       // "stood for a long time": how long, not "stand for" (mean, tolerate)
       if (pw.length == 2 && pw[1] == 'for' && c.wordAfter != null &&
@@ -320,6 +334,16 @@ const _moneyCounts = {
   'a', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'twenty', 'fifty', 'hundred', 'thousand',
   'few', 'couple', 'extra', 'quick', 'million', 'big',
 };
+/// Particles that are also prepositions and can open a phrase of their own ("by this time"); "up", "out",
+/// "off", "down", "away", "back" and "over" are left out ("ran out of breath" keeps "run out", "hand it over here"
+/// keeps "hand over").
+const _openingPrepositions = {
+  'by', 'at', 'in', 'on', 'for', 'with', 'into', 'through', 'after', 'before', 'till', 'until', 'since', 'about', 'under',
+  'across', 'along', 'around', 'round', 'during', 'within',
+};
+const _timeWords = {'now', 'then', 'night', 'noon', 'dawn', 'daybreak', 'midnight', 'sunset', 'sunrise', 'nightfall', 'daylight', 'tomorrow', 'yesterday', 'today', 'tonight'};
+const _timeDeterminers = {'this', 'that', 'the', 'a', 'each', 'every', 'next', 'last', 'such', 'any', 'some', 'no'};
+const _timeNouns = {'time', 'times', 'moment', 'morning', 'evening', 'night', 'day', 'hour', 'minute', 'afternoon', 'week', 'year', 'month', 'while'};
 const _placeParticles = {'in', 'on', 'through', 'up', 'down', 'at', 'onto', 'along'};
 const _placeStarts = {'a', 'an', 'the', 'my', 'your', 'his', 'her', 'its', 'our', 'their', 'this', 'that', 'these', 'those', 'bed'};
 const _locationPrepositions = {'on', 'in', 'over', 'under', 'along', 'across', 'through', 'by', 'at', 'upon'};

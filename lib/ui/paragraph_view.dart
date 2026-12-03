@@ -30,6 +30,33 @@ class ParaAnalysis {
 
   final Map<Match, bool> _literal = {};
 
+  /// A punctuation mark between two of the words ("rushed in, that the …" is no "in that").
+  bool _cut(List<int> idx) {
+    for (var k = 1; k < idx.length; k++) {
+      if (RegExp(r'[,;:.!?"“”()—–]').hasMatch(text.substring(tokens[idx[k - 1]].end, tokens[idx[k]].start))) return true;
+    }
+    return false;
+  }
+
+  /// "on her own head", "in his words" (found as "in a word"), "on that": an owner or a pronoun after the
+  /// preposition is also the object of "try it on", "drink in his words", so such a phrase does not take the
+  /// particle away.
+  bool _ownerOrPronoun(List<int> idx) {
+    if (idx.length < 2) return false;
+    final w = tokens[idx[1]].lower;
+    return w.endsWith("'s") ||
+        const {'my', 'your', 'his', 'her', 'its', 'our', 'their', 'it', 'that', 'this', 'them', 'him', 'me', 'us', 'you'}.contains(w);
+  }
+
+  /// Where a prepositional phrase, discourse marker or chunk of two or more words begins ("by the way"):
+  /// a phrasal verb's particle there opens that phrase instead (lib/nlp/reader_filters.dart).
+  late final Set<int> _phraseStarts = {
+    for (final m in matches)
+      if (m.tokens.length > 1 && const {'prepositional_phrases', 'discourse_markers', 'chunks'}.contains(m.expr.cat) &&
+          !_ownerOrPronoun(m.tokens) && !_cut(m.tokens))
+        m.tokens.first,
+  };
+
   /// Whether [m] is used literally here ("lived in Kansas"), computed once.
   bool _isLiteral(AppState app, Match m) => _literal.putIfAbsent(m, () {
     // Task 5M (off by default): the unit scorer may hide any category.
@@ -38,7 +65,7 @@ class ParaAnalysis {
     final checked = _checked(app, m);
     if (checked != null) return !checked;
     // Filter audit: names, ordinary phrases listed as idioms, "well" in "very well" … (lib/nlp/reader_filters.dart).
-    if (!readerShows(m.expr, text, tokens, m.tokens, sentences)) return true;
+    if (!readerShows(m.expr, text, tokens, m.tokens, sentences, phraseStarts: _phraseStarts)) return true;
     // The literal check is for phrasal verbs ("lived in Kansas"); an idiom
     // or collocation found in its own words is the expression.
     if (m.expr.cat != 'phrasal_verbs') return false;
