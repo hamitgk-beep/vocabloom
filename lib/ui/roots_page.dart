@@ -528,7 +528,7 @@ class _DayCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(root.label, style: const TextStyle(fontFamily: readingFont, fontSize: 40, fontWeight: FontWeight.w700, height: 1.05, color: Brand.goldLight)),
           const SizedBox(height: 2),
-          Text(root.meaning, style: dark.textTheme.headlineSmall?.copyWith(color: ink, fontWeight: FontWeight.w600)),
+          Text(root.meaning, style: const TextStyle(fontSize: 24, height: 1.25, color: ink, fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
           for (final w in root.words.take(3))
             Padding(

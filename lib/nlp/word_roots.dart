@@ -151,7 +151,9 @@ class WordRoots {
           // Prefixes only before the root: after it "al" is a suffix (vit·al),
           // not ad- (al·locate).
           final prefix = rootAt < 0 || i < rootAt ? parts[s] : null;
-          final known = prefix ?? rootForms[s];
+          // Another root's form explains a part only when it is long enough
+          // not to be a suffix by chance (tract·or is not "or = ağız").
+          final known = prefix ?? (s.length >= 3 ? rootForms[s] : null);
           out.add(RootPart(text, tr: known?.$1, en: known?.$2, otherRoot: prefix == null && known != null));
         }
         words.add(RootWord(out.map((p) => p.text).join(), out));
