@@ -18,6 +18,8 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:kelime_okur/nlp/word_roots.dart';
+import 'package:kelime_okur/ui/roots_page.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -334,7 +336,7 @@ Future<void> allScreens(WidgetTester tester) async {
   app.user.setSetting('ai_tab', '1');
   await tester.pumpWidget(shell(HomePage(app: app)));
   await capture(tester, 'tab_library');
-  final names = ['library', 'my_words', 'dictionary', 'grammar', 'free_library', 'stats', 'ai', 'settings'];
+  final names = ['library', 'my_words', 'dictionary', 'grammar', 'free_library', 'stats', 'roots', 'settings'];
   bool has(int i) => find.byKey(ValueKey('nav_$i')).evaluate().isNotEmpty;
   for (var i = 1; i < names.length; i++) {
     // On a phone the later pages are in the bottom bar's menu.
@@ -615,6 +617,13 @@ void main() {
       // The own dictionary's senses: Turkish meaning, note, definition, example and its Turkish.
       for (final o in [...d.ownSenses(w), ...d.draftSenses(w)]) {
         content.addAll([o.tr, ...o.tr.split(',').map((x) => x.trim()), o.note, o.en, o.ex, o.exTr, o.pos, [o.pos, o.note].join(' · ')]);
+      }
+    }
+    // Meanings of the words on the roots and affixes pages (dictionary content).
+    for (final r in WordRoots.parse(File('assets/roots/roots.json').readAsStringSync()).all) {
+      for (final w in r.words) {
+        final m = rootWordMeaning(app, w.word);
+        if (m != null) content.addAll([m, ...m.split(', ')]);
       }
     }
     // Titles and authors of the free library's books.

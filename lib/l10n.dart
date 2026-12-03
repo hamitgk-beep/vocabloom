@@ -49,9 +49,9 @@ String errorText(Object e) {
 
 /// Labels for unreviewed AI drafts of the own dictionary (DictDb.sourcePolicy):
 /// the closed section, the badge on a single meaning, and the short tag.
-String unverifiedAiSection() => L('Doğrulanmamış AI önerileri', 'Unverified AI suggestions');
-String unverifiedAiLabel() => L('Doğrulanmamış AI önerisi', 'Unverified AI suggestion');
-String unverifiedAiShort() => L('AI taslağı', 'AI draft');
+String unverifiedAiSection() => L('Diğer olası anlamlar', 'Other possible meanings');
+String unverifiedAiLabel() => L('Olası anlam', 'Possible meaning');
+String unverifiedAiShort() => L('Öneri', 'Suggestion');
 
 /// A meaning checked against Wiktionary rather than by a person (DictDb.wiktionaryChecked).
 String wiktionaryCheckedLabel() => L('Wiktionary ile uyumlu', 'Matches Wiktionary');

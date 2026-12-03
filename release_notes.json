@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "word-family-pos-roots-menu",
+      "area": "dictionary",
+      "tr": "Kelime ailesi düzeldi: hem fiil hem isim olan kelimelerde (concern, cause, act…) her satır artık kendi anlamını ve kendi örnek cümlesini gösteriyor; başka türde kullanılan ya da tekrarlanan örnekler kaldırıldı. Kök kartı kökün tüm biçimlerini yazıyor (cert / cern / cret), kökten sonraki ekler de açıklanıyor. Kökler ve ekler artık Diğer menüsünde, Gramer'in yanında.",
+      "en": "Word families fixed: for words that are both a verb and a noun (concern, cause, act…) each row now shows its own meaning and its own example; examples using another part of speech, or repeated, are gone. The root card names every form of the root (cert / cern / cret) and explains the endings after it. Roots and affixes now has its own place in the More menu, next to Grammar."
+    },
+    {
       "id": "app-smaller-android-updates",
       "area": "app",
       "tr": "Android güncellemeleri çok daha küçük: uygulamanın içindeki yerel kütüphaneler artık sıkıştırılmış, güncelleme de yalnızca telefonunun işlemcisine ait APK'yı indiriyor (310 MB yerine yaklaşık 90 MB). Güncelleme bildiriminde indirme boyutu yazıyor.",

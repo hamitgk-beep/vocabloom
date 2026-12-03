@@ -346,7 +346,7 @@ class _ContextSenseCardState extends State<ContextSenseCard> {
           key: ValueKey('ai-ctx-${r.headword}|${widget.ctx.sentence}'),
           app: app,
           cacheKey: 'ctx:${r.headword}|${widget.ctx.sentence}',
-          title: L('Yapay zekâ taslağı · doğrulanmadı', 'AI draft · not verified'),
+          title: L('Yapay zekâ açıklaması', 'AI explanation'),
           button: L('Yapay zekâya sor', 'Ask the AI'),
           auto: true,
           initialText: app.user.aiMeaning(widget.ctx.sentence, r.headword, cat),

@@ -667,7 +667,7 @@ void main() {
       await _pump(tester, WordPanel(app: app, surface: 'cancer'));
       expect(find.text('kanser'), findsWidgets);
       expect(find.textContaining('Wiktionary ile uyumlu'), findsWidgets);
-      expect(find.textContaining('Doğrulanmamış AI önerileri'), findsNothing);
+      expect(find.textContaining('Diğer olası anlamlar'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -675,7 +675,7 @@ void main() {
     // drafts are listed under the other meanings.
     testWidgets('word panel: albatross lists its drafts under the other meanings, unlabelled', (tester) async {
       await _pump(tester, WordPanel(app: _draftApp(user), surface: 'albatross'));
-      expect(find.textContaining('Doğrulanmamış AI'), findsNothing);
+      expect(find.textContaining('Diğer olası anlamlar'), findsNothing);
       expect(find.byKey(const ValueKey('unverified-ai-toggle')), findsNothing);
       await tester.ensureVisible(find.text('ağır yük, ayak bağı, engel'));
       expect(find.text('ağır yük, ayak bağı, engel'), findsOneWidget);
@@ -695,7 +695,7 @@ void main() {
       // His checked senses: open, after the dictionary's meaning, not in the draft section.
       expect(find.text('EK ANLAMLAR'), findsOneWidget);
       expect(find.byKey(const ValueKey('expr-extra-0')), findsOneWidget);
-      expect(find.textContaining('Doğrulanmamış AI önerileri'), findsNothing);
+      expect(find.textContaining('Diğer olası anlamlar'), findsNothing);
       expect(tester.getTopLeft(find.textContaining('≠ klas').first).dy,
           lessThan(tester.getTopLeft(find.byKey(const ValueKey('expr-extra-0'))).dy));
       expect(tester.takeException(), isNull);

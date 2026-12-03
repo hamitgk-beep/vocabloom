@@ -27,6 +27,7 @@ import 'ui/settings_page.dart';
 import 'ui/update_prompt.dart';
 import 'ui/onboarding.dart';
 import 'ui/reader_page.dart';
+import 'ui/roots_page.dart';
 import 'ui/grammar/grammar_page.dart';
 import 'ui/theme.dart';
 import 'ui/window_frame.dart';
@@ -275,6 +276,8 @@ class _HomePageState extends State<HomePage> {
       // Built only while shown: the catalog loads when opened, the numbers are current.
       tab == 4 ? FreeLibraryPage(app: widget.app) : const SizedBox.shrink(),
       tab == 5 ? JourneyPage(app: widget.app) : const SizedBox.shrink(),
+      // Roots and affixes: a page of its own, next to Grammar in the menus.
+      tab == 6 ? RootsPage(app: widget.app) : const SizedBox.shrink(),
       SettingsPage(app: widget.app),
     ];
     final dests = [
@@ -285,6 +288,7 @@ class _HomePageState extends State<HomePage> {
       (Icons.school_outlined, Icons.school_rounded, L('Gramer', 'Grammar')),
       (Icons.explore_outlined, Icons.explore_rounded, L('Ücretsiz kitaplar', 'Free books')),
       (Icons.insights_outlined, Icons.insights_rounded, L('İstatistikler', 'Statistics')),
+      (Icons.spa_outlined, Icons.spa_rounded, L('Kökler ve ekler', 'Roots and affixes')),
       (Icons.settings_outlined, Icons.settings_rounded, L('Ayarlar', 'Settings')),
     ];
     if (tab >= pages.length) tab = pages.length - 1;
@@ -482,8 +486,8 @@ class _SideMenu extends StatelessWidget {
 
     final last = items.length - 1;
     // Reading, Dictionary, My words, Grammar; then the free library and stats.
-    final main = [for (final i in const [0, 2, 1, 3]) item(i)];
-    final extra = [for (var i = 4; i < last; i++) item(i)];
+    final main = [for (final i in const [0, 2, 1, 3, 6]) item(i)];
+    final extra = [for (var i = 4; i < last; i++) if (i != 6) item(i)];
     return SizedBox(
       width: full ? 232 : 76,
       child: SafeArea(
@@ -540,7 +544,7 @@ class _SideMenu extends StatelessWidget {
 /// Phone bottom bar, flat along the screen's foot: Reading (the library),
 /// Dictionary, My words (with the number of words due for review) and More.
 /// More raises a sheet above the bar: day / night on top, then
-/// Grammar, Free books, Statistics and Settings. Labels never wrap: a label
+/// Grammar, Roots and affixes, Free books, Statistics and Settings. Labels never wrap: a label
 /// that does not fit is scaled down.
 /// Height of the phone's bottom bar without its raised sheet.
 const bottomBarHeight = 64.0;
@@ -548,7 +552,7 @@ const bottomBarHeight = 64.0;
 class _BottomNav extends StatelessWidget {
   final int selected;
 
-  /// All pages: 0-2 in the bar, 3-6 in the More sheet.
+  /// All pages: 0-2 in the bar, 3-7 in the More sheet.
   final List<(IconData, IconData, String)> items;
   final ValueChanged<int> onSelect;
   final bool menuOpen;
@@ -710,7 +714,8 @@ class _BottomNav extends StatelessWidget {
       3: L('Konular ve alıştırmalar', 'Lessons and exercises'),
       4: L('Hikâyeler ve kitaplar', 'Stories and books'),
       5: L('Okuma süresi ve seri', 'Reading time and streak'),
-      6: L('Tema, dil, ses', 'Theme, language, voice'),
+      6: L('Kelime parçaları ve oyunlar', 'Word parts and games'),
+      7: L('Tema, dil, ses', 'Theme, language, voice'),
     };
     final panel = Padding(
       key: const ValueKey('nav-menu-panel'),
@@ -735,7 +740,7 @@ class _BottomNav extends StatelessWidget {
             border: Border.all(color: cs.outlineVariant),
           ),
           child: Column(children: [
-            for (final (n, i) in [3, 4, 5, 6].indexed) ...[
+            for (final (n, i) in [3, 6, 4, 5, 7].indexed) ...[
               if (n > 0) Divider(height: 1, color: cs.outlineVariant),
               row(i, subs[i]!),
             ],

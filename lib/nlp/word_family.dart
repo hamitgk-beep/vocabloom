@@ -276,6 +276,105 @@ String? negativeTr(DictDb dict, String base, String pos) {
 /// The family's part of speech for an own-dictionary label ("isim" -> n).
 const _ownPos = {'isim': 'n', 'fiil': 'v', 'sıfat': 'a', 'zarf': 'r'};
 
+/// Words before a noun ("a concern", "our main concern"), never before a verb.
+const _beforeNoun = {
+  'a', 'an', 'the', 'my', 'your', 'his', 'her', 'its', 'our', 'their', 'no', 'any', 'some', 'every', 'each',
+  'much', 'little', 'of', 'for', 'with', 'without', 'great', 'main', 'serious', 'considerable', 'real', 'own',
+};
+
+/// Words before a verb ("I concern", "will concern", "to concern"), never before a noun.
+const _beforeVerb = {
+  'i', 'you', 'he', 'she', 'it', 'we', 'they', 'to', 'will', 'would', 'can', 'could', 'should', 'must', 'may',
+  'might', "don't", "doesn't", "didn't", "won't", "can't", 'does', 'did', 'do', 'that', 'which', 'who',
+};
+
+/// Words after which an -ed form is an adjective ("I was concerned").
+const _beforeAdjective = {
+  'am', 'is', 'are', 'was', 'were', 'be', 'been', 'being', "i'm", "you're", "he's", "she's", "it's", "we're",
+  "they're", 'seem', 'seems', 'seemed', 'look', 'looks', 'looked', 'feel', 'feels', 'felt', 'get', 'gets', 'got',
+  'become', 'becomes', 'became', 'very', 'so', 'too', 'not', 'quite', 'really', 'deeply',
+};
+
+List<String> _nounForms(String w) => [
+      w, '${w}s', '${w}es',
+      if (w.endsWith('y') && w.length > 2) '${w.substring(0, w.length - 1)}ies',
+    ];
+
+List<String> _verbForms(String w) {
+  final stem = w.endsWith('e') ? w.substring(0, w.length - 1) : w;
+  return [
+    ..._nounForms(w), '${stem}ed', '${stem}ing',
+    if (w.endsWith('y') && w.length > 2) '${w.substring(0, w.length - 1)}ied',
+    if (w.endsWith('ie')) '${w.substring(0, w.length - 2)}ying',
+    if (RegExp(r'[^aeiou][aeiou][bdgklmnprt]$').hasMatch(w)) ...['$w${w[w.length - 1]}ed', '$w${w[w.length - 1]}ing'],
+  ];
+}
+
+/// Whether [sentence] uses [word] as part of speech [pos] (n, v, a, r).
+/// The example table keeps sentences by lemma, so "I was concerned." is
+/// filed under "concern" and "Tom is unconcerned." under "unconcern"; neither
+/// shows the verb or the noun. [ambiguous]: the family has the same word as
+/// both a noun and a verb, so the word before it has to tell them apart.
+bool exampleFits(String sentence, String word, String pos, {bool ambiguous = false}) {
+  final toks = sentence.toLowerCase().split(RegExp(r"[^a-z']+")).where((t) => t.isNotEmpty).toList();
+  final w = word.toLowerCase();
+  if (w.contains(' ')) return sentence.toLowerCase().contains(w);
+  final forms = switch (pos) {
+    'n' => _nounForms(w),
+    'v' => _verbForms(w),
+    _ => [w],
+  };
+  for (var i = 0; i < toks.length; i++) {
+    if (!forms.contains(toks[i])) continue;
+    final prev = i > 0 ? toks[i - 1] : '';
+    if (pos == 'v' && toks[i] != w && toks[i].endsWith('ed') && _beforeAdjective.contains(prev)) continue;
+    if (ambiguous && pos == 'n' && _beforeVerb.contains(prev)) continue;
+    if (ambiguous && pos == 'v' && _beforeNoun.contains(prev)) continue;
+    if (ambiguous && pos == 'n' && !_beforeNoun.contains(prev) && i > 0) continue;
+    return true;
+  }
+  return false;
+}
+
+/// Whether [sentence] has [word] in it at all, irregular forms aside
+/// ("feel" in "I feel", "carry" in "carries"): a checked meaning's example
+/// for "actable" that only says "actionable" is not one of "actable".
+bool _mentions(String sentence, String word) {
+  final w = word.toLowerCase();
+  final stem = w.length > 3 && RegExp(r'[ey]$').hasMatch(w) ? w.substring(0, w.length - 1) : w;
+  return sentence.toLowerCase().contains(stem);
+}
+
+/// One example of [word] used as [pos]: a checked meaning's own example of
+/// that part of speech first, then a library sentence that really uses it
+/// that way. Sentences in [used] are skipped, so one family does not show the
+/// same sentence twice. (null, null) when nothing fits: better no example than
+/// one showing another part of speech.
+(String?, String?) familyExample(DictDb dict, String word, String pos, {Set<String>? used, bool ambiguous = false}) {
+  bool fresh(String en) => used == null || !used.contains(en);
+  for (final o in dict.ownSenses(word)) {
+    if (o.ex.isEmpty || _ownPos[o.pos] != pos || !fresh(o.ex) || !_mentions(o.ex, word)) continue;
+    used?.add(o.ex);
+    return (o.ex, o.exTr.isEmpty ? null : o.exTr);
+  }
+  for (final (en, tr) in dict.examples('w:$word', limit: 12)) {
+    if (!fresh(en) || !exampleFits(en, word, pos, ambiguous: ambiguous)) continue;
+    used?.add(en);
+    return (en, tr);
+  }
+  return (null, null);
+}
+
+/// Turkish of [word] as [pos]: a checked meaning of that part of speech
+/// first ("concern" verb: ilgilendirmek, noun: endişe, kaygı), then WordNet.
+String? familyTr(DictDb dict, String word, String pos) {
+  for (final o in dict.ownSenses(word)) {
+    if (_ownPos[o.pos] != pos || o.tr.toLowerCase().contains('bakınız')) continue;
+    return o.tr.split(RegExp(r'\s*,\s*')).take(2).join(', ');
+  }
+  return trFor(dict, word, pos);
+}
+
 /// Family from the bundled dictionary (WordNet derivations), or null.
 WordFamily? offlineFamily(DictDb dict, String lemma) {
   final List<Map<String, Object?>> r;
@@ -290,7 +389,28 @@ WordFamily? offlineFamily(DictDb dict, String lemma) {
   final negs = (jsonDecode(r.first['negs'] as String) as List).cast<List>();
   final rootPos = members.firstWhere((m) => m[0] == root, orElse: () => members.first)[1] as String;
   final names = [for (final m in members) m[0] as String];
-  final trOf = {for (final m in members) m[0] as String: trFor(dict, m[0] as String, m[1] as String)};
+  // By word and part of speech: "concern" is both a verb and a noun, with
+  // a meaning of its own for each.
+  final trOf = <String, String?>{for (final m in members) '${m[0]}|${m[1]}': familyTr(dict, m[0] as String, m[1] as String)};
+  // Without a meaning of its own part of speech the dictionary hands back the
+  // same Turkish for both ("receipt" verb and noun: fiş, makbuz). Keep it only
+  // where its shape fits: a Turkish verb (-mak/-mek) on the verb, anything
+  // else on the noun or adjective.
+  for (final m in members) {
+    final w = m[0] as String, p = m[1] as String;
+    final t = trOf['$w|$p'];
+    if (t == null) continue;
+    final clash = members.any((o) => o[0] == w && o[1] != p && (o[1] == 'v') != (p == 'v') && trOf['${o[0]}|${o[1]}'] == t);
+    if (!clash) continue;
+    final verbLike = RegExp(r'(mak|mek)$').hasMatch(t.split(',').first.trim());
+    if (verbLike != (p == 'v')) trOf['$w|$p'] = null;
+  }
+  String? trOfWord(String w, String p) => trOf['$w|$p'] ?? trOf['$w|v'] ?? trOf['$w|n'] ?? trOf['$w|a'] ?? trOf['$w|r'];
+  final posOf = <String, Set<String>>{};
+  for (final m in [...members, ...negs]) {
+    posOf.putIfAbsent(m[0] as String, () => {}).add(m[1] as String);
+  }
+  bool ambiguous(String w) => posOf[w]!.containsAll(const ['n', 'v']);
   (String, String)? baseOf(String w, String p) => w == root ? null : derive(names.where((b) => b.length < w.length + 2), w, p);
   String? baseNote(String w, String p) {
     final d = baseOf(w, p);
@@ -301,36 +421,27 @@ WordFamily? offlineFamily(DictDb dict, String lemma) {
   }
 
   String? memberTr(String w, String p) {
-    final t = trOf[w];
+    final t = trOf['$w|$p'];
     if (t != null) return t;
     final d = baseOf(w, p);
-    final bt = d == null ? null : trOf[d.$1];
+    final bt = d == null ? null : trOfWord(d.$1, p);
     return bt == null ? null : derivedTr(bt, d!.$2, p);
   }
 
-  (String?, String?) example(String w, String p) {
-    final e = dict.examples('w:$w', limit: 1);
-    if (e.isNotEmpty) return (e.first.$1, e.first.$2);
-    // Otherwise a checked meaning's own example (the family lists Hamit
-    // filled in), of the same part of speech first.
-    final own = [for (final o in dict.ownSenses(w)) if (o.ex.isNotEmpty) o];
-    final o = own.where((o) => _ownPos[o.pos] == p).firstOrNull ?? own.firstOrNull;
-    return o == null ? (null, null) : (o.ex, o.exTr.isEmpty ? null : o.exTr);
+  final used = <String>{};
+  FamilyEntry entry(String w, String p, {required String? tr, required String? note, bool negative = false}) {
+    final (en, exTr) = familyExample(dict, w, p, used: used, ambiguous: ambiguous(w));
+    return FamilyEntry(w, p, tr: tr, affixNote: note, negative: negative, exEn: en, exTr: exTr);
   }
 
-  return WordFamily(root, trFor(dict, root, rootPos), [
+  return WordFamily(root, familyTr(dict, root, rootPos), [
     for (final m in members)
-      FamilyEntry(m[0] as String, m[1] as String,
-          tr: memberTr(m[0] as String, m[1] as String),
-          affixNote: baseNote(m[0] as String, m[1] as String),
-          exEn: example(m[0] as String, m[1] as String).$1,
-          exTr: example(m[0] as String, m[1] as String).$2),
+      entry(m[0] as String, m[1] as String,
+          tr: memberTr(m[0] as String, m[1] as String), note: baseNote(m[0] as String, m[1] as String)),
     for (final n in negs)
-      FamilyEntry(n[0] as String, n[1] as String,
-          tr: trFor(dict, n[0] as String, n[1] as String) ?? negativeTr(dict, n[2] as String, n[1] as String),
-          affixNote: explainPrefix(n[2] as String, n[0] as String) ?? L('zıt anlam: ${n[2]}', 'opposite of: ${n[2]}'),
-          negative: true,
-          exEn: example(n[0] as String, n[1] as String).$1,
-          exTr: example(n[0] as String, n[1] as String).$2),
+      entry(n[0] as String, n[1] as String,
+          tr: familyTr(dict, n[0] as String, n[1] as String) ?? negativeTr(dict, n[2] as String, n[1] as String),
+          note: explainPrefix(n[2] as String, n[0] as String) ?? L('zıt anlam: ${n[2]}', 'opposite of: ${n[2]}'),
+          negative: true),
   ]);
 }

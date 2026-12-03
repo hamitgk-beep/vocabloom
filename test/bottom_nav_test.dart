@@ -65,7 +65,7 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    for (final t in ['Gramer', 'Ücretsiz kitaplar', 'İstatistikler', 'Ayarlar']) {
+    for (final t in ['Gramer', 'Kökler ve ekler', 'Ücretsiz kitaplar', 'İstatistikler', 'Ayarlar']) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
     // Only light and dark: "system" looked the same as light.

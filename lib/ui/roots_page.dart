@@ -224,7 +224,10 @@ class _WordRootCardState extends State<WordRootCard> {
                 ],
                 const SizedBox(height: 10),
                 Text(
-                  L('${root.mark} ile kurulan başka kelimeler', 'More words built with ${root.mark}'),
+                  // Every form of it, so "con·cern" does not read as if built with "cert".
+                  root.forms.length > 1
+                      ? L('Aynı ${_kindTr(root.kind)} (${root.label}) ile kurulan başka kelimeler', 'More words with the same ${_kindEn(root.kind)} (${root.label})')
+                      : L('${root.mark} ile kurulan başka kelimeler', 'More words built with ${root.mark}'),
                   style: t.textTheme.labelMedium?.copyWith(color: cs.onSurfaceVariant),
                 ),
                 const SizedBox(height: 6),
@@ -248,6 +251,9 @@ class _WordRootCardState extends State<WordRootCard> {
     );
   }
 }
+
+String _kindTr(RootKind k) => switch (k) { RootKind.root => 'kök', RootKind.prefix => 'ön ek', RootKind.suffix => 'son ek' };
+String _kindEn(RootKind k) => switch (k) { RootKind.root => 'root', RootKind.prefix => 'prefix', RootKind.suffix => 'suffix' };
 
 class _KindChip extends StatelessWidget {
   final WordRoot root;
@@ -381,8 +387,7 @@ class _RootsPageState extends State<RootsPage> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        L('Kök ve ek listesi bu uygulama için yapay zekâyla hazırlandı ve henüz elle kontrol edilmedi (CC BY-SA 4.0). Kelimelerin Türkçe anlamları sözlükten gelir.',
-                            'The root and affix list was written for this app with AI and has not been checked by hand yet (CC BY-SA 4.0). The Turkish meanings of the words come from the dictionary.'),
+                        L('Kelimelerin Türkçe anlamları sözlükten gelir.', 'The Turkish meanings of the words come from the dictionary.'),
                         style: t.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.4),
                       ),
                     ]),

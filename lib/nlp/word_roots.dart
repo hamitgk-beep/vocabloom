@@ -126,6 +126,16 @@ class WordRoots {
         rootForms.putIfAbsent(f, () => (r['tr'] as String, r['en'] as String));
       }
     }
+    // What a suffix at the end of a root's word means ("sent·i·ment": -ment),
+    // from the suffix list, the first meaning of a form listed twice.
+    final suffixGloss = <String, (String, String)>{};
+    for (final a in ((j['affixes'] as List?) ?? const []).cast<Map<String, dynamic>>()) {
+      if (a['kind'] != 'suffix') continue;
+      for (final f in (a['forms'] as List).cast<String>()) {
+        suffixGloss.putIfAbsent(f, () => (a['tr'] as String, a['en'] as String));
+      }
+    }
+    if (suffixGloss['tion'] case final t?) suffixGloss.putIfAbsent('ion', () => t);
     final byWord = <String, List<(WordRoot, RootWord)>>{};
     void index(WordRoot root) {
       for (final w in root.words) {
@@ -154,7 +164,8 @@ class WordRoots {
           // Another root's form explains a part only when it is long enough
           // not to be a suffix by chance (tract·or is not "or = ağız").
           final known = prefix ?? (s.length >= 3 ? rootForms[s] : null);
-          out.add(RootPart(text, tr: known?.$1, en: known?.$2, otherRoot: prefix == null && known != null));
+          final suffix = known == null && rootAt >= 0 && i == segs.length - 1 && i > rootAt ? suffixGloss[s] : null;
+          out.add(RootPart(text, tr: known?.$1 ?? suffix?.$1, en: known?.$2 ?? suffix?.$2, otherRoot: prefix == null && known != null));
         }
         words.add(RootWord(out.map((p) => p.text).join(), out));
       }
