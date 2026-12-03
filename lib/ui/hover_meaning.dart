@@ -102,10 +102,6 @@ class HoverBubble extends StatelessWidget {
                 m.tr,
                 style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, height: 1.25, color: cs.onSurface),
               ),
-              if (m.draft) ...[
-                const SizedBox(height: 3),
-                Text(unverifiedAiLabel(), key: const ValueKey('hover-draft'), style: TextStyle(fontSize: 11.5, fontStyle: FontStyle.italic, color: cs.onSurfaceVariant)),
-              ],
               const SizedBox(height: 6),
               Text(L('Ayrıntılar için tıkla', 'Click for details'), style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant)),
             ],

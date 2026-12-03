@@ -123,7 +123,7 @@ void main() {
 
   group('data stays as it is', () {
     test('own rows keep their numbers and status; the database is read-only', () {
-      expect(counts['w:ai_draft_unreviewed:0'], 52737); // + 115 capitalised rows ("China", "ID"), 11,445 family members
+      expect(counts['w:ai_draft_unreviewed:0'], 52797); // + 115 capitalised rows ("China", "ID"), 11,445 family members, 60 words left without Turkish by damdafayton
       expect(counts['w:contrib:1'], 92);
       expect(counts['e:ai_draft_unreviewed:0'], 10092);
       expect(counts['e:contrib:1'], 689);
@@ -608,8 +608,11 @@ void main() {
       (golf, 'course', 'course', 'saha, pist', true), // sure
       ('She took an evening course in English literature.', 'course', 'course', null, true), // only likely; common meaning confirmed
       ('We took a through train from London to Edinburgh.', 'through', 'through', null, false),
-      ('They sat on the bank of the river.', 'bank', 'bank', null, false), // only likely
-      ('I booked a table for two.', 'booked', 'book', 'rezerve etmek, rezerve ettirmek, rezervasyon yapmak', true),
+      // Sure since the river sense reads Hamit's checked "kıyı, nehir kenarı"
+      // (its old Turkish was derived from a damdafayton line).
+      ('They sat on the bank of the river.', 'bank', 'bank', 'kıyı, nehir kenarı', true),
+      ('He went to the bank.', 'bank', 'bank', null, true), // only likely; common meaning "banka" confirmed
+      ('I booked a table for two.', 'booked', 'book', 'rezerve ettirmek, rezerve etmek, rezervasyon yapmak', true),
     ]) {
       testWidgets('$lemma in "$sentence"', (tester) async {
         final m = await saveFrom(tester, WordPanel(app: app, surface: word, lemma: lemma, ctx: ctxOf(sentence, word)), lemma);
@@ -666,16 +669,15 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('word panel: albatross keeps its drafts closed and labelled', (tester) async {
+    // Hamit's choice (2026-12-03): no "unverified AI" section or label; the
+    // drafts are listed under the other meanings.
+    testWidgets('word panel: albatross lists its drafts under the other meanings, unlabelled', (tester) async {
       await _pump(tester, WordPanel(app: _draftApp(user), surface: 'albatross'));
-      expect(find.textContaining('Doğrulanmamış AI önerileri'), findsOneWidget);
-      // Closed: the draft meanings are not on screen until the section is opened.
-      expect(find.text('ağır yük, ayak bağı, engel'), findsNothing);
-      await tester.ensureVisible(find.byKey(const ValueKey('unverified-ai-toggle')));
-      await tester.tap(find.byKey(const ValueKey('unverified-ai-toggle')));
-      await tester.pump();
+      expect(find.textContaining('Doğrulanmamış AI'), findsNothing);
+      expect(find.byKey(const ValueKey('unverified-ai-toggle')), findsNothing);
+      await tester.ensureVisible(find.text('ağır yük, ayak bağı, engel'));
       expect(find.text('ağır yük, ayak bağı, engel'), findsOneWidget);
-      expect(find.byKey(const ValueKey('unverified-ai-note')), findsOneWidget);
+      expect(find.text('DİĞER ANLAMLARI'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

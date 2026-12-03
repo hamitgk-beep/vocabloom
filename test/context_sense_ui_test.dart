@@ -103,7 +103,7 @@ void main() {
   });
 
   testWidgets('a guess is shown as a guess', (tester) async {
-    await pumpPanel(tester, WordPanel(app: app, surface: 'bank', ctx: ctxFor('They sat on the river bank.', 'bank')));
+    await pumpPanel(tester, WordPanel(app: app, surface: 'bank', ctx: ctxFor('He went to the bank.', 'bank')));
     expect(find.text('BU CÜMLEDEKİ OLASI ANLAMI'), findsOneWidget);
     expect(find.textContaining('tahmin'), findsWidgets);
     expect(find.text('BU CÜMLEDEKİ ANLAMI'), findsNothing);

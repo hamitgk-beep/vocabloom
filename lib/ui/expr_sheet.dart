@@ -11,8 +11,6 @@ import 'panel.dart';
 import 'tap_text.dart';
 import '../l10n.dart';
 import 'word_sheet.dart';
-import 'meaning_parts.dart';
-import 'unverified_section.dart';
 import 'ai/ai_ask_box.dart';
 import 'context_sense_card.dart';
 import '../nlp/context_sense.dart';
@@ -57,11 +55,13 @@ class _ExprPanelState extends State<ExprPanel> {
     }
   }();
 
-  /// Senses Hamit checked: shown as extra meanings after the built-in ones.
-  late final List<(int, ExprSense)> extras = [for (final x in _after) if (x.$3) (x.$1, x.$2)];
-
-  /// Unreviewed AI draft senses (own_expr, reviewed = 0): only in the closed section.
-  late final List<ExprSense> drafts = [for (final x in _after) if (!x.$3) x.$2];
+  /// Senses after the built-in ones: Hamit's checked senses, then the
+  /// unreviewed drafts, shown alike without an "unverified AI" label (Hamit's
+  /// choice, 2026-12-03).
+  late final List<(int, ExprSense)> extras = [
+    for (final x in _after) if (x.$3) (x.$1, x.$2),
+    for (final x in _after) if (!x.$3) (x.$1, x.$2),
+  ];
 
   /// The meaning chosen for the book's sentence.
   ContextSense? sense;
@@ -260,10 +260,6 @@ class _ExprPanelState extends State<ExprPanel> {
       }
       if (tr && expr.trShown != null) {
         children.add(Text(expr.trShown!, style: trStyle(theme, const TextStyle(fontSize: 16))));
-        if (expr.trShownIsDraft) {
-          children.add(Text(unverifiedAiLabel(),
-              key: const ValueKey('expr-sheet-draft'), style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor, fontStyle: FontStyle.italic)));
-        }
       }
       // No Turkish yet for the expression: its words one by one, so nothing is English only.
       if (tr && expr.trShown == null && head == null) {
@@ -370,28 +366,8 @@ class _ExprPanelState extends State<ExprPanel> {
           ]),
         ));
       }
-      children.add(Text(L('Kaynak: sözlük editörünün kontrol ettiği anlamlar', 'Source: meanings checked by the dictionary editor'),
-          style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor)));
     }
 
-    // Unreviewed AI drafts: closed and labelled, after the checked meanings.
-    if (drafts.isNotEmpty) {
-      children.add(UnverifiedAiSection(
-        key: ValueKey('unverified-ai-e-${expr.phrase}'),
-        count: drafts.length,
-        children: () => [
-          for (var i = 0; i < drafts.length; i++)
-            SenseTile(
-              number: i + 1,
-              tr: drafts[i].titleTr,
-              en: drafts[i].titleEn.isEmpty || drafts[i].titleEn == drafts[i].titleTr ? null : drafts[i].titleEn,
-              exEn: drafts[i].examples.firstOrNull?.$1,
-              exTr: drafts[i].examples.firstOrNull?.$2,
-              divider: i > 0,
-            ),
-        ],
-      ));
-    }
 
     // Real sentences with translations (Tatoeba), offline.
     final exs = app.dict.examples('${expr.phrase}|${expr.cat}');

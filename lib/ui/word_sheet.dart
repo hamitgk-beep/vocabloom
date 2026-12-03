@@ -22,7 +22,6 @@ import '../l10n.dart';
 import '../mt/offline_mt.dart';
 import 'paragraph_view.dart';
 import 'meaning_parts.dart';
-import 'unverified_section.dart';
 import 'theme.dart';
 import 'tr_word_sheet.dart';
 import '../tts/speech.dart';
@@ -235,13 +234,14 @@ class _WordPanelState extends State<WordPanel> {
     }
     for (final m in ctx.matches) {
       if (m.tokens.length == 1 && m.expr.phrase == lemma && m.expr.trShown != null && (opens || m.expr.cat != 'discourse_markers')) {
-        return (tr: m.expr.trShown!, pos: opens ? 'ünlem' : '', note: m.expr.trShownIsDraft ? unverifiedAiLabel() : null);
+        return (tr: m.expr.trShown!, pos: opens ? 'ünlem' : '', note: null);
       }
     }
-    // Only an unreviewed AI draft has the interjection: shown, and labelled.
+    // Only an unreviewed AI draft has the interjection: shown (Hamit asked for
+    // no "unverified AI" labels, 2026-12-03).
     if (opens) {
       for (final o in drafts) {
-        if (o.pos == 'ünlem') return (tr: o.tr, pos: 'ünlem', note: unverifiedAiLabel());
+        if (o.pos == 'ünlem') return (tr: o.tr, pos: 'ünlem', note: o.note.isEmpty ? null : o.note);
       }
     }
     return null;
@@ -393,6 +393,7 @@ class _WordPanelState extends State<WordPanel> {
 
     // ---------------- the meaning here, and the book's sentence
     final mainOwn = own.isEmpty ? null : own.first;
+    String? draftMainTr; // a draft shown as the main meaning (not listed again below)
     if (card) {
       children.add(
         ContextSenseCard(
@@ -409,6 +410,7 @@ class _WordPanelState extends State<WordPanel> {
       final trMain0 = opener?.tr ?? mainOwn?.tr ?? _trMain;
       // Nothing checked has Turkish for it: the AI draft's first meaning, labelled.
       final draftMain = trMain0 == null ? drafts.firstOrNull : null;
+      draftMainTr = draftMain?.tr;
       final trMain = trMain0 ?? draftMain?.tr;
       if (trMain != null) {
         children.add(
@@ -416,7 +418,7 @@ class _WordPanelState extends State<WordPanel> {
             key: const ValueKey('word-meaning-box'),
             label: ctx != null ? L('BU CÜMLEDEKİ ANLAMI', 'MEANING IN THIS SENTENCE') : L('ANLAMI', 'MEANING'),
             tr: trMain,
-            note: draftMain != null ? unverifiedAiLabel() : (opener?.note ?? (opener == null && mainOwn?.wk == true ? wiktionaryCheckedLabel() : null)),
+            note: draftMain != null ? null : (opener?.note ?? (opener == null && mainOwn?.wk == true ? wiktionaryCheckedLabel() : null)),
             en: opener != null ? null : (mainOwn != null ? mainOwn.en : (draftMain != null && draftMain.en.isNotEmpty ? draftMain.en : best?.gloss)),
           ),
         );
@@ -504,6 +506,14 @@ class _WordPanelState extends State<WordPanel> {
         }
       }
     }
+    // Unreviewed AI drafts: after the checked meanings, in the same list and
+    // without an "unverified AI" label (Hamit's choice, 2026-12-03). The one
+    // already shown as the main meaning is not repeated.
+    for (final o in drafts) {
+      if (o.tr == draftMainTr) continue;
+      tile([posLabel(o.pos), if (o.note.isNotEmpty) o.note].join(' · '), o.tr, o.en.isEmpty ? null : o.en, o.ex.isEmpty ? null : o.ex,
+          o.ex.isEmpty ? null : o.exTr);
+    }
     if (tiles.isNotEmpty) {
       children.add(PanelHeading(hasTop ? L('DİĞER ANLAMLARI', 'OTHER MEANINGS') : L('ANLAMLARI', 'MEANINGS')));
       children.add(
@@ -512,25 +522,6 @@ class _WordPanelState extends State<WordPanel> {
           child: Column(children: tiles),
         ),
       );
-    }
-    // Unreviewed AI drafts: closed and labelled, never in the list above.
-    if (drafts.isNotEmpty) {
-      children.add(UnverifiedAiSection(
-        key: ValueKey('unverified-ai-$lemma'),
-        count: drafts.length,
-        children: () => [
-          for (var i = 0; i < drafts.length; i++)
-            SenseTile(
-              number: i + 1,
-              pos: [posLabel(drafts[i].pos), if (drafts[i].note.isNotEmpty) drafts[i].note].join(' · '),
-              tr: drafts[i].tr,
-              en: drafts[i].en.isEmpty ? null : drafts[i].en,
-              exEn: drafts[i].ex.isEmpty ? null : drafts[i].ex,
-              exTr: drafts[i].ex.isEmpty ? null : drafts[i].exTr,
-              divider: i > 0,
-            ),
-        ],
-      ));
     }
     if (surfaceInfo != null && surfaceInfo!.trFreeDict.isNotEmpty) {
       children.add(PanelHeading(L('"${widget.surface}" BİÇİMİ', 'THE FORM "${widget.surface}"')));
@@ -1099,11 +1090,6 @@ class _ExprCardState extends State<ExprCard> {
                 en: false,
                 child: Text(tr, style: panelTrStyle(theme, size: _maybeNotHere ? 15.5 : 17, weight: _maybeNotHere ? FontWeight.w600 : FontWeight.w700)),
               ),
-            ),
-          if (app.showTr && tr != null && expr.trShownIsDraft)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(unverifiedAiLabel(), key: const ValueKey('expr-card-draft'), style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor, fontStyle: FontStyle.italic)),
             ),
           // No Turkish yet: at least the words one by one, never English alone.
           if (app.showTr && tr == null && _gloss != null)
