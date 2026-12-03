@@ -1,7 +1,10 @@
-/// Offline sentence translation on Windows (where Google ML Kit does not
-/// run), with the OPUS-MT English -> Turkish model. Off until the learner
-/// turns it on in Settings and downloads the model there: nothing is bundled
-/// with the app and nothing is downloaded by itself.
+/// Offline sentence translation with the OPUS-MT English -> Turkish model:
+/// on Windows (where Google ML Kit does not run) and on Android, where it
+/// translates sentences far better than ML Kit's small model (ML Kit gave
+/// "I wonder how many miles I've fallen" as "kaç kilometreyi
+/// meraklandırdım"). Off until the learner turns it on in Settings and
+/// downloads the model there: nothing is bundled with the app and nothing
+/// is downloaded by itself.
 library;
 
 import 'dart:async';
@@ -104,11 +107,12 @@ class OfflineMt extends ChangeNotifier {
 
   final MtModelSpec spec;
 
-  /// Tests: pretend to be on Windows (or not).
+  /// Tests: pretend to be on a supported platform (or not).
   static bool? debugSupported;
 
-  /// Windows only: phones and tablets have Google ML Kit.
-  static bool get platformSupported => debugSupported ?? (!kIsWeb && Platform.isWindows);
+  /// Windows and Android: both run ONNX Runtime from sherpa-onnx. On Android
+  /// it is an optional, better alternative to Google ML Kit for sentences.
+  static bool get platformSupported => debugSupported ?? (!kIsWeb && (Platform.isWindows || Platform.isAndroid));
 
   static const dir = 'en>tr';
   static const _enabledKey = 'offline_mt';

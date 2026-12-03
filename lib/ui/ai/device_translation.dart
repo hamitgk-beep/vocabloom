@@ -4,12 +4,13 @@ import '../../ai/device_translate.dart';
 import '../../app_state.dart';
 import '../../l10n.dart';
 import '../../mt/offline_mt.dart';
+import '../offline_mt_page.dart';
 import '../panel.dart';
 
 /// The instant on-device translation of [text] (Google ML Kit), or a button
-/// that downloads the free Turkish package once. On Windows, the offline
-/// OPUS-MT model when the learner downloaded and turned it on in Settings
-/// (no button here). Nothing on other desktops, and nothing when the text
+/// that downloads the free Turkish package once. For sentences on Windows
+/// and Android, the offline OPUS-MT model when the learner downloaded and
+/// turned it on in Settings (no button here). Nothing on other desktops, and nothing when the text
 /// could not be translated.
 class DeviceTranslation extends StatefulWidget {
   final AppState app;
@@ -19,8 +20,8 @@ class DeviceTranslation extends StatefulWidget {
   /// Wraps whatever is shown (the Turkish, the progress, the button), so a
   /// caller's label and divider disappear with it when nothing is shown.
   final Widget Function(Widget child)? frame;
-  /// [text] is a whole sentence. The offline OPUS-MT model on Windows only
-  /// helps with sentences, never with a word's meaning.
+  /// [text] is a whole sentence. The offline OPUS-MT model only helps with
+  /// sentences, never with a word's meaning.
   final bool sentence;
   const DeviceTranslation({super.key, required this.app, required this.text, this.style, this.frame, this.sentence = false});
 
@@ -36,7 +37,7 @@ class _DeviceTranslationState extends State<DeviceTranslation> {
   DeviceTranslate get mt => DeviceTranslate.instance;
   OfflineMt get offline => OfflineMt.instance;
 
-  /// Windows with the offline model turned on.
+  /// The offline model is downloaded and turned on (Windows, Android).
   bool get _offline => widget.sentence && offline.active(widget.app.user);
 
   Future<String?>? _ask() => _offline
@@ -170,6 +171,15 @@ class _DeviceTranslationState extends State<DeviceTranslation> {
                     : L('Cihaz içi anında çeviri (makine çevirisi)', 'Instant on-device translation (machine translation)'),
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
               ),
+              // Android: ML Kit's small model often gets sentences wrong; point
+              // to the better offline model (an optional download in Settings).
+              if (widget.sentence && !offlineOn && OfflineMt.platformSupported)
+                TextButton(
+                  key: const ValueKey('mt-better-offline'),
+                  style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerLeft, visualDensity: VisualDensity.compact),
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => OfflineMtPage(app: widget.app))),
+                  child: Text(L('Daha doğru çeviri için çevrimdışı modeli indir', 'Get the more accurate offline model')),
+                ),
             ],
           ),
         ));

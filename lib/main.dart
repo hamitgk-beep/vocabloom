@@ -80,7 +80,7 @@ class _KelimeOkurAppState extends State<KelimeOkurApp> {
       user.lang = a.learnTurkish ? 'tr' : 'en';
       a.localAi = KeyAi(user);
       Speech.instance.init(dir, user);
-      // Offline translation on Windows: only finds a model the learner
+      // Offline translation (Windows, Android): only finds a model the learner
       // downloaded in Settings; nothing is fetched here.
       OfflineMt.instance.init(dir);
       // Load the voice model early so the first tap on a speaker is quick.
