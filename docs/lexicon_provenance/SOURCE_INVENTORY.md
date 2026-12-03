@@ -107,7 +107,7 @@ Kayıt defteri: `tools/lexicon_provenance/registry.json`. Lisans kanıtları: `L
 | `storilex_contrib` | Hamit'in katkıları | `storilex_contrib.json` @ `6817c28` | tools/contrib | sahibinin beyanı | `contrib/apply.py` |
 | `storilex_categories`, `storilex_expr_fixes` | Kategori listeleri, ifade düzeltmeleri | @ `6817c28` | tools/ | sahibinin beyanı; commit'lerin çoğu Claude'un | elle/AI destekli |
 | `ai_pretranslate`, `own_dict_ai` | AI taslakları | model/tarih satırda yok | tools/pretranslate.py, tools/own_dict | lisans yok, sağlayıcı şartları | |
-| `storilex_word_roots` | Kelime kökleri (57 kök, 372 kelime bölmesi, kök ve önek anlamları) | v1, 2026-12-03 | `assets/roots/roots.json` (`meta` alanı) | CC BY-SA 4.0, sahibinin beyanı | AI (Claude Opus 5.5), **elle kontrol edilmedi**; kelimelerin Türkçesi dosyada yok, sözlükten okunur |
+| `storilex_word_roots` | Kelime kökleri ve ekler (304 kök, 62 ön ek, 60 son ek; 1.782 kelime bölmesi; kök, ek ve önek anlamları, eklerin ne yaptığı) | v2, 2026-12-03 | `assets/roots/roots.json` (`meta` alanı) | CC BY-SA 4.0, sahibinin beyanı | AI (Claude Opus 5.5), **elle kontrol edilmedi**; kelimelerin ve taban kelimelerin Türkçesi dosyada yok, sözlükten okunur |
 
 ## 4. Bulunan çelişkiler (makinece okunur liste: `conflicts.csv`)
 

@@ -77,32 +77,56 @@ void main() {
         await pump(tester, b, lang, DictionaryPage(app: app));
         await shot(tester, '${p}_1_sozluk');
 
-        await tester.tap(find.byKey(const ValueKey('open-roots')));
+        await pump(tester, b, lang, RootsPage(app: app, today: DateTime(2026, 12, 3)));
         await tester.pumpAndSettle();
         await shot(tester, '${p}_2_kokler');
-
-        await tester.tap(find.byKey(const ValueKey('root-dict')));
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -520));
         await tester.pumpAndSettle();
-        await shot(tester, '${p}_3_kok_dict');
-
-        await tester.tap(find.byKey(const ValueKey('root-practice')));
+        await shot(tester, '${p}_2b_kok_listesi');
+        await pump(tester, b, lang, RootsPage(key: UniqueKey(), app: app, today: DateTime(2026, 12, 3)));
         await tester.pumpAndSettle();
+        await tester.tap(find.text(lang == 'tr' ? 'Son ekler' : 'Suffixes'));
+        await tester.pumpAndSettle();
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -520));
+        await tester.pumpAndSettle();
+        await shot(tester, '${p}_2c_son_ekler');
+
+        await pump(tester, b, lang, RootDetailPage(app: app, root: WordRoots.loaded!.byId('port')!));
+        await shot(tester, '${p}_3_kok_port');
+        await pump(tester, b, lang, RootDetailPage(app: app, root: WordRoots.loaded!.byId('er', RootKind.suffix)!));
+        await shot(tester, '${p}_3b_son_ek_er');
+
+        await pump(tester, b, lang, RootPracticePage(app: app, root: WordRoots.loaded!.byId('dict')!, rnd: Random(1)));
         final st = tester.state(find.byType(RootPracticePage)) as dynamic;
-        final q = (st.qs as List<RootQuestion>).first;
-        await tester.tap(find.text(q.options.firstWhere((o) => o != q.answer)).last);
+        final qs = st.qs as List<RootQuestion>;
+        await tester.tap(find.byKey(ValueKey('opt-${qs[0].answer}')));
         await tester.pump();
-        await shot(tester, '${p}_4_alistirma');
+        await shot(tester, '${p}_4_oyun_dogru');
+        await tester.tap(find.byKey(const ValueKey('root-next')));
+        await tester.pump();
+        await tester.tap(find.byKey(ValueKey('opt-${qs[1].answer}')));
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('root-next')));
+        await tester.pump();
+        // Question 3 asks the other way round: the meaning, pick the word.
+        await tester.tap(find.byKey(ValueKey('opt-${qs[2].options.firstWhere((o) => o != qs[2].answer)}')));
+        await tester.pump();
+        await shot(tester, '${p}_4b_oyun_ters_yanlis');
       });
 
       testWidgets('word panel $p', (tester) async {
-        await pump(tester, b, lang, const Scaffold(body: SizedBox.expand()));
-        final home = tester.element(find.byType(Scaffold));
-        showWordSheet(home, app, 'contradict', lemma: 'contradict');
-        await tester.pump(const Duration(milliseconds: 600));
-        await tester.scrollUntilVisible(find.byKey(const ValueKey('word-root')), 250, scrollable: find.byType(Scrollable).last);
-        await tester.drag(find.byType(Scrollable).last, const Offset(0, -260));
-        await tester.pump(const Duration(milliseconds: 300));
-        await shot(tester, '${p}_5_kelime_paneli');
+        for (final w in ['contradict', 'teacher']) {
+          await pump(tester, b, lang, const Scaffold(body: SizedBox.expand()));
+          final home = tester.element(find.byType(Scaffold));
+          showWordSheet(home, app, w, lemma: w);
+          await tester.pump(const Duration(milliseconds: 600));
+          await tester.scrollUntilVisible(find.byKey(const ValueKey('word-root')), 250, scrollable: find.byType(Scrollable).last);
+          await tester.drag(find.byType(Scrollable).last, const Offset(0, -260), warnIfMissed: false);
+          await tester.pump(const Duration(milliseconds: 300));
+          await shot(tester, '${p}_5_kelime_paneli_$w');
+          Navigator.of(home).pop();
+          await tester.pump(const Duration(milliseconds: 400));
+        }
       });
     }
   }
@@ -112,11 +136,15 @@ void main() {
     final st = tester.state(find.byType(RootPracticePage)) as dynamic;
     final qs = st.qs as List<RootQuestion>;
     for (var i = 0; i < qs.length; i++) {
-      await tester.tap(find.text(i == 2 ? qs[i].options.firstWhere((o) => o != qs[i].answer) : qs[i].answer).last);
+      final o = i == 2 ? qs[i].options.firstWhere((o) => o != qs[i].answer) : qs[i].answer;
+      await tester.ensureVisible(find.byKey(ValueKey('opt-$o')));
+      await tester.tap(find.byKey(ValueKey('opt-$o')));
       await tester.pump();
+      await tester.ensureVisible(find.byKey(const ValueKey('root-next')));
       await tester.tap(find.byKey(const ValueKey('root-next')));
       await tester.pump();
     }
+    await tester.pump(const Duration(milliseconds: 600));
     await shot(tester, 'tr_light_6_sonuc');
   });
 }

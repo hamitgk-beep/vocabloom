@@ -527,7 +527,7 @@ class LicensesPage extends StatelessWidget {
         item(L('İsteğe bağlı çevrimdışı çeviri (Windows, ayrıca indirilir): OPUS-MT opus-mt-tc-big-en-tr, Helsinki-NLP / Tiedemann ve ark.; ONNX sürümü onnx-community (CC BY 4.0)',
             'Optional offline translation (Windows, downloaded separately): OPUS-MT opus-mt-tc-big-en-tr, Helsinki-NLP / Tiedemann et al.; ONNX version by onnx-community (CC BY 4.0)')),
         item(L('Kategori listeleri bu uygulama için hazırlandı (CC BY-SA 4.0)', 'Category lists written for this app (CC BY-SA 4.0)')),
-        item(L('Kelime kökleri: bu uygulama için yapay zekâyla hazırlandı (Anthropic Claude Opus), henüz elle kontrol edilmedi (CC BY-SA 4.0)', 'Word roots: written for this app with AI (Anthropic Claude Opus), not yet checked by hand (CC BY-SA 4.0)')),
+        item(L('Kelime kökleri, ön ekler ve son ekler: bu uygulama için yapay zekâyla hazırlandı (Anthropic Claude Opus), henüz elle kontrol edilmedi (CC BY-SA 4.0)', 'Word roots, prefixes and suffixes: written for this app with AI (Anthropic Claude Opus), not yet checked by hand (CC BY-SA 4.0)')),
         item(L('Uygulamadaki sözlük veritabanı bu kaynaklardan uyarlanmıştır ve aynı lisansla (CC BY-SA 4.0) paylaşılır. Lisans metinleri: creativecommons.org/licenses/by-sa/4.0 · gnu.org/licenses/gpl-3.0',
             'The dictionary database in the app is adapted from these sources and shared under the same licence (CC BY-SA 4.0). Licence texts: creativecommons.org/licenses/by-sa/4.0 · gnu.org/licenses/gpl-3.0')),
       ]),

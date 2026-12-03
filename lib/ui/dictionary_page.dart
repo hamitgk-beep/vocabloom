@@ -258,11 +258,11 @@ class _DictionaryPageState extends State<DictionaryPage> {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text(L('Kelime kökleri', 'Word roots'), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                                  Text(L('Kökler ve ekler', 'Roots and affixes'), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                                   const SizedBox(height: 2),
                                   Text(
-                                    L('dict = söylemek: predict, verdict… Bir kök öğren, onlarca kelimeyi çöz.',
-                                        'dict = to say: predict, verdict… Learn one root, work out dozens of words.'),
+                                    L('port = taşımak: import, export, transport… -er = yapan kişi: teacher. Parçaları öğren, kelimeleri çöz.',
+                                        'port = to carry: import, export, transport… -er = the one who does it: teacher. Learn the parts, work out the words.'),
                                     style: theme.textTheme.bodySmall?.copyWith(height: 1.35),
                                   ),
                                 ]),
