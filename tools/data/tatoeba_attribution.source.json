@@ -1,0 +1,40 @@
+{
+ "base_url": "https://downloads.tatoeba.org/exports/",
+ "files": {
+  "eng_detailed.tsv.bz2": {
+   "sha256": "a81306a6c9b2c69735604f55b1118a4eb578d6c08f3e8863eb00332235bd6f33",
+   "last_modified": "Sat, 28 Nov 2026 06:37:09 GMT"
+  },
+  "sentences_CC0.tar.bz2": {
+   "sha256": "7b14f124ad50c2e221d1bbf26451f6d0d86d34e9f9a1490340203264e4d7b8cd",
+   "last_modified": "Sat, 28 Nov 2026 06:33:41 GMT"
+  },
+  "tur-eng_links.tsv.bz2": {
+   "sha256": "0228378df781683cd64b7f99e59ba48146ed3c883bb5786fad482c1b9d351d59",
+   "last_modified": "Sat, 28 Nov 2026 06:54:26 GMT"
+  },
+  "tur_detailed.tsv.bz2": {
+   "sha256": "fcf3455cec4336a3c2321ac98b0b1751c29cd59da14c3b9d4f6bb96bb4e25bb1",
+   "last_modified": "Sat, 28 Nov 2026 06:37:09 GMT"
+  }
+ },
+ "downloaded": "2026-12-03",
+ "licence": "CC-BY-2.0-FR by default, CC0-1.0 for sentences in sentences_CC0 (https://tatoeba.org/downloads)",
+ "stats": {
+  "cc0_ids": 562313,
+  "dict_ambiguous": 0,
+  "dict_contrib": 6388,
+  "dict_matched": 63667,
+  "dict_unmatched": 50,
+  "en_CC-BY-2.0-FR": 124799,
+  "en_CC0-1.0": 522,
+  "en_no_user": 4858,
+  "pairs": 718786,
+  "sentences_read": 2792577,
+  "tr_CC-BY-2.0-FR": 125321,
+  "tr_en_contrib": 1121,
+  "tr_en_matched": 83263,
+  "tr_en_unmatched": 1,
+  "tr_no_user": 138
+ }
+}

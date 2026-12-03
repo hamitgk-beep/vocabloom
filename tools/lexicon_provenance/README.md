@@ -10,4 +10,7 @@ Source traceability and licence gate for the dictionaries (Task 5C). Standard li
 | `inventory.py` | Provenance records for `dict.db` and `tr_en.db`, from the build code (read-only) |
 | `gate.py` | Publish gate CLI: `--mode release` (exit 1 unless all approved) or `--mode legacy` (report only) |
 | `report.py` | Per-dictionary traceability numbers |
+| `tatoeba_attribution.py` | Tatoeba ids, authors and licences of the example sentences (run by `lexicon-sources.yml`) |
+| `apply_sources.py` | Puts the kaikki.org meanings and the Tatoeba attribution into `assets/*.db` (Hamit, 2026-12-03) |
+| `test_sources.py` | Synthetic tests of the two above |
 | `test_provenance.py` | Synthetic tests: `python3 -I -m unittest discover -s tools/lexicon_provenance -p 'test_*.py' -v` |

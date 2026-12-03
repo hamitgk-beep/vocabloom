@@ -5,6 +5,7 @@ Sözlük dosyaları, uygulama arayüzü, SenseEngine ve yayın mekanizması **de
 
 | Belge | İçerik |
 |---|---|
+| [SOURCES_20261203.md](SOURCES_20261203.md) | 3 Aralık 2026: kaikki.org, Tatoeba atfı, AI kararı ve kapı sonucu |
 | [SOURCE_INVENTORY.md](SOURCE_INVENTORY.md) | Her sözlüğün kayıt sayıları, kaynaklar, sürümler, izlenebilirlik oranları |
 | [LICENSE_AUDIT.md](LICENSE_AUDIT.md) | damdafayton, FreeDict, Kindle, Tatoeba, Wiktionary/kaikki, KeNet ve diğerleri; kanıtlarıyla |
 | [PROVENANCE_SCHEMA.md](PROVENANCE_SCHEMA.md) | Kayıt düzeyinde provenance alanları, kaynak soy ağacı, SenseEngine ile ilişki |

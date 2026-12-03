@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "dictionary-sources-licences",
+      "area": "dictionary",
+      "tr": "Sözlük kaynakları düzenlendi: kelime anlamları artık doğrudan Vikisözlük'ün Ekim 2026 sürümünden geliyor (699 kelime yeni anlam kazandı). Tatoeba örnek cümlelerinin altında cümle numarası ve yazarı yazıyor. Ayarlar > Gizlilik ve lisanslar sayfası kaynakları ve yapay zekâyla yazılan bölümleri açıkça belirtiyor.",
+      "en": "Dictionary sources tidied up: word meanings now come straight from the October 2026 Wiktionary (699 words gained a meaning). Tatoeba example sentences show their sentence number and author below them. Settings > Privacy and licenses names the sources and the parts written with AI."
+    },
+    {
       "id": "android-offline-mt",
       "area": "ai",
       "tr": "Android'de daha doğru cümle çevirisi: Ayarlar > Çevrimdışı çeviri'den isteğe bağlı OPUS-MT modelini (531 MB, bir kez) indirebilirsin. Açıkken cümle panelleri telefonun hazır çevirisi yerine bu modeli kullanır; internetsiz ve ücretsizdir.",
