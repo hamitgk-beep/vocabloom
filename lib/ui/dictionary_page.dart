@@ -8,6 +8,7 @@ import '../data/user_db.dart';
 import '../l10n.dart';
 import 'expr_sheet.dart';
 import 'panel.dart';
+import 'roots_page.dart';
 import 'theme.dart';
 import 'word_sheet.dart';
 
@@ -239,6 +240,38 @@ class _DictionaryPageState extends State<DictionaryPage> {
                           ),
                         ),
                       ]),
+                    ),
+                  if (!typing && !learnTr)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Material(
+                        color: goldSoft(theme),
+                        borderRadius: BorderRadius.circular(14),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          key: const ValueKey('open-roots'),
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => RootsPage(app: app))),
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+                            child: Row(children: [
+                              Icon(Icons.spa_outlined, size: 22, color: cs.primary),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  Text(L('Kelime kökleri', 'Word roots'), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    L('dict = söylemek: predict, verdict… Bir kök öğren, onlarca kelimeyi çöz.',
+                                        'dict = to say: predict, verdict… Learn one root, work out dozens of words.'),
+                                    style: theme.textTheme.bodySmall?.copyWith(height: 1.35),
+                                  ),
+                                ]),
+                              ),
+                              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+                            ]),
+                          ),
+                        ),
+                      ),
                     ),
                   if (typing && rows.isEmpty)
                     Padding(

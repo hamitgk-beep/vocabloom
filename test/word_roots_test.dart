@@ -1,0 +1,79 @@
+// The bundled word-root list (assets/roots/roots.json): every split adds up
+// to its word, every word has its root and a known prefix meaning, and every
+// word is in the dictionary (its Turkish comes from there).
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kelime_okur/data/dict_db.dart';
+import 'package:kelime_okur/nlp/word_roots.dart';
+import 'package:sqlite3/sqlite3.dart';
+
+void main() {
+  final raw = File('assets/roots/roots.json').readAsStringSync();
+  final roots = WordRoots.parse(raw);
+
+  test('the list declares its source, licence and that it is AI-written', () {
+    expect(roots.meta['license'], 'CC BY-SA 4.0');
+    expect(roots.meta['ai'], isTrue);
+    expect(roots.meta['source'], contains('AI'));
+  });
+
+  test('every word has exactly its root marked, and its parts spell it', () {
+    for (final r in roots.roots) {
+      expect(r.words, isNotEmpty, reason: r.id);
+      for (final w in r.words) {
+        expect(w.parts.where((p) => p.isRoot).length, 1, reason: '${r.id}: ${w.word}');
+        expect(w.parts.map((p) => p.text).join(), w.word);
+        expect(r.forms, contains(w.parts.firstWhere((p) => p.isRoot).text));
+      }
+    }
+  });
+
+  test('every part before the root has a meaning', () {
+    for (final r in roots.roots) {
+      for (final w in r.words) {
+        final at = w.parts.indexWhere((p) => p.isRoot);
+        for (final p in w.parts.take(at)) {
+          expect(p.tr, isNotNull, reason: '${w.word}: ${p.text}');
+          expect(p.en, isNotNull, reason: '${w.word}: ${p.text}');
+        }
+      }
+    }
+  });
+
+  test('a suffix that looks like a prefix is not explained as one', () {
+    final vital = roots.of('vital').single.$2;
+    expect(vital.parts.last.text, 'al');
+    expect(vital.parts.last.tr, isNull);
+    final allocate = roots.of('allocate').single.$2;
+    expect(allocate.parts.first.tr, '-e doğru');
+  });
+
+  test('a word under two roots is found under both', () {
+    expect(roots.of('manuscript').map((e) => e.$1.id), containsAll(['scrib', 'manu']));
+    expect(roots.of('Predict').single.$2.explained.map((p) => '${p.text}=${p.tr}'), ['pre=önce', 'dict=söylemek']);
+    expect(roots.of('table'), isEmpty);
+  });
+
+  test('no word is listed twice under the same root', () {
+    for (final r in roots.roots) {
+      final ws = r.words.map((w) => w.word).toList();
+      expect(ws.toSet().length, ws.length, reason: r.id);
+    }
+  });
+
+  test('every word is in the dictionary with a Turkish meaning', () {
+    final d = DictDb();
+    d.db = sqlite3.open('assets/dict.db', mode: OpenMode.readOnly);
+    d.load();
+    final missing = <String>[];
+    for (final r in roots.roots) {
+      for (final w in r.words) {
+        final info = d.lookup(w.word);
+        final hasTr = info.trFreeDict.isNotEmpty || info.senses.any((s) => s.tr.isNotEmpty) || d.ownSenses(w.word).isNotEmpty;
+        if (!hasTr) missing.add(w.word);
+      }
+    }
+    expect(missing, isEmpty);
+  });
+}
