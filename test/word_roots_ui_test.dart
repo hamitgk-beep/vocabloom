@@ -52,6 +52,16 @@ void main() {
     expect(find.byKey(const ValueKey('root-open-dict')), findsOneWidget);
   });
 
+  testWidgets('a root met in another form names all its forms ("con·cern": cert / cern / cret)', (tester) async {
+    await pump(tester, const Scaffold(body: SizedBox.expand()));
+    final home = tester.element(find.byType(Scaffold));
+    showWordSheet(home, app, 'concern', lemma: 'concern');
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('word-root')), 300, scrollable: find.byType(Scrollable).last);
+    expect(find.text('Aynı kök (cert / cern / cret) ile kurulan başka kelimeler'), findsOneWidget);
+    expect(find.text('cert ile kurulan başka kelimeler'), findsNothing);
+  });
+
   testWidgets('a word with no root in the list gets no root card', (tester) async {
     await pump(tester, const Scaffold(body: SizedBox.expand()));
     final home = tester.element(find.byType(Scaffold));
@@ -125,7 +135,8 @@ void main() {
       await tester.pump();
       if (i == 0) expect(find.text('Bu sefer olmadı. Parçalara bak:'), findsOneWidget);
       if (i == 2) expect(find.text('Seri 2'), findsOneWidget);
-      await tester.ensureVisible(find.byKey(const ValueKey('root-next')));
+      // The list builds lazily: a long explanation can push "Next" out of it.
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('root-next')), 200, scrollable: find.byType(Scrollable).first);
       await tester.tap(find.byKey(const ValueKey('root-next')));
       await tester.pump();
     }

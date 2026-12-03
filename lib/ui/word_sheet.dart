@@ -773,7 +773,7 @@ class _WordFamilyViewState extends State<WordFamilyView> {
           decoration: BoxDecoration(color: theme.colorScheme.primaryContainer.withValues(alpha: 0.45), borderRadius: BorderRadius.circular(10)),
           child: Row(
             children: [
-              Text(L('Kök', 'Root'), style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
+              Text(L('Temel kelime', 'Base word'), style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
               const SizedBox(width: 12),
               Text(f.root, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
               if (f.rootTr != null && f.rootTr!.isNotEmpty && widget.app.showTr) ...[const SizedBox(width: 8), Flexible(child: Text('(${f.rootTr})', style: theme.textTheme.titleMedium))],
@@ -841,10 +841,13 @@ class _WordFamilyViewState extends State<WordFamilyView> {
 
   Widget _familyEntry(ThemeData theme, FamilyEntry e0, bool negative) {
     var e = e0;
-    if (e.exEn == null) {
-      final x = widget.app.dict.examples('w:${e.word}', limit: 1);
-      if (x.isNotEmpty) {
-        e = FamilyEntry(e.word, e.pos, tr: e.tr, affixNote: e.affixNote, affixNoteEn: e.affixNoteEn, negative: e.negative, exEn: x.first.$1, exTr: x.first.$2);
+    // An AI family without a sentence borrows one from the library, only if
+    // it really uses the word as this part of speech (the offline family
+    // already picked its own the same way).
+    if (e.exEn == null && ai != null) {
+      final (en, tr) = familyExample(widget.app.dict, e.word, e.pos);
+      if (en != null) {
+        e = FamilyEntry(e.word, e.pos, tr: e.tr, affixNote: e.affixNote, affixNoteEn: e.affixNoteEn, negative: e.negative, exEn: en, exTr: tr);
       }
     }
     return Container(

@@ -104,7 +104,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('nav-menu')));
       await shot(tester, '${n}_more_menu');
       // Settings from the More menu, at the top and scrolled to the end.
-      await tester.tap(find.byKey(const ValueKey('nav_6')));
+      await tester.tap(find.byKey(const ValueKey('nav_7')));
       await shot(tester, '${n}_settings');
       final settings = find.descendant(of: find.byType(SettingsPage), matching: find.byType(Scrollable));
       final pos = tester.state<ScrollableState>(settings.first).position;

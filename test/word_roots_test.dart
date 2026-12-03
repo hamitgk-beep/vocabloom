@@ -44,7 +44,9 @@ void main() {
   test('a suffix that looks like a prefix is not explained as one', () {
     final vital = roots.of('vital').single.$2;
     expect(vital.parts.last.text, 'al');
-    expect(vital.parts.last.tr, isNull);
+    // Explained as the suffix -al, never as the prefix ad- ("-e doğru").
+    expect(vital.parts.last.tr, isNot('-e doğru'));
+    expect(vital.parts.last.tr, roots.suffixes.firstWhere((s) => s.forms.contains('al')).tr);
     final allocate = roots.of('allocate').single.$2;
     expect(allocate.parts.first.tr, '-e doğru');
   });
@@ -109,5 +111,18 @@ void main() {
       }
     }
     expect(missing, isEmpty);
+  });
+
+  test('a word under two roots is split the same way in both (bene·vol·ent)', () {
+    final split = <String, String>{};
+    final differ = <String>[];
+    for (final r in roots.roots) {
+      for (final w in r.words) {
+        final s = w.parts.map((p) => p.text).join('·');
+        final before = split.putIfAbsent(w.word, () => s);
+        if (before != s) differ.add('${w.word}: $before / $s');
+      }
+    }
+    expect(differ, isEmpty);
   });
 }

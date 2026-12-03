@@ -52,15 +52,6 @@ class _UnverifiedAiSectionState extends State<UnverifiedAiSection> {
             ),
             if (open) ...[
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-                child: Text(
-                  L('Yapay zekâ taslağı; henüz kimse kontrol etmedi. Yanlış olabilir.',
-                      'Drafted by AI and not checked by anyone yet. It may be wrong.'),
-                  key: const ValueKey('unverified-ai-note'),
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor, fontStyle: FontStyle.italic),
-                ),
-              ),
-              Padding(
                 padding: const EdgeInsets.fromLTRB(14, 0, 12, 6),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: widget.children()),
               ),
