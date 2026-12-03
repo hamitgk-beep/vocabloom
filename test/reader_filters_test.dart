@@ -150,4 +150,16 @@ void main() {
     expect(underlined('He lay all along on the elephant\'s back.', 'idioms'), isEmpty);
     expect(underlined('the challenge of bucks in the jungle', 'informal_slang'), isEmpty);
   });
+
+  test('a preposition that opens its own phrase is not the particle ("fallen by this time")', () {
+    // Alice's Adventures in Wonderland, chapter I (pg-11), the sentence Hamit reported
+    expect(underlined("'I wonder how many miles I've fallen by this time?' she said aloud.", 'phrasal_verbs'), isNot(contains('fall by: fallen by')));
+    expect(underlined('Ben Gunn was on deck alone, and as soon as we came on board he began.', 'phrasal_verbs'), isNot(contains('come on: came on')));
+    expect(underlined('Every hair of his head stood on end.', 'phrasal_verbs'), isNot(contains('stand on: stood on')));
+    // the particle stays when the phrase after it is its object
+    expect(underlined('I was drinking in his words and smiling away, as conceited as a cock upon a wall, when, all in a breath, back went his right hand over his shoulder.', 'phrasal_verbs'), contains('drink in: drinking in'));
+    expect(underlined('She tried it on her own head.', 'phrasal_verbs'), contains('try on: tried on'));
+    expect(underlined("'Hand it over here,' said the Dodo.", 'phrasal_verbs'), contains('hand over: Hand over'));
+    expect(underlined('She remembered the number of changes she had gone through that day.', 'phrasal_verbs'), contains('go through: gone through'));
+  });
 }
