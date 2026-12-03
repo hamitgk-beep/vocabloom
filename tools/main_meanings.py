@@ -16,7 +16,9 @@ sources also give for the word (so the reader can still pick the meaning
 that fits the sentence). WordNet itself stays for English definitions,
 synonyms and finding a word's base form.
 
-  python3 tools/main_meanings.py extract <english-turkish-dictionary.mobi> tools/data/main_meanings.jsonl.gz
+  python3 tools/main_meanings.py extract-kaikki tools/data/main_meanings.jsonl.gz [--order-from assets/dict.db] \
+      < kaikki.org-dictionary-English.jsonl                     # since 2026-12-03 (lexicon-sources.yml)
+  python3 tools/main_meanings.py extract <english-turkish-dictionary.mobi> tools/data/main_meanings.jsonl.gz  # old
   python3 tools/main_meanings.py apply assets/dict.db      # also run by build_dict.py
 
 `apply` rewrites the `ft` table (word -> list of Turkish meanings), which the
@@ -55,6 +57,72 @@ def extract(mobi_path, out_path):
             if WORD_RE.fullmatch(w):
                 f.write(json.dumps({'w': w, 'wk': wk[w]}, ensure_ascii=False) + '\n')
     print('main meanings: wiktionary', len(wk))
+
+
+def extract_kaikki(lines, out_path, order_from=None):
+    """Turkish translations straight from the kaikki.org English Wiktionary
+    dump (wiktextract JSONL, CC BY-SA 4.0 / GFDL), instead of the Kindle
+    compilation that was made from the same dump (its .mobi is GPL-labelled
+    and has no recorded version: docs/lexicon_provenance/REMEDIATION_PLAN.md #4).
+
+    One group per translated Wiktionary sense, in the dump's order, the
+    Turkish words of a group joined with ", " (the format extract() wrote).
+    order_from: a dict.db whose ft lines give the order of groups that were
+    already shown, so that saved "ft:word#i" sense ids keep pointing at the
+    same meaning; only the order is taken from it, never a word.
+    Returns {'entries', 'words'} counts."""
+    wk, n = {}, 0
+    for line in lines:
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if e.get('lang_code', 'en') != 'en':
+            continue
+        w = (e.get('word') or '').lower().strip()
+        if not WORD_RE.fullmatch(w):
+            continue
+        n += 1
+        groups = wk.setdefault(w, {})
+        trs = []
+        for s in e.get('senses') or []:
+            g = '; '.join(s.get('glosses') or s.get('raw_glosses') or [])
+            trs += [(t, t.get('sense') or g) for t in s.get('translations') or []]
+        trs += [(t, t.get('sense') or '') for t in e.get('translations') or []]
+        for t, sense in trs:
+            if (t.get('lang_code') or t.get('code')) != 'tr':
+                continue
+            tw = re.sub(r'\s+', ' ', (t.get('word') or '')).strip()
+            if tw:
+                g = groups.setdefault((e.get('pos', ''), sense), [])
+                if tw not in g:
+                    g.append(tw)
+    old = {}
+    if order_from:
+        con = sqlite3.connect(f'file:{os.path.abspath(order_from)}?mode=ro', uri=True)
+        old = {r[0]: json.loads(r[1]) for r in con.execute('SELECT word, tr FROM ft')}
+        con.close()
+    out = {}
+    for w, groups in wk.items():
+        gs = [', '.join(v) for v in groups.values() if v]
+        if not gs:
+            continue
+        if w in old:
+            pos = {}
+            for i, line in enumerate(old[w]):
+                for t in _terms(line):
+                    pos.setdefault(t.lower(), i)
+
+            def first(ix):
+                hits = [pos[t.lower()] for t in (_clean(x, w) for x in _terms(gs[ix])) if t and t.lower() in pos]
+                return (min(hits) if hits else len(old[w]), ix)
+            gs = [gs[i] for i in sorted(range(len(gs)), key=first)]
+        out[w] = gs
+    with gzip.open(out_path, 'wt', encoding='utf-8') as f:
+        for w in sorted(out):
+            f.write(json.dumps({'w': w, 'wk': out[w]}, ensure_ascii=False) + '\n')
+    print('main meanings: kaikki entries', n, 'words with Turkish translations', len(out))
+    return {'entries': n, 'words': len(out)}
 
 
 def _terms(item):
@@ -187,7 +255,10 @@ def apply(db):
 
 
 if __name__ == '__main__':
-    if sys.argv[1] == 'extract':
+    if sys.argv[1] == 'extract-kaikki':
+        order = sys.argv[sys.argv.index('--order-from') + 1] if '--order-from' in sys.argv else None
+        extract_kaikki(sys.stdin, sys.argv[2], order)
+    elif sys.argv[1] == 'extract':
         extract(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else DATA)
     elif sys.argv[1] == 'apply':
         con = sqlite3.connect(sys.argv[2])
