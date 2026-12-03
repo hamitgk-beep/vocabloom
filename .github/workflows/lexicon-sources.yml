@@ -27,7 +27,7 @@ jobs:
           curl -sSfL https://kaikki.org/dictionary/English/index.html -o kaikki_index.html || true
           curl -sSfL -D kaikki_headers.txt "$URL" \
             | tee >(sha256sum | cut -d' ' -f1 > kaikki.sha256) \
-            | python3 tools/main_meanings.py extract-kaikki tools/data/main_meanings_kaikki.jsonl.gz --order-from assets/dict.db
+            | python3 tools/main_meanings.py extract-kaikki tools/data/main_meanings.jsonl.gz --order-from assets/dict.db
           sleep 2
           python3 - "$URL" <<'PY'
           import json, re, sys, datetime
@@ -39,8 +39,8 @@ jobs:
                      'extracted_on': m.group(1) if m else None, 'enwiktionary_dump': m.group(2) if m else None,
                      'downloaded': datetime.date.today().isoformat(),
                      'licence': 'CC-BY-SA-4.0 (Wiktionary text; GFDL dual licence), wiktextract by Tatu Ylonen'},
-                    open('tools/data/main_meanings_kaikki.source.json', 'w'), indent=1)
-          print(open('tools/data/main_meanings_kaikki.source.json').read())
+                    open('tools/data/main_meanings.source.json', 'w'), indent=1)
+          print(open('tools/data/main_meanings.source.json').read())
           PY
       - name: Tatoeba exports
         run: |
@@ -84,7 +84,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tools/data/main_meanings_kaikki.jsonl.gz tools/data/main_meanings_kaikki.source.json \
+          git add tools/data/main_meanings.jsonl.gz tools/data/main_meanings.source.json \
                   tools/data/tatoeba_attribution.jsonl.gz tools/data/tatoeba_attribution.source.json
           git commit -m "Dictionary sources: kaikki.org Wiktionary translations, Tatoeba ids/authors/licences" || exit 0
           git push origin "HEAD:${GITHUB_REF_NAME}"

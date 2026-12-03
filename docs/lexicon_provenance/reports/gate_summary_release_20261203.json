@@ -1,0 +1,159 @@
+{
+ "mode": "release",
+ "bundle_license": "CC-BY-SA-4.0",
+ "records": 1429148,
+ "by_status": {
+  "approved": 781345,
+  "unknown": 61821,
+  "needs_review": 585982
+ },
+ "by_source": {
+  "ai_pretranslate": {
+   "approved": 6694
+  },
+  "frequencywords": {
+   "needs_review": 39381
+  },
+  "kaikki_en": {
+   "approved": 42200,
+   "needs_review": 429573
+  },
+  "own_dict_ai": {
+   "approved": 197786
+  },
+  "princeton_wordnet": {
+   "approved": 373546
+  },
+  "storilex_categories": {
+   "needs_review": 902
+  },
+  "storilex_contrib": {
+   "approved": 14189
+  },
+  "storilex_expr_fixes": {
+   "needs_review": 234
+  },
+  "tatoeba": {
+   "approved": 146930,
+   "needs_review": 115892
+  },
+  "unknown": {
+   "unknown": 61821
+  }
+ },
+ "by_license": {
+  "AI-output": {
+   "approved": 204480
+  },
+  "CC-BY-2.0-FR": {
+   "approved": 146930,
+   "needs_review": 115892
+  },
+  "CC-BY-SA-4.0": {
+   "approved": 42200,
+   "needs_review": 429573
+  },
+  "Storilex-contrib": {
+   "needs_review": 1136,
+   "approved": 14189
+  },
+  "WordNet-3.0": {
+   "approved": 373546
+  },
+  "unknown": {
+   "unknown": 61821,
+   "needs_review": 39381
+  }
+ },
+ "by_table": {
+  "dict.db/exc": {
+   "approved": 5952
+  },
+  "dict.db/exd": {
+   "approved": 2510
+  },
+  "dict.db/exfreq": {
+   "needs_review": 4164
+  },
+  "dict.db/expr": {
+   "needs_review": 1136,
+   "unknown": 32209,
+   "approved": 8511
+  },
+  "dict.db/exs": {
+   "approved": 70055
+  },
+  "dict.db/fam": {
+   "approved": 31120
+  },
+  "dict.db/famg": {
+   "approved": 11874
+  },
+  "dict.db/ft": {
+   "approved": 35127
+  },
+  "dict.db/own_expr": {
+   "approved": 27098
+  },
+  "dict.db/own_word": {
+   "approved": 171660
+  },
+  "dict.db/sense": {
+   "approved": 206941
+  },
+  "dict.db/syn": {
+   "approved": 117659,
+   "unknown": 22330
+  },
+  "dict.db/wfreq": {
+   "needs_review": 22491
+  },
+  "tr_en.db/ctx": {
+   "needs_review": 81972
+  },
+  "tr_en.db/ctxn": {
+   "needs_review": 7265
+  },
+  "tr_en.db/ex": {
+   "approved": 84384
+  },
+  "tr_en.db/form": {
+   "needs_review": 401588
+  },
+  "tr_en.db/lemma": {
+   "needs_review": 67366,
+   "approved": 7691,
+   "unknown": 7282
+  },
+  "tr_en.db/meta": {
+   "approved": 763
+  }
+ },
+ "by_finding": {
+  "ai_needs_human_review": 62957,
+  "ai_unreviewed_disclosed": 204480,
+  "commercial_use_unverified": 39381,
+  "license_compatibility_unclear": 39381,
+  "license_unverified": 39381,
+  "obligation_share_alike": 471773,
+  "per_record_license_missing": 115892,
+  "redistribution_unverified": 39381,
+  "source_inferred": 401588,
+  "source_unknown": 61821,
+  "source_version_missing": 584846
+ },
+ "ai": {
+  "none": 1161711,
+  "unknown": 61821,
+  "assisted": 1136,
+  "generated": 204480
+ },
+ "list_sizes": {
+  "unknown_source": 61821,
+  "publish_unclear": 647803,
+  "ai_contribution": 267437,
+  "conflicts": 7073
+ },
+ "removed_since_baseline": 0,
+ "release_ok": false
+}

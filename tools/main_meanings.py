@@ -1,28 +1,37 @@
-"""Main Turkish meanings of single English words, from two open dictionaries.
+"""Main Turkish meanings of single English words, from English Wiktionary.
 
-  * Wiktionary translations, as compiled in the Kindle English-Turkish
-    dictionary by Murat Uysal (github.com/mybottles/kindle-en-tr-dictionary,
-    content CC BY-SA 4.0 / GFDL from English Wiktionary via kaikki.org).
-    These come first: they are grouped by sense in Wiktionary's order.
+  * Since 2026-12-03 the Turkish translations come straight from the
+    kaikki.org English Wiktionary dump (wiktextract, CC BY-SA 4.0 / GFDL):
+    extract_kaikki, run on GitHub by .github/workflows/lexicon-sources.yml,
+    which records the dump's date and SHA-256 in tools/data/main_meanings.source.json.
+    They are grouped by sense in Wiktionary's order.
+  * Before that they came from the same translations as compiled in the
+    Kindle English-Turkish dictionary by Murat Uysal
+    (github.com/mybottles/kindle-en-tr-dictionary). Its .mobi is labelled
+    GPL v2.0+ and has no recorded version, so it is no longer used
+    (docs/lexicon_provenance/REMEDIATION_PLAN.md #4); the git history of
+    tools/data/main_meanings.jsonl.gz before 2026-12-03 holds that version.
   * damdafayton/eng-tur-dictionary was used as a helper until 2026-12-02.
     Its README says MIT, yet there is no licence file and its data origin is
     unknown (docs/lexicon_provenance/LICENSE_AUDIT.md), so it was taken out of
     the shipped databases (tools/lexicon_provenance/drop_damdafayton.py) and,
     on Hamit's request (2026-12-03), out of the build input as well.
 
-The FreeDict and KeNet meanings are no longer shown: `ft` holds only these
-two sources, and a WordNet sense keeps only the Turkish words these two
-sources also give for the word (so the reader can still pick the meaning
-that fits the sentence). WordNet itself stays for English definitions,
-synonyms and finding a word's base form.
+The FreeDict and KeNet meanings are no longer shown: `ft` holds only
+Wiktionary, and a WordNet sense keeps only the Turkish words Wiktionary also
+gives for the word (so the reader can still pick the meaning that fits the
+sentence). WordNet itself stays for English definitions, synonyms and
+finding a word's base form.
 
   python3 tools/main_meanings.py extract-kaikki tools/data/main_meanings.jsonl.gz [--order-from assets/dict.db] \
-      < kaikki.org-dictionary-English.jsonl                     # since 2026-12-03 (lexicon-sources.yml)
-  python3 tools/main_meanings.py extract <english-turkish-dictionary.mobi> tools/data/main_meanings.jsonl.gz  # old
+      < kaikki.org-dictionary-English.jsonl
   python3 tools/main_meanings.py apply assets/dict.db      # also run by build_dict.py
+  python3 tools/main_meanings.py extract <english-turkish-dictionary.mobi> OUT   # the old Kindle way, kept for reference
 
 `apply` rewrites the `ft` table (word -> list of Turkish meanings), which the
 app reads as a word's Turkish meanings everywhere (word panel, lists, quiz).
+The shipped dictionary was moved to the kaikki.org input with
+tools/lexicon_provenance/apply_sources.py, which keeps later fixes.
 """
 import gzip
 import html
@@ -57,6 +66,25 @@ def extract(mobi_path, out_path):
             if WORD_RE.fullmatch(w):
                 f.write(json.dumps({'w': w, 'wk': wk[w]}, ensure_ascii=False) + '\n')
     print('main meanings: wiktionary', len(wk))
+
+
+def order_like(word, groups, old_lines):
+    """Wiktionary groups reordered so that a group whose words were on line i
+    of the old meaning list comes before one first seen on a later line, and
+    groups the old list did not show keep their order after them. Only the
+    order is taken from old_lines, never a word."""
+    pos = {}
+    for i, line in enumerate(old_lines):
+        for t in _terms(line):
+            pos.setdefault(t.lower(), i)
+
+    def first(ix):
+        # The line of the group's first word that the old list shows: merged()
+        # shows each word once, so later words of a group may sit on an
+        # earlier line that another group opened.
+        hits = [pos[t.lower()] for t in (_clean(x, word) for x in _terms(groups[ix])) if t and t.lower() in pos]
+        return (hits[0] if hits else len(old_lines), ix)
+    return [groups[i] for i in sorted(range(len(groups)), key=first)]
 
 
 def extract_kaikki(lines, out_path, order_from=None):
@@ -107,17 +135,7 @@ def extract_kaikki(lines, out_path, order_from=None):
         gs = [', '.join(v) for v in groups.values() if v]
         if not gs:
             continue
-        if w in old:
-            pos = {}
-            for i, line in enumerate(old[w]):
-                for t in _terms(line):
-                    pos.setdefault(t.lower(), i)
-
-            def first(ix):
-                hits = [pos[t.lower()] for t in (_clean(x, w) for x in _terms(gs[ix])) if t and t.lower() in pos]
-                return (min(hits) if hits else len(old[w]), ix)
-            gs = [gs[i] for i in sorted(range(len(gs)), key=first)]
-        out[w] = gs
+        out[w] = order_like(w, gs, old[w]) if w in old else gs
     with gzip.open(out_path, 'wt', encoding='utf-8') as f:
         for w in sorted(out):
             f.write(json.dumps({'w': w, 'wk': out[w]}, ensure_ascii=False) + '\n')

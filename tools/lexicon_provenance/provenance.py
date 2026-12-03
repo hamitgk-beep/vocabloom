@@ -95,6 +95,17 @@ def independent_count(reg, source_ids):
     return len(groups)
 
 
+def ai_policy(src):
+    """An AI source's release decision, only when complete: decision
+    "ship_disclosed_unreviewed", who approved it (GitHub login), the date, and
+    the provider terms that allow commercial use of the output."""
+    p = src.get('ai_release_policy') or {}
+    if (p.get('decision') == 'ship_disclosed_unreviewed' and (p.get('approved_by') or '').strip()
+            and (p.get('date') or '').strip() and p.get('provider_terms')):
+        return p
+    return None
+
+
 def _finding(code, status, detail=''):
     return {'code': code, 'status': status, 'detail': detail}
 
@@ -181,7 +192,11 @@ class Gate:
                 findings.append(_finding('source_unknown', 'unknown', ', '.join(s.get('candidates', [])) or sid))
                 if sid == 'unknown':
                     continue
-            findings.extend(self.source_findings(sid))
+            sf = self.source_findings(sid)
+            if (s.get('version') or '').strip():
+                # The record names the exact download it came from (e.g. a dump date and SHA-256).
+                sf = [f for f in sf if f['code'] != 'source_version_missing']
+            findings.extend(sf)
             src = self.reg['sources'].get(sid, {})
             if s.get('confidence') == 'inferred':
                 findings.append(_finding('source_inferred', 'needs_review', f'{sid}: {s.get("method", "")}'))
@@ -195,7 +210,14 @@ class Gate:
             if src_ai in AI_NEEDS_HUMAN and ai == 'none':
                 ai = src_ai
         if ai in AI_NEEDS_HUMAN and rec.get('human_verified') is not True:
-            findings.append(_finding('ai_needs_human_review', 'needs_review', ai))
+            pol = [ai_policy(self.reg['sources'].get(s.get('id'), {})) for s in origins]
+            if ai == 'generated' and origins and all(pol):
+                # The owner decided, in writing in the registry, to ship these drafts unreviewed and
+                # disclosed; the record stays marked as not checked by a person.
+                findings.append(_finding('ai_unreviewed_disclosed', 'approved',
+                                         f"{ai}; shipped by decision of {pol[0]['approved_by']} on {pol[0]['date']}"))
+            else:
+                findings.append(_finding('ai_needs_human_review', 'needs_review', ai))
         ev = list(rec.get('evidence') or [])
         if ev:
             ids = [s.get('id') for s in origins] + ev
@@ -208,7 +230,10 @@ class Gate:
         if base is not None:
             old = {s.get('id') for s in base.get('sources', []) if s.get('id') not in (None, 'unknown')}
             new = {s.get('id') for s in rec.get('sources', [])}
-            lost = sorted(old - new)
+            # A source the registry says was replaced by one of its own roots (Kindle compilation ->
+            # kaikki.org dump) is not lost when the record now names that root.
+            lost = sorted(x for x in old - new
+                          if (self.reg['sources'].get(x) or {}).get('replaced_by') not in new)
             if lost:
                 findings.append(_finding('provenance_regression', 'blocked', 'lost: ' + ', '.join(lost)))
             old_or = {s.get('id'): s.get('origin_record') for s in base.get('sources', [])}

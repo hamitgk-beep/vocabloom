@@ -71,7 +71,61 @@ def rec(db, table, key, field, kind, sources, ai='none', human=None, count=1, tr
 
 # ---------------------------------------------------------------- dict.db / ft
 
+def meta_value(db, key):
+    try:
+        r = db.execute('SELECT value FROM meta WHERE key = ?', (key,)).fetchone()
+    except sqlite3.Error:
+        return None
+    return r[0] if r else None
+
+
+def source_version(meta_json):
+    """A short version string from a src:* meta value (apply_sources.py)."""
+    if not meta_json:
+        return None
+    j = json.loads(meta_json)
+    if 'sha256' in j:  # kaikki
+        return f"kaikki.org {j.get('extracted_on') or j.get('last_modified')} (enwiktionary {j.get('enwiktionary_dump')}), sha256 {j['sha256'][:12]}"
+    files = j.get('files') or {}
+    dates = sorted({(v.get('last_modified') or '')[5:16] for v in files.values()} - {''})
+    return f"Tatoeba export {', '.join(dates)}, " + ', '.join(f"{k} {v['sha256'][:12]}" for k, v in sorted(files.items()))
+
+
+def ft_records_kaikki(d, repo, stats, version):
+    """ft rebuilt from the kaikki.org dump (apply_sources.py): every term must be
+    one that dump gives for the word."""
+    sys.path.insert(0, os.path.join(repo, 'tools'))
+    import main_meanings as mm
+    data = {}
+    with gzip.open(os.path.join(repo, 'tools', 'data', 'main_meanings.jsonl.gz'), 'rt', encoding='utf-8') as f:
+        for line in f:
+            j = json.loads(line)
+            data[j['w']] = j.get('wk', [])
+    st = Counter()
+    origin_of = {}
+    for word, tr in d.execute('SELECT word, tr FROM ft'):
+        st['words'] += 1
+        wkset = {t.lower() for g in data.get(word, []) for t in (mm._clean(x, word) for x in mm._terms(g)) if t}
+        for i, line in enumerate(json.loads(tr)):
+            for k, term in enumerate(mm._terms(line)):
+                if term.lower() in wkset:
+                    st['terms_kaikki'] += 1
+                    origin_of[(word, term.lower())] = 'wk'
+                    sources = [src('kaikki_en', f'kaikki-en:{word}', version=version)]
+                else:
+                    st['terms_unknown'] += 1
+                    sources = [src('unknown', confidence='unknown')]
+                yield rec('dict.db', 'ft', word, 'tr', 'translation', sources, idx=f'{i}.{k}',
+                          transforms=['main_meanings.extract_kaikki', 'main_meanings.merged', 'meaning_cleanup'],
+                          notes=['primary meaning'] if i == 0 and k == 0 else [])
+    stats['ft'] = dict(st)
+    return origin_of
+
+
 def ft_records(d, repo, stats):
+    version = source_version(meta_value(d, 'src:kaikki_en'))
+    if version:
+        return (yield from ft_records_kaikki(d, repo, stats, version))
     sys.path.insert(0, os.path.join(repo, 'tools'))
     import main_meanings as mm
     data = {}
@@ -399,18 +453,52 @@ def own_records(d, stats):
     stats['own'] = dict(st)
 
 
+def ex_idx(en, tr):
+    """exs rows have no id and a key holds several examples: the record id gets
+    a hash of the two texts, so it is unique and stays the same between builds."""
+    return hashlib.sha1(f'{en}\t{tr}'.encode('utf-8')).hexdigest()[:10]
+
+
+def tatoeba_src(en_id, tr_id, en_lic, tr_lic, version):
+    """One example = two Tatoeba sentences; the record carries the stricter of
+    their licences (CC BY when either is CC BY)."""
+    lic = 'CC0-1.0' if en_lic == tr_lic == 'CC0-1.0' else 'CC-BY-2.0-FR'
+    return src('tatoeba', f'tatoeba:{en_id}+{tr_id}', method='export_match', license_id=lic, version=version)
+
+
 def exs_records(d, repo, stats):
     _, pairs, _ = contrib_index(repo)
     st = Counter()
+    cols = {r[1] for r in d.execute('PRAGMA table_info(exs)')}
+    version = source_version(meta_value(d, 'src:tatoeba'))
+    if 'en_id' in cols and version:
+        for key, en, tr, en_id, tr_id, en_lic, tr_lic in d.execute(
+                'SELECT key, en, tr, en_id, tr_id, en_lic, tr_lic FROM exs'):
+            if en_id is not None:
+                st['tatoeba_attributed'] += 1
+                yield rec('dict.db', 'exs', key, 'en+tr', 'example', [tatoeba_src(en_id, tr_id, en_lic, tr_lic, version)],
+                          idx=ex_idx(en, tr))
+            elif (en, tr) in pairs:
+                st['contrib'] += 1
+                yield rec('dict.db', 'exs', key, 'en+tr', 'example',
+                          [src('storilex_contrib', f'storilex_contrib.json:{en[:40]}', method='input_match')], human=True,
+                          idx=ex_idx(en, tr))
+            else:
+                st['tatoeba_unattributed'] += 1
+                yield rec('dict.db', 'exs', key, 'en+tr', 'example', [src('tatoeba', None, method='build_rule')],
+                          notes=['not found in the Tatoeba export (apply_sources.py)'], idx=ex_idx(en, tr))
+        stats['exs'] = dict(st)
+        return
     for key, en, tr in d.execute('SELECT key, en, tr FROM exs'):
         if (en, tr) in pairs:
             st['contrib'] += 1
             yield rec('dict.db', 'exs', key, 'en+tr', 'example',
-                      [src('storilex_contrib', f'storilex_contrib.json:{en[:40]}', method='input_match')], human=True)
+                      [src('storilex_contrib', f'storilex_contrib.json:{en[:40]}', method='input_match')], human=True,
+                      idx=ex_idx(en, tr))
         else:
             st['tatoeba'] += 1
             yield rec('dict.db', 'exs', key, 'en+tr', 'example',
-                      [src('tatoeba', None, method='build_rule')],
+                      [src('tatoeba', None, method='build_rule')], idx=ex_idx(en, tr),
                       notes=['Tatoeba sentence ids, authors and per-sentence licences are not kept (tools/tatoeba_extract.py)'])
     stats['exs'] = dict(st)
 
@@ -442,6 +530,9 @@ def table_records(d, stats):
 
 def tr_en_records(t, d, ft_origin, raw_info, stats):
     st = Counter()
+    kver = source_version(meta_value(d, 'src:kaikki_en'))
+    ft_wk_source = 'kaikki_en' if kver else 'kindle_en_tr_wiktionary_part'
+    ft_wk_extra = {'version': kver} if kver else {}
     low = lambda s: s.replace('I', 'ı').replace('İ', 'i').lower()  # noqa: E731
     TR_WORD = re.compile(r"[a-zçğıöşüâîû]+(?: [a-zçğıöşüâîû]+)?")
     fd = defaultdict(list)
@@ -480,9 +571,9 @@ def tr_en_records(t, d, ft_origin, raw_info, stats):
                         o = piece_origin.get((word, e), 'unknown')
                         st['fd_refs_reproduced'] += 1
                         st['fd_refs_from_' + o] += 1
-                        sid = {'wk': 'kindle_en_tr_wiktionary_part', 'dm': 'damdafayton'}.get(o, 'unknown')
+                        sid = {'wk': ft_wk_source, 'dm': 'damdafayton'}.get(o, 'unknown')
                         sources = [src(sid, f'dict.db/ft/{e}', method='rebuild_match',
-                                       confidence='exact' if sid != 'unknown' else 'unknown')]
+                                       confidence='exact' if sid != 'unknown' else 'unknown', **ft_wk_extra)]
                     else:
                         st['fd_refs_not_reproduced'] += 1
                         sources = [src('unknown', confidence='unknown', candidates=['freedict_eng_tur', 'damdafayton'])]
@@ -526,7 +617,15 @@ def tr_en_records(t, d, ft_origin, raw_info, stats):
     yield rec('tr_en.db', 'form', '*', None, 'inflection',
               [src('kaikki_en', 'kaikki-Turkish forms + FrequencyWords list', method='build_rule', confidence='inferred')], count=c,
               notes=['aggregated; build_tr_en.py keeps only forms seen in the frequency list'])
-    for lemma, tr, en, sid in t.execute('SELECT lemma, tr, en, id FROM ex'):
+    ex_cols = {r[1] for r in t.execute('PRAGMA table_info(ex)')}
+    tver = source_version(meta_value(t, 'src:tatoeba'))
+    ex_rows = (t.execute('SELECT lemma, tr, en, id, en_id, en_lic, tr_lic FROM ex') if 'en_id' in ex_cols and tver
+               else ((*r, None, None, None) for r in t.execute('SELECT lemma, tr, en, id FROM ex')))
+    for lemma, tr, en, sid, en_id, en_lic, tr_lic in ex_rows:
+        if sid is not None and en_id is not None:
+            st['ex_tatoeba_attributed'] += 1
+            yield rec('tr_en.db', 'ex', lemma, 'tr+en', 'example', [tatoeba_src(en_id, sid, en_lic, tr_lic, tver)], idx=sid)
+            continue
         if sid is None:
             st['ex_contrib'] += 1
             yield rec('tr_en.db', 'ex', lemma, 'tr+en', 'example',

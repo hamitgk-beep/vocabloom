@@ -13,6 +13,7 @@ import '../l10n.dart';
 import 'word_sheet.dart';
 import 'ai/ai_ask_box.dart';
 import 'context_sense_card.dart';
+import 'meaning_parts.dart';
 import '../nlp/context_sense.dart';
 
 /// Opens the whole expression (phrasal verb, idiom, collocation ...) that the
@@ -379,6 +380,7 @@ class _ExprPanelState extends State<ExprPanel> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             TapText('• $e', style: enStyle(theme, const TextStyle(fontStyle: FontStyle.italic), false)),
             if (tr) Padding(padding: const EdgeInsets.only(left: 12), child: Text(t, style: trStyle(theme, null, false))),
+            Padding(padding: const EdgeInsets.only(left: 12), child: ExampleCredit(app.dict.exampleCredit('${expr.phrase}|${expr.cat}', e))),
           ]),
         ));
       }

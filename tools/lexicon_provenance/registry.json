@@ -132,9 +132,10 @@
       "non_commercial": false,
       "no_derivatives": false,
       "into_bundle": {
-        "CC-BY-SA-4.0": null,
-        "GPL-3.0-only": null
-      }
+        "CC-BY-SA-4.0": true,
+        "GPL-3.0-only": true
+      },
+      "note": "Usable in the bundle only for sources whose provider terms leave or assign the output to the customer (license_evidence of each AI source)."
     },
     "unknown": {
       "name": "Unknown",
@@ -220,7 +221,7 @@
       ],
       "url": "https://github.com/mybottles/kindle-en-tr-dictionary",
       "version": "",
-      "version_note": "The .mobi release used by tools/main_meanings.py extract is not recorded (no tag, date or hash). The repository README describes a kaikki dump of May 2026.",
+      "version_note": "The .mobi release used by tools/main_meanings.py extract is not recorded (no tag, date or hash). The repository README describes a kaikki dump of May 2026. Not used since 2026-12-03: dict.db ft is rebuilt straight from kaikki.org (apply_sources.py).",
       "license_ids": [
         "CC-BY-SA-4.0"
       ],
@@ -231,7 +232,8 @@
       "commercial_use": "yes",
       "redistribution": "conditional",
       "attribution": "Word meanings compiled by Murat Uysal (muratuysal.com) from English Wiktionary via kaikki.org.",
-      "evidence_value": "derived"
+      "evidence_value": "derived",
+      "replaced_by": "kaikki_en"
     },
     "damdafayton": {
       "name": "damdafayton/eng-tur-dictionary",
@@ -332,13 +334,13 @@
       "derived_from": [],
       "url": "https://tatoeba.org/",
       "version": "",
-      "version_note": "Weekly exports downloaded without a date (dictionary-data.yml, tr-en-data.yml).",
+      "version_note": "Per record since 2026-12-03: apply_sources.py stores the export dates and SHA-256 in meta src:tatoeba; each example carries both sentence ids, authors and licences (exs / ex columns). Older aggregated counts (wfreq, exfreq, ctx) still come from an undated export.",
       "license_ids": [
         "CC-BY-2.0-FR"
       ],
       "license_choice": "CC-BY-2.0-FR",
       "license_status": "verified",
-      "license_evidence": "Terms of use (effective 2022-04-24): CC BY 2.0 FR by default; each sentence can carry its own licence (CC0 allowed; ND, SA and non-marketing conditions exist); author must be named. The licence and author of each sentence are not stored in the Storilex databases.",
+      "license_evidence": "Terms of use (effective 2022-04-24): CC BY 2.0 FR by default; each sentence can carry its own licence (CC0 allowed; ND, SA and non-marketing conditions exist); author must be named. The licence and author of each sentence are not stored in the Storilex databases. Since 2026-12-03 the ids, authors and licences are stored per example (tools/data/tatoeba_attribution.jsonl.gz).",
       "data_origin": "known",
       "commercial_use": "yes",
       "redistribution": "conditional",
@@ -442,30 +444,40 @@
       "evidence_value": "none"
     },
     "ai_pretranslate": {
-      "name": "AI drafts from tools/pretranslate.py (Gemini, Mistral, Groq, Cerebras, OpenRouter; Claude for tools/data)",
+      "name": "AI drafts from tools/pretranslate.py: Google Gemini (gemini-flash-latest, gemini-flash-lite-latest) and Groq (openai/gpt-oss-120b)",
       "kind": "ai",
       "derived_from": [
         "princeton_wordnet",
         "wiktionary_en"
       ],
       "url": "https://github.com/hamitgk-beep/vocabloom/blob/main/tools/pretranslate.py",
-      "version": "",
-      "version_note": "Model names and dates are in the release data files, not in dict.db.",
+      "version": "data-exd release assets exd.jsonl.gz, exd-gemini.jsonl.gz, exd-groq.jsonl.gz, gl-gemini.jsonl.gz, gl-groq.jsonl.gz, rv-*.jsonl.gz as of 2026-12-03 (exd-github, wd-groq empty; no Mistral, Cerebras, NVIDIA or OpenRouter file)",
+      "version_note": "pretranslate.py names a file without a provider suffix \"gemini\" (provider_of_file).",
       "license_ids": [
         "AI-output"
       ],
       "license_choice": "AI-output",
-      "license_status": "unknown",
-      "license_evidence": "No licence; each provider's terms decide. The NVIDIA trial was excluded because its terms forbid publishing (dictionary-data.yml comment).",
+      "license_status": "owner_declared",
+      "license_evidence": "Machine output. The data-exd release, which build_dict.py reads, holds only Gemini and Groq results (checked 2026-12-03). Gemini API Additional Terms of Service (effective 2025-10-07): \"Google won't claim ownership over that content\"; no limit on publishing output; models that compete with Gemini may not be developed; Paid Services only when making API clients available to users in the EEA, Switzerland or UK (Storilex ships finished text, not an API client). https://ai.google.dev/gemini-api/terms (read 2026-12-03) GroqCloud Services Agreement (last modified 2026-06-22), 8.1: the customer retains all IP rights in Outputs; no clause limits commercial use. Model openai/gpt-oss-120b is Apache-2.0. https://console.groq.com/docs/legal/services-agreement (read 2026-12-03)",
       "data_origin": "known",
-      "commercial_use": "unverified",
-      "redistribution": "unverified",
+      "commercial_use": "yes",
+      "redistribution": "allowed",
       "attribution": "",
       "ai": "generated",
-      "evidence_value": "none"
+      "evidence_value": "none",
+      "ai_release_policy": {
+        "decision": "ship_disclosed_unreviewed",
+        "approved_by": "hamitgk-beep",
+        "date": "2026-12-03",
+        "note": "Same decision as own_dict_ai.",
+        "provider_terms": [
+          "Gemini API Additional Terms of Service (effective 2025-10-07): \"Google won't claim ownership over that content\"; no limit on publishing output; models that compete with Gemini may not be developed; Paid Services only when making API clients available to users in the EEA, Switzerland or UK (Storilex ships finished text, not an API client). https://ai.google.dev/gemini-api/terms (read 2026-12-03)",
+          "GroqCloud Services Agreement (last modified 2026-06-22), 8.1: the customer retains all IP rights in Outputs; no clause limits commercial use. Model openai/gpt-oss-120b is Apache-2.0. https://console.groq.com/docs/legal/services-agreement (read 2026-12-03)"
+        ]
+      }
     },
     "own_dict_ai": {
-      "name": "Storilex own dictionary drafts (own_word / own_expr, source=ai_generated)",
+      "name": "Storilex own dictionary drafts (own_word / own_expr, source=ai_generated), Claude Haiku 5.5 via the Anthropic API",
       "kind": "ai",
       "derived_from": [
         "ai_pretranslate"
@@ -476,14 +488,23 @@
         "AI-output"
       ],
       "license_choice": "AI-output",
-      "license_status": "unknown",
-      "license_evidence": "Status ai_draft_unreviewed, reviewed=0 in dict.db. Model and prompt not stored per row.",
+      "license_status": "owner_declared",
+      "license_evidence": "Machine output with no third-party text in the prompt (English headword and WordNet hints only). Provider: Anthropic (tools/own_dict/import/entries_full.jsonl.gz: provider \"haiku\" or empty for the main Haiku run of 2026-11-18, project thread \"Build own Turkish dictionary with Claude Haiku\"). Anthropic Commercial Terms of Service (effective 2025-06-17), section B: the customer owns its Outputs and Anthropic assigns to the customer its rights in them; D.4 only forbids building competing AI models. https://www.anthropic.com/legal/commercial-terms (read 2026-12-03)",
       "data_origin": "known",
-      "commercial_use": "unverified",
-      "redistribution": "unverified",
+      "commercial_use": "yes",
+      "redistribution": "allowed",
       "attribution": "",
       "ai": "generated",
-      "evidence_value": "none"
+      "evidence_value": "none",
+      "ai_release_policy": {
+        "decision": "ship_disclosed_unreviewed",
+        "approved_by": "hamitgk-beep",
+        "date": "2026-12-03",
+        "note": "Hamit, project thread \"Sözlük lisans risklerini kapat\", 2026-12-03: option A, on condition that a paid app has no copyright problem. Rows stay status ai_draft_unreviewed / reviewed=0; Settings > licences says so; no label in the word panel (Hamit, 2026-12-03, thread \"Damdafayton anlamlarını sözlükten çıkar\").",
+        "provider_terms": [
+          "Anthropic Commercial Terms of Service (effective 2025-06-17), section B: the customer owns its Outputs and Anthropic assigns to the customer its rights in them; D.4 only forbids building competing AI models. https://www.anthropic.com/legal/commercial-terms (read 2026-12-03)"
+        ]
+      }
     },
     "dbnary": {
       "name": "DBnary",
@@ -535,7 +556,7 @@
       ],
       "url": "https://kaikki.org/",
       "version": "",
-      "version_note": "Dump date not recorded.",
+      "version_note": "Per record for dict.db ft since 2026-12-03 (meta src:kaikki_en: kaikki.org extraction 2026-10-30, enwiktionary dump 2026-10-01, SHA-256). tr_en.db lemma senses still come from an undated Turkish dump.",
       "license_ids": [
         "CC-BY-SA-4.0"
       ],
@@ -548,5 +569,6 @@
       "attribution": "Extracted with wiktextract / kaikki.org (Tatu Ylonen).",
       "evidence_value": "derived"
     }
-  }
+  },
+  "audit_date_ai_terms": "2026-12-03"
 }

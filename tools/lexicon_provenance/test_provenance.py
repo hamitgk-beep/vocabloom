@@ -79,6 +79,29 @@ class GateRules(unittest.TestCase):
         self.reg = registry()
         self.gate = Gate(self.reg)
 
+    def test_record_version_replaces_a_missing_source_version(self):
+        codes = lambda r: {x['code'] for x in self.gate.evaluate(r)[1]}  # noqa: E731
+        self.assertIn('source_version_missing', codes(record(sources=[s('noversion')])))
+        self.assertNotIn('source_version_missing', codes(record(sources=[s('noversion', version='dump 2026-10-01')])))
+
+    def test_ai_policy_must_be_complete_and_never_covers_unknown_ai(self):
+        pol = {'decision': 'ship_disclosed_unreviewed', 'approved_by': 'owner', 'date': '2026-12-03',
+               'provider_terms': ['terms read']}
+        self.reg['sources']['ai'].update(license_status='owner_declared', commercial_use='yes')
+        self.reg['licenses']['AI-output']['into_bundle']['CC-BY-SA-4.0'] = True
+        for broken in ({}, {**pol, 'approved_by': ''}, {**pol, 'date': ''}, {**pol, 'provider_terms': []},
+                       {**pol, 'decision': 'ship'}):
+            self.reg['sources']['ai']['ai_release_policy'] = broken
+            st, f = Gate(self.reg).evaluate(record(sources=[s('ai')], ai='generated'))
+            self.assertEqual(st, 'needs_review', broken)
+            self.assertIn('ai_needs_human_review', {x['code'] for x in f})
+        self.reg['sources']['ai']['ai_release_policy'] = pol
+        g = Gate(self.reg)
+        self.assertEqual(g.evaluate(record(sources=[s('ai')], ai='generated'))[0], 'approved')
+        # an AI record whose origin is unknown, or mixed with a source without a decision, is not covered
+        self.assertNotEqual(g.evaluate(record(sources=[s('ai')], ai='unknown'))[0], 'approved')
+        self.assertNotEqual(g.evaluate(record(sources=[s('ai'), s('good')], ai='generated'))[0], 'approved')
+
     def status(self, rec, gate=None):
         return (gate or self.gate).evaluate(rec)
 
@@ -285,8 +308,32 @@ class RealRegistry(unittest.TestCase):
         self.assertEqual(independent_count(self.reg, ['kaikki', 'dbnary']), 1)
         self.assertEqual(independent_count(self.reg, ['own_dict_ai', 'ai_pretranslate']), 0)
 
-    def test_ai_drafts_are_not_approved(self):
-        self.assertNotEqual(self.gate.evaluate(record(sources=[s('own_dict_ai')], ai='generated'))[0], 'approved')
+    def test_ai_drafts_ship_only_by_the_owners_recorded_decision(self):
+        # Hamit chose on 2026-12-03 to ship the AI drafts unreviewed and disclosed; the record stays marked.
+        for sid in ('own_dict_ai', 'ai_pretranslate'):
+            st, f = self.gate.evaluate(record(sources=[s(sid)], ai='generated', human_verified=False))
+            self.assertEqual(st, 'approved', sid)
+            self.assertIn('ai_unreviewed_disclosed', {x['code'] for x in f})
+            self.assertNotIn('ai_needs_human_review', {x['code'] for x in f})
+            p = self.reg['sources'][sid]['ai_release_policy']
+            self.assertEqual((p['approved_by'], p['date']), ('hamitgk-beep', '2026-12-03'))
+
+    def test_tatoeba_with_ids_licence_and_export_is_approved(self):
+        ok = s('tatoeba', origin_record='tatoeba:1+2', license_id='CC-BY-2.0-FR', version='Tatoeba export 28 Nov 2026')
+        self.assertEqual(self.gate.evaluate(record(sources=[ok]))[0], 'approved')
+        self.assertNotEqual(self.gate.evaluate(record(sources=[{**ok, 'version': ''}]))[0], 'approved')
+
+    def test_kindle_replaced_by_kaikki_is_not_a_regression(self):
+        old = record(sources=[s('kindle_en_tr_wiktionary_part')])
+        g = Gate(self.reg, baseline={old['id']: old})
+        codes = {x['code'] for x in g.evaluate(record(sources=[s('kaikki_en', version='v')]))[1]}
+        self.assertNotIn('provenance_regression', codes)
+        codes = {x['code'] for x in g.evaluate(record(sources=[s('princeton_wordnet')]))[1]}
+        self.assertIn('provenance_regression', codes)
+
+    def test_kaikki_with_dump_version_is_approved_and_kindle_is_not(self):
+        self.assertEqual(self.gate.evaluate(record(sources=[s('kaikki_en', version='kaikki.org 2026-10-30')]))[0], 'approved')
+        self.assertNotEqual(self.gate.evaluate(record(sources=[s('kindle_en_tr_wiktionary_part', version='x')]))[0], 'approved')
 
 
 def _sha(p):
