@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "app-no-unverified-ai-label",
+      "area": "app",
+      "tr": "Kelime ve kalıp panellerinde \"Doğrulanmamış AI önerileri\" bölümü ve etiketleri kaldırıldı; bu anlamlar artık \"Diğer anlamları\" listesinde görünüyor.",
+      "en": "The \"Unverified AI suggestions\" section and labels were removed from the word and expression panels; these meanings now appear in the \"Other meanings\" list."
+    },
+    {
       "id": "dictionary-damdafayton-leftovers",
       "area": "dictionary",
       "tr": "Damdafayton çıkınca Türkçesi kalmayan kelimelere kontrol edilmiş anlam ve örnek cümle eklendi (60 kelime; \"hamster\", \"ravioli\", \"phew\" gibi).",

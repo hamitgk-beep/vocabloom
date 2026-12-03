@@ -669,16 +669,15 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('word panel: albatross keeps its drafts closed and labelled', (tester) async {
+    // Hamit's choice (2026-12-03): no "unverified AI" section or label; the
+    // drafts are listed under the other meanings.
+    testWidgets('word panel: albatross lists its drafts under the other meanings, unlabelled', (tester) async {
       await _pump(tester, WordPanel(app: _draftApp(user), surface: 'albatross'));
-      expect(find.textContaining('Doğrulanmamış AI önerileri'), findsOneWidget);
-      // Closed: the draft meanings are not on screen until the section is opened.
-      expect(find.text('ağır yük, ayak bağı, engel'), findsNothing);
-      await tester.ensureVisible(find.byKey(const ValueKey('unverified-ai-toggle')));
-      await tester.tap(find.byKey(const ValueKey('unverified-ai-toggle')));
-      await tester.pump();
+      expect(find.textContaining('Doğrulanmamış AI'), findsNothing);
+      expect(find.byKey(const ValueKey('unverified-ai-toggle')), findsNothing);
+      await tester.ensureVisible(find.text('ağır yük, ayak bağı, engel'));
       expect(find.text('ağır yük, ayak bağı, engel'), findsOneWidget);
-      expect(find.byKey(const ValueKey('unverified-ai-note')), findsOneWidget);
+      expect(find.text('DİĞER ANLAMLARI'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

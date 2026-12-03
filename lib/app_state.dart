@@ -570,7 +570,8 @@ class AppState extends ChangeNotifier {
       if (s.tr.isNotEmpty) return s.tr.take(3).join(', ');
     }
     if (info.senses.isNotEmpty) return info.senses.first.gloss;
-    // Only an unreviewed AI draft has a meaning: shown, never as the dictionary's.
-    return info.trDraft.isEmpty ? null : '${info.trDraft.first} (${unverifiedAiShort()})';
+    // Only an unreviewed AI draft has a meaning: shown, without an "AI draft"
+    // mark (Hamit's choice, 2026-12-03).
+    return info.trDraft.isEmpty ? null : info.trDraft.first;
   }
 }
