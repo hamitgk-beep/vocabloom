@@ -25,6 +25,7 @@
   "dict_ambiguous": 0,
   "dict_contrib": 6388,
   "dict_matched": 63667,
+  "dict_unmatched": 50,
   "en_CC-BY-2.0-FR": 124799,
   "en_CC0-1.0": 522,
   "en_no_user": 4858,
@@ -33,6 +34,7 @@
   "tr_CC-BY-2.0-FR": 125321,
   "tr_en_contrib": 1121,
   "tr_en_matched": 83263,
+  "tr_en_unmatched": 1,
   "tr_no_user": 138
  }
 }
