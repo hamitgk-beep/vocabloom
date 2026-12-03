@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "app-smaller-android-updates",
+      "area": "app",
+      "tr": "Android güncellemeleri çok daha küçük: uygulamanın içindeki yerel kütüphaneler artık sıkıştırılmış, güncelleme de yalnızca telefonunun işlemcisine ait APK'yı indiriyor (310 MB yerine yaklaşık 90 MB). Güncelleme bildiriminde indirme boyutu yazıyor.",
+      "en": "Much smaller Android updates: the app's native libraries are now compressed, and the update downloads only the APK for your phone's processor (about 90 MB instead of 310 MB). The update banner shows the download size."
+    },
+    {
       "id": "dictionary-roots-affixes",
       "area": "dictionary",
       "tr": "Kökler ve ekler büyüdü: 304 Latince ve Yunanca kök, 62 ön ek (un-, re-, mis-, over-…) ve 60 son ek (-er, -less, -ful, -proof…), toplam 1.782 kelime. Her gün yeni bir \"Günün kökü\", kelime parçaları renkli (ön ek, kök, son ek) ve her liste için yıldız kazandıran bir oyun var: seri tut, kaçırdıklarını tekrar listene ekle. Okurken teacher gibi kelimelerde panel eki de açıklıyor (teach + -er = yapan kişi).",

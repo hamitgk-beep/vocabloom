@@ -28,7 +28,19 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         // Phones only: the offline voice engine ships native code per ABI.
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        // Not with --split-per-abi (one APK per processor type): there ABI
+        // filters and ABI splits cannot be set together.
+        if (project.findProperty("split-per-abi")?.toString() != "true") {
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        }
+    }
+
+    // Native libraries (ONNX Runtime, ML Kit, the Flutter engine ...) are
+    // stored compressed in the APK and unpacked once at install. Stored
+    // uncompressed they made up 250 of the APK's 310 MB; compressed they are
+    // well under half of that, so every download and update is smaller.
+    packaging {
+        jniLibs { useLegacyPackaging = true }
     }
 
     // A fixed release key (from CI secrets) lets new versions install over old

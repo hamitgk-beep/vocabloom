@@ -152,7 +152,8 @@ jobs:
           path: previous
           retention-days: 90
       # Same publishing as before the split: the 'latest' tag, prerelease,
-      # the same ten file names, so every installed app keeps updating.
+      # the same file names (release_files.txt), so every installed app keeps
+      # updating. The per-processor APKs were added next to the old ten.
       - name: Publish 'latest' release
         id: publish
         run: |

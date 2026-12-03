@@ -1,5 +1,7 @@
 Storilex-Windows.zip
 Storilex-Android.apk
+Storilex-Android-arm64-v8a.apk
+Storilex-Android-armeabi-v7a.apk
 Storilex-iOS-unsigned.ipa
 Storilex-macOS.zip
 Storilex-Linux.tar.gz
