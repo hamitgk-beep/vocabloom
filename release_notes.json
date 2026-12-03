@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "dictionary-damdafayton-leftovers",
+      "area": "dictionary",
+      "tr": "Damdafayton çıkınca Türkçesi kalmayan kelimelere kontrol edilmiş anlam ve örnek cümle eklendi (60 kelime; \"hamster\", \"ravioli\", \"phew\" gibi).",
+      "en": "Words left without Turkish after damdafayton was removed got checked meanings and example sentences (60 words, such as \"hamster\", \"ravioli\", \"phew\")."
+    },
+    {
       "id": "dictionary-drop-damdafayton",
       "area": "dictionary",
       "tr": "Lisansı belgelenemeyen damdafayton sözlüğünün anlamları çıkarıldı. Kelime anlamları artık Wiktionary ve kontrol edilmiş kendi sözlüğümüzden geliyor; Türkçe–İngilizce aramada bu kaynaktan gelen seyrek kelimeler kaldırıldı.",

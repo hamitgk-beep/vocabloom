@@ -4,12 +4,11 @@
     dictionary by Murat Uysal (github.com/mybottles/kindle-en-tr-dictionary,
     content CC BY-SA 4.0 / GFDL from English Wiktionary via kaikki.org).
     These come first: they are grouped by sense in Wiktionary's order.
-  * damdafayton/eng-tur-dictionary (github.com/damdafayton/eng-tur-dictionary):
-    still in the build input ("dm"), but no longer used. Its README says MIT,
-    yet there is no licence file and its data origin is unknown
-    (docs/lexicon_provenance/LICENSE_AUDIT.md), so `apply` builds ft from the
-    Wiktionary part alone (tools/lexicon_provenance/drop_damdafayton.py did
-    the same to the shipped databases, 2026-12-02).
+  * damdafayton/eng-tur-dictionary was used as a helper until 2026-12-02.
+    Its README says MIT, yet there is no licence file and its data origin is
+    unknown (docs/lexicon_provenance/LICENSE_AUDIT.md), so it was taken out of
+    the shipped databases (tools/lexicon_provenance/drop_damdafayton.py) and,
+    on Hamit's request (2026-12-03), out of the build input as well.
 
 The FreeDict and KeNet meanings are no longer shown: `ft` holds only these
 two sources, and a WordNet sense keeps only the Turkish words these two
@@ -17,7 +16,7 @@ sources also give for the word (so the reader can still pick the meaning
 that fits the sentence). WordNet itself stays for English definitions,
 synonyms and finding a word's base form.
 
-  python3 tools/main_meanings.py extract <english-turkish-dictionary.mobi> <english_turkish.sqlite> tools/data/main_meanings.jsonl.gz
+  python3 tools/main_meanings.py extract <english-turkish-dictionary.mobi> tools/data/main_meanings.jsonl.gz
   python3 tools/main_meanings.py apply assets/dict.db      # also run by build_dict.py
 
 `apply` rewrites the `ft` table (word -> list of Turkish meanings), which the
@@ -35,7 +34,7 @@ DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'main_me
 WORD_RE = re.compile(r"[a-z][a-z'-]*")
 
 
-def extract(mobi_path, dam_path, out_path):
+def extract(mobi_path, out_path):
     import mobi  # pip install mobi
     import shutil
     tmp, book = mobi.extract(mobi_path)
@@ -51,25 +50,11 @@ def extract(mobi_path, dam_path, out_path):
                 t = re.sub(r'\s+', ' ', html.unescape(re.sub('<[^>]+>', '', seg))).strip(' ;')
                 if t:
                     wk.setdefault(w, []).append(t)
-    dm = {}
-    c = sqlite3.connect(dam_path)
-    for e, t in c.execute('SELECT e.english, t.turkce FROM English e JOIN Turkish t ON t.English_id = e.id'):
-        w = (e or '').lower().strip()
-        terms = [x.strip() for x in re.split(r'[,;]', t or '') if x.strip()]
-        if WORD_RE.fullmatch(w) and terms:
-            dm[w] = terms
-    words = sorted(set(wk) | set(dm))
     with gzip.open(out_path, 'wt', encoding='utf-8') as f:
-        for w in words:
-            if not WORD_RE.fullmatch(w):
-                continue
-            j = {'w': w}
-            if w in wk:
-                j['wk'] = wk[w]
-            if w in dm:
-                j['dm'] = dm[w]
-            f.write(json.dumps(j, ensure_ascii=False) + '\n')
-    print('main meanings: wiktionary', len(wk), 'damdafayton', len(dm), 'words', len(words))
+        for w in sorted(wk):
+            if WORD_RE.fullmatch(w):
+                f.write(json.dumps({'w': w, 'wk': wk[w]}, ensure_ascii=False) + '\n')
+    print('main meanings: wiktionary', len(wk))
 
 
 def _terms(item):
@@ -203,7 +188,7 @@ def apply(db):
 
 if __name__ == '__main__':
     if sys.argv[1] == 'extract':
-        extract(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else DATA)
+        extract(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else DATA)
     elif sys.argv[1] == 'apply':
         con = sqlite3.connect(sys.argv[2])
         apply(con)

@@ -17,8 +17,10 @@ paid app. Hamit asked for it on 2026-12-02 ("Evet başla").
     word stays only if the Turkish word is still among its first two ft terms.
     A group left empty is removed, and a Turkish word left with no sense too.
 
-Nothing new is written: only damdafayton's terms go. The build input keeps
-them, so the step can be undone by rebuilding. Running it again changes nothing.
+Nothing new is written: only damdafayton's terms go. Running it again changes
+nothing. On Hamit's request (2026-12-03) the "dm" lists were then taken out of
+the build input too, so this step cannot be run again from scratch (the
+history of tools/data/main_meanings.jsonl.gz before that date has them).
 """
 import gzip
 import json

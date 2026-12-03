@@ -87,9 +87,8 @@ Uygulamada Ayarlar > Gizlilik ve lisanslar bütün kaynakları ve kütüphane li
 
 - Kelime anlamları (`tools/data/main_meanings.jsonl.gz`, `tools/main_meanings.py`): Wiktionary çevirileri
   (kaikki.org üzerinden, Murat Uysal'ın Kindle İngilizce–Türkçe sözlüğü derlemesinin yalnızca Wiktionary kısmı:
-  github.com/mybottles/kindle-en-tr-dictionary): CC BY-SA 4.0 / GFDL. Yardımcı kaynak:
-  damdafayton/eng-tur-dictionary (README'ye göre MIT, ama lisans dosyası yok ve verinin kaynağı belirtilmemiş;
-  yayından önce yazarından izin ve kaynağı sorulmalı)
+  github.com/mybottles/kindle-en-tr-dictionary): CC BY-SA 4.0 / GFDL. Eskiden yardımcı kaynak olan
+  damdafayton/eng-tur-dictionary (lisans dosyası yok, verinin kaynağı belirsiz) 2026-12'de sözlükten ve depodan çıkarıldı.
 - FreeDict English–Turkish (kelime anlamı olarak gösterilmiyor; yalnızca kalıplarda yedek): GPL-2.0-or-later
 - Princeton WordNet 3.0: WordNet License
 - KeNet Turkish WordNet (Starlang Software / Özyeğin Üniversitesi): veri CC BY-SA 4.0
