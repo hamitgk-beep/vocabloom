@@ -1515,24 +1515,40 @@ class GrammarMarker {
     final ranges = sentenceRanges(text);
     var ti = 0;
     for (final (_, e) in ranges) {
-      final start = ti;
+      final sentStart = ti;
       while (ti < toks.length && toks[ti].start < e) {
         ti++;
       }
-      if (ti > start) {
+      // A quotation closes before the words that tell who said it ("'Who are YOU?' said the
+      // Caterpillar", "'So she had,' cried Scrooge"), and a semicolon or colon joins two
+      // clauses that stand on their own: each part is read on its own, so no tense, passive,
+      // conditional or relative clause takes words from both sides.
+      final cuts = [
+        sentStart,
+        for (var k = sentStart + 1; k < ti; k++)
+          if (_speechEnd.hasMatch(text.substring(toks[k - 1].end, toks[k].start))) k,
+        ti,
+      ];
+      for (var c = 0; c + 1 < cuts.length; c++) {
+        final start = cuts[c], end = cuts[c + 1];
+        if (end <= start) continue;
         // A rule that trips over odd text (OCR noise …) must not break the page.
         final mine = <GMark>[];
         try {
-          _Sentence(this, text, toks, start, ti).run(mine);
+          _Sentence(this, text, toks, start, end, afterQuote: c > 0 && RegExp('["”’\']').hasMatch(text.substring(toks[start - 1].end, toks[start].start))).run(mine);
           out.addAll(mine);
         } catch (_) {
-          assert(false, 'grammar marks failed on: ${text.substring(toks[start].start, toks[ti - 1].end)}');
+          assert(false, 'grammar marks failed on: ${text.substring(toks[start].start, toks[end - 1].end)}');
         }
       }
     }
     return out;
   }
 }
+
+/// The end of a quotation inside a sentence: a mark and a closing quote ("?' said", ",\" cried"),
+/// or a closing double quote and a mark ("\", he said"); or a semicolon or colon.
+final _speechEnd = RegExp(r'''[.,;:!?…—–-]\s*["”’']\s|["”]\s*[,;:]|[;:]''');
 
 /// One sentence being analysed.
 class _Sentence {
@@ -1544,7 +1560,10 @@ class _Sentence {
   final groups = <_VG>[];
   final used = <int>{};
 
-  _Sentence(this.g, this.text, this.toks, this.s, this.e);
+  /// The part right after a closed quotation ("… ?' said the Queen"): its first words tell who spoke.
+  final bool afterQuote;
+
+  _Sentence(this.g, this.text, this.toks, this.s, this.e, {this.afterQuote = false});
 
   String gap(int i) => i <= s ? text.substring(0, toks[i].start).split(RegExp(r'[.!?…]')).last : text.substring(toks[i - 1].end, toks[i].start);
 
@@ -1972,7 +1991,13 @@ class _Sentence {
       int ifA = i, ifB, mainA, mainB;
       if (clauseStart(i) && (i == s || cut(i) || w[i - 1] == 'and' || w[i - 1] == 'but' || w[i - 1] == 'even')) {
         ifB = boundaryAfter(i);
-        if (ifB >= e && i > s) {
+        final gs = groupsIn(i, e);
+        if (ifB >= e && i == s && gs.length >= 2) {
+          // "If they are timid it makes them shy": no comma; the second verb is the main clause.
+          ifB = gs[1].first;
+          mainA = gs[1].first;
+          mainB = e;
+        } else if (ifB >= e && i > s) {
           // "…, if you like." – the main clause comes first.
           mainA = boundaryBefore(i - 1 < s ? s : i - 1);
           mainB = i;
@@ -2705,12 +2730,15 @@ class _Sentence {
       bool ok;
       switch (x) {
         case 'who' || 'whom' || 'whose':
-          ok = nounish || (comma && isName(p));
+          ok = (nounish || (comma && isName(p))) && !const {'and', 'but', 'or', 'so', 'then'}.contains(y);
         case 'which':
           // "the box which …" or ", which …"; not "which one" (a question word).
           ok = (nounish || comma) && !(i + 2 < e && g._isNounish(n1) && !g._isVerbLemma(n1) && groups.every((v) => !v.toks.contains(i + 1)) && !comma);
         case 'that':
           if (comma || !nounish || _thatNouns.contains(y) || g._isAdjLemma(y) && !g.posOfLemma(y).contains('n')) {
+            ok = false;
+          } else if (p > s && (w[p - 1] == 'so' || w[p - 1] == 'such' || p - 1 > s && w[p - 2] == 'such')) {
+            // "so smart that he could", "such a noise that": a result clause, not a relative one
             ok = false;
           } else {
             // Followed by a verb ("the man that lives") or by a subject and a verb ("the book that I read").
@@ -2853,7 +2881,8 @@ class _Sentence {
         continue;
       }
       // Preposition + V-ing: "before leaving", "interested in reading".
-      if ((_gerundPreps.contains(x) || x == 'to' && i > s && _toGerund(i)) && g._isIng(n1) && j == i + 1 && n1 != 'being' && !_ingAdj.contains(n1)) {
+      // "went on, turning": an adverb particle and a participle clause, not "on turning".
+      if ((_gerundPreps.contains(x) || x == 'to' && i > s && _toGerund(i)) && g._isIng(n1) && j == i + 1 && !cut(j) && n1 != 'being' && !_ingAdj.contains(n1)) {
         // "in towering waves": an -ing adjective before a noun.
         if (const {'in', 'with', 'of', 'at', 'from', 'through', 'upon', 'against'}.contains(x) &&
             g._isAdjLemma(n1) &&
@@ -2985,7 +3014,8 @@ class _Sentence {
         final than = n1 == 'than' && !cut(i + 1);
         // Irregular forms only with "than" or before a noun ("a better idea"); "-er" forms need a real adjective base.
         if (compIrr && !than && !(i + 1 < e && g._isNounish(n1) && !cut(i + 1)) && !(i > s && const {'much', 'far', 'even', 'no', 'any', 'a', 'little'}.contains(w[i - 1]))) continue;
-        if (compIrr && x == 'better' && i > s && w[i - 1] == "'d") continue;
+        // "you'd better stay", "you had better stay": advice, not a comparison
+        if (compIrr && x == 'better' && i > s && (w[i - 1] == "'d" || w[i - 1] == 'had' || w[i - 1].endsWith("'d"))) continue;
         final base = compIrr ? _irregComp[x]! : compEr!;
         out.add(
           GMark('g_comparison', 'comparative', [i, if (than) i + 1], const ['comparison'], 'Comparative', 'Karşılaştırma (daha …)', (
@@ -3040,6 +3070,7 @@ class _Sentence {
       if (quoteBefore(i) || (i + 1 < e && (quoteBefore(i + 1) || cut(i + 1)))) continue;
       // Direct speech before the verb: "…," he said.
       if (RegExp(r'["”“]').hasMatch(text.substring(toks[s].start, toks[i].start))) continue;
+      if (afterQuote && i - s < 4) continue;
       var j = i + 1;
       if (j >= e) continue;
       final obj = <int>[];
