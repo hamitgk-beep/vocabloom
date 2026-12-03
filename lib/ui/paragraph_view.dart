@@ -8,6 +8,7 @@ import '../data/user_db.dart';
 import '../nlp/grammar_marks.dart';
 import '../nlp/construction.dart';
 import '../nlp/context_sense.dart';
+import '../nlp/reader_filters.dart';
 import '../nlp/text.dart';
 import 'hover_meaning.dart';
 import 'theme.dart';
@@ -36,6 +37,8 @@ class ParaAnalysis {
     // Task 6A: a checked reading of this sentence (bundled stories) decides, in every category.
     final checked = _checked(app, m);
     if (checked != null) return !checked;
+    // Filter audit: names, ordinary phrases listed as idioms, "well" in "very well" … (lib/nlp/reader_filters.dart).
+    if (!readerShows(m.expr, text, tokens, m.tokens, sentences)) return true;
     // The literal check is for phrasal verbs ("lived in Kansas"); an idiom
     // or collocation found in its own words is the expression.
     if (m.expr.cat != 'phrasal_verbs') return false;

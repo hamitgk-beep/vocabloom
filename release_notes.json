@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "reader-filter-audit",
+      "area": "reader",
+      "tr": "Okuyucu filtreleri 15 kitapta tek tek denetlendi. Deyimler filtresi artık \"I wish\", \"too late\", \"closed his eyes\" gibi sıradan sözleri işaretlemiyor; virgül ve tırnak işaretinin iki yanındaki kelimeler ve isimler (\"said Uncle Wiggily\") kalıp sayılmıyor; \"very well\" söylem belirleyici, \"so big\" bağlaç olarak gösterilmiyor. Deyim, söylem belirleyici, edatlı öbek ve kalıp ifade filtrelerinde doğru işaret oranı belirgin şekilde arttı.",
+      "en": "The reader filters were checked one by one in 15 books. The Idioms filter no longer marks ordinary words such as \"I wish\", \"too late\" or \"closed his eyes\"; words on both sides of a comma or a quotation mark and names (\"said Uncle Wiggily\") no longer count as an expression; \"very well\" is not shown as a discourse marker or \"so big\" as a conjunction. The idiom, discourse marker, prepositional phrase and chunk filters are now right far more often."
+    },
+    {
       "id": "app-no-unverified-ai-label",
       "area": "app",
       "tr": "Kelime ve kalıp panellerinde \"Doğrulanmamış AI önerileri\" bölümü ve etiketleri kaldırıldı; bu anlamlar artık \"Diğer anlamları\" listesinde görünüyor.",

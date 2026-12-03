@@ -229,6 +229,20 @@ const _det = {
   'that', 'these', 'those', 'some', 'any', 'no', 'every', 'each'
 };
 const _objPron = {'it', 'them', 'him', 'her', 'me', 'us', 'you', 'this', 'that', 'everything', 'something'};
+
+/// Pattern words that never inflect: prepositions, particles, pronouns, articles and the like
+/// ("be", "have" and "do" inflect and are left out).
+const _closedClass = {
+  'the', 'a', 'an', 'and', 'or', 'but', 'of', 'to', 'in', 'on', 'at', 'for', 'with', 'by', 'it', 'this', 'that', 'he',
+  'she', 'they', 'we', 'you', 'i', 'his', 'her', 'their', 'as', 'from', 'not', 'so', 'if', 'than', 'then', 'there', 'my',
+  'your', 'its', 'our', 'me', 'him', 'them', 'us', 'some', 'any', 'all', 'what', 'which', 'who', 'when', 'where', 'how',
+  'into', 'out', 'up', 'down', 'off', 'over', 'away', 'back', 'about', 'around', 'round', 'through', 'across', 'along',
+  'after', 'before', 'under', 'upon', 'onto', 'against', 'among', 'between', 'behind', 'beyond', 'without', 'within',
+  'toward', 'towards', 'past', 'near', 'no', 'nor', 'yet', 'too', 'very', 'such', 'own', 'each', 'every',
+};
+
+/// Irregular comparatives: "best" is not "well", "worse" is not "bad".
+const _comparatives = {'better', 'best', 'worse', 'worst', 'less', 'least', 'more', 'most'};
 const _reflexive = {'myself', 'yourself', 'himself', 'herself', 'itself', 'ourselves', 'themselves', 'oneself'};
 
 class Expr {
@@ -315,7 +329,13 @@ class PhraseMatcher {
     if (variants && p == "someone's") return _poss.contains(t.lower) || _ownerS(t.lower);
     if (p == 'oneself') return _reflexive.contains(t.lower);
     if (p == 'a' || p == 'an' || p == 'the') return _det.contains(t.lower);
-    return lem.lemmas(t.lower).contains(p);
+    // Filter audit: words that do not inflect stand only for themselves ("only" and
+    // "ones" are not "on"), and "-er", "-est", "-ly" make another word ("better" is not
+    // "bet", "lately" is not "late", "offer" is not "off", "best" is not "well").
+    if (_closedClass.contains(p)) return false;
+    final w = t.lower;
+    if (w.endsWith('er') || w.endsWith('est') || w.endsWith('ly') || _comparatives.contains(w)) return false;
+    return lem.lemmas(w).contains(p);
   }
 
   /// A noun or name with a possessive "'s" ("Oliver's", "people's").
