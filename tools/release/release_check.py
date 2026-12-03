@@ -164,7 +164,11 @@ def verify_dist(dist):
     _need('Storilex-Windows.zip', win, ['Storilex.exe', 'data/flutter_assets/'])
     legacy = _zip_names(os.path.join(dist, 'VocaBloom-Windows.zip'))
     _need('VocaBloom-Windows.zip', legacy, ['Storilex.exe', 'VocaBloom.exe', 'data/flutter_assets/'])
-    _need('Storilex-Android.apk', _zip_names(os.path.join(dist, 'Storilex-Android.apk')), ['AndroidManifest.xml', 'classes.dex'])
+    for apk in ('Storilex-Android.apk', 'Storilex-Android-arm64-v8a.apk', 'Storilex-Android-armeabi-v7a.apk'):
+        _need(apk, _zip_names(os.path.join(dist, apk)), ['AndroidManifest.xml', 'classes.dex'])
+    # A per-processor APK carries only its own native code.
+    _need('Storilex-Android-arm64-v8a.apk', _zip_names(os.path.join(dist, 'Storilex-Android-arm64-v8a.apk')), ['lib/arm64-v8a/'])
+    _need('Storilex-Android-armeabi-v7a.apk', _zip_names(os.path.join(dist, 'Storilex-Android-armeabi-v7a.apk')), ['lib/armeabi-v7a/'])
     _need('Storilex-iOS-unsigned.ipa', _zip_names(os.path.join(dist, 'Storilex-iOS-unsigned.ipa')),
           ['Payload/Runner.app/', 'Payload/Runner.app/MLKitTranslate_resource.bundle/'])
     _need('Storilex-macOS.zip', _zip_names(os.path.join(dist, 'Storilex-macOS.zip')), ['Contents/Info.plist', 'Contents/MacOS/'])

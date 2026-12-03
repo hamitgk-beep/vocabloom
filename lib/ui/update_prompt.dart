@@ -70,6 +70,7 @@ class UpdatePrompt {
                     )
                   : L('Storilex\'in yeni sürümü var$v.', 'A new version of Storilex is available$v.'),
             ),
+            if (u.sizeText.isNotEmpty) ...[const SizedBox(height: 6), Text(L('İndirme boyutu: ${u.sizeText}', 'Download size: ${u.sizeText}'))],
             if (u.notes.isNotEmpty) ...[const SizedBox(height: 6), Text(L('Yenilikler: ', "What's new: ") + _areas(u.notes), style: const TextStyle(fontWeight: FontWeight.w600))],
           ],
         ),

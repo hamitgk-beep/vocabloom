@@ -24,6 +24,13 @@ class UpdateInfo {
   /// What changed since the installed build, newest first.
   final List<ReleaseNote> notes;
   const UpdateInfo(this.build, this.url, {this.version = '', this.size = 0, this.notes = const []});
+
+  /// "138 MB", "5.0 MB"; empty when the size is unknown.
+  String get sizeText {
+    if (size <= 0) return '';
+    final mb = size / (1024 * 1024);
+    return mb >= 10 ? '${mb.round()} MB' : '${mb < 0.1 ? '0.1' : mb.toStringAsFixed(1)} MB';
+  }
 }
 
 /// One "what's new" line of a release (release_notes.json, written into the
@@ -77,6 +84,20 @@ String? _assetForPlatform() {
   return null;
 }
 
+/// The APK for this phone's processor, read from the Dart VM's
+/// [platformVersion] (it ends in `on "android_arm64"`), or null for a
+/// processor without its own APK (the universal APK is used then).
+String? androidAbiAsset(String platformVersion) {
+  if (platformVersion.contains('"android_arm64"')) return 'Storilex-Android-arm64-v8a.apk';
+  if (platformVersion.contains('"android_arm"')) return 'Storilex-Android-armeabi-v7a.apk';
+  return null;
+}
+
+/// Which release file to download: [abiAsset] when the release has it
+/// (releases from before the per-processor APKs do not), else [asset].
+String pickAsset(String asset, String? abiAsset, Iterable<String> released) =>
+    abiAsset != null && released.contains(abiAsset) ? abiAsset : asset;
+
 /// Returns the newer release for this platform, or null (also when offline).
 Future<UpdateInfo?> checkForUpdate() async {
   try {
@@ -99,15 +120,18 @@ Future<UpdateInfo?> checkForUpdateOrThrow() async {
   final latest = int.tryParse(m?.group(1) ?? '') ?? 0;
   if (latest <= appBuild) return null;
   final v = RegExp(r'S\u00fcr\u00fcm\s+([\d.]+)').firstMatch(body)?.group(1) ?? '';
-  var size = 0;
-  for (final a in (json['assets'] as List? ?? const [])) {
-    if (a is Map && a['name'] == asset) size = (a['size'] as num?)?.toInt() ?? 0;
-  }
+  final sizes = <String, int>{
+    for (final a in (json['assets'] as List? ?? const []))
+      if (a is Map && a['name'] is String) a['name'] as String: (a['size'] as num?)?.toInt() ?? 0,
+  };
+  // Android: the APK with only this phone's native code, about a third of
+  // the universal APK.
+  final chosen = pickAsset(asset, Platform.isAndroid ? androidAbiAsset(Platform.version) : null, sizes.keys);
   return UpdateInfo(
     latest,
-    '$_download$asset',
+    '$_download$chosen',
     version: v,
-    size: size,
+    size: sizes[chosen] ?? 0,
     notes: parseReleaseNotes(body, sinceBuild: appBuild),
   );
 }
