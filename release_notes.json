@@ -2,10 +2,17 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+<<<<<<< HEAD
       "id": "android-offline-mt",
       "area": "ai",
       "tr": "Android'de daha doğru cümle çevirisi: Ayarlar > Çevrimdışı çeviri'den isteğe bağlı OPUS-MT modelini (531 MB, bir kez) indirebilirsin. Açıkken cümle panelleri telefonun hazır çevirisi yerine bu modeli kullanır; internetsiz ve ücretsizdir.",
       "en": "More accurate sentence translation on Android: download the optional OPUS-MT model (531 MB, once) in Settings > Offline translation. When it is on, sentence panels use it instead of the phone's built-in translation; it works offline and is free."
+=======
+      "id": "reader-phrasal-own-phrase",
+      "area": "reader",
+      "tr": "Edat kendi öbeğini açıyorsa artık phrasal verb işaretlenmiyor: \"I've fallen by this time\" cümlesinde \"fall by\" (uğramak), \"came on board\" cümlesinde \"come on\" gösterilmiyor; \"by this time\", \"on board\", \"in front of\" kendi anlamlarıyla okunuyor.",
+      "en": "A preposition that opens its own phrase is no longer marked as a phrasal verb's particle: \"I've fallen by this time\" no longer shows \"fall by\" (visit), and \"came on board\" no longer shows \"come on\"; \"by this time\", \"on board\" and \"in front of\" are read as themselves."
+>>>>>>> origin/main
     },
     {
       "id": "reader-filter-audit-2",

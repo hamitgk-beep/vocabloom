@@ -152,6 +152,23 @@ his hug" (lie in) and "fell on the trail" (come upon). The new books' remaining 
 words ("keep your head under the leaves", "saw the light" = a lamp), so a list cannot cover them; that needs the
 sentence's meaning.
 
+## Third step: a preposition that opens its own phrase
+
+Hamit found "I've fallen by this time" (Alice, chapter I) marked as the phrasal verb "fall by" (visit). The
+particle "by" belongs to "by this time". Before a two-word phrasal verb whose particle is also a preposition is
+shown, the reader now checks whether that preposition opens a phrase of its own:
+- another dictionary expression starts there (a prepositional phrase, discourse marker or chunk: "on board",
+  "in front of", "in spite of", "by chance", "on end"), unless the next word is an owner or a pronoun that is
+  also the verb's object ("drinking in his words", "tried it on her own head"); or
+- a time follows after by / in / on / till / until / since / before / during / within ("by this time",
+  "in the morning", "on that day", "by now").
+"over", "up", "out", "off", "down", "away" and "back" are left out ("hand it over here", "ran out of breath").
+
+This hides 123 phrasal-verb highlights in the 12 development books, 57 in the held-out books and 38 in the new
+books. A check of 50 hidden highlights from a first draft found 5 right ones; "hand it over here", "thought it
+over and over" and "gone through that day" led to leaving out "over" and the time check after "through". The two
+left are "joining in the game" and "bear in mind" (the idiom "bear in mind" stays). The judged samples are unchanged (none of their right highlights was hidden).
+
 ## Re-running
 
 ```
