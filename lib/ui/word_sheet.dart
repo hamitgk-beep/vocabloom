@@ -24,6 +24,7 @@ import 'paragraph_view.dart';
 import 'meaning_parts.dart';
 import 'theme.dart';
 import 'tr_word_sheet.dart';
+import 'roots_page.dart';
 import '../tts/speech.dart';
 import '../tts/voice_ui.dart';
 
@@ -617,6 +618,9 @@ class _WordPanelState extends State<WordPanel> {
         ),
       );
     }
+
+    // ---------------- the word's Latin / Greek root, when the root list has it
+    if (!app.learnTurkish) children.add(WordRootCard(key: ValueKey('root-$lemma'), app: app, lemma: lemma));
 
     // ---------------- word family, opened on request
     children.add(
