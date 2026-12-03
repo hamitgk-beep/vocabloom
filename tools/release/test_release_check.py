@@ -125,6 +125,9 @@ def fake_build(dist):
     put('Storilex-Windows/Storilex.exe'); put('Storilex-Windows/data/flutter_assets/a')
     os.makedirs(os.path.join(dist, 'Storilex-Android'))
     _zip(os.path.join(dist, 'Storilex-Android/app-release.apk'), ['AndroidManifest.xml', 'classes.dex'])
+    for abi in ('arm64-v8a', 'armeabi-v7a'):
+        _zip(os.path.join(dist, 'Storilex-Android/app-%s-release.apk' % abi),
+             ['AndroidManifest.xml', 'classes.dex', 'lib/%s/libapp.so' % abi])
     os.makedirs(os.path.join(dist, 'Storilex-iOS'))
     _zip(os.path.join(dist, 'Storilex-iOS/Storilex-unsigned.ipa'),
          ['Payload/Runner.app/Runner', 'Payload/Runner.app/MLKitTranslate_resource.bundle/x'])

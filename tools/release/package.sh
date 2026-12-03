@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Turns the five build artifacts of one build.yml run into the ten files the
+# Turns the five build artifacts of one build.yml run into the twelve files the
 # 'latest' release carries. Used by the dry run in build.yml (every pull
 # request and push) and by release.yml (the real release), so what a pull
 # request checks is exactly what a release publishes.
@@ -7,7 +7,7 @@
 #   tools/release/package.sh DIST
 #
 # DIST holds the downloaded artifacts as folders: Storilex-Windows,
-# Storilex-Android (app-release.apk), Storilex-iOS (Storilex-unsigned.ipa),
+# Storilex-Android (app-release.apk and the per-processor APKs), Storilex-iOS (Storilex-unsigned.ipa),
 # Storilex-macOS (Storilex.app's contents) and Storilex-Linux. The files are
 # written next to them in DIST. Nothing is uploaded here.
 set -euo pipefail
@@ -18,6 +18,9 @@ done
 rm -rf legacy-windows
 (cd Storilex-Windows && zip -qr ../Storilex-Windows.zip .)
 cp Storilex-Android/app-release.apk Storilex-Android.apk
+# One APK per processor type: the app's update downloads only its own.
+cp Storilex-Android/app-arm64-v8a-release.apk Storilex-Android-arm64-v8a.apk
+cp Storilex-Android/app-armeabi-v7a-release.apk Storilex-Android-armeabi-v7a.apk
 cp Storilex-iOS/Storilex-unsigned.ipa Storilex-iOS-unsigned.ipa
 (cd Storilex-macOS && zip -qry ../Storilex-macOS.zip .)
 tar -czf Storilex-Linux.tar.gz -C Storilex-Linux .

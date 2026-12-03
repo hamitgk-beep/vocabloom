@@ -8,6 +8,12 @@
       "en": "Word families fixed: for words that are both a verb and a noun (concern, cause, act…) each row now shows its own meaning and its own example; examples using another part of speech, or repeated, are gone. The root card names every form of the root (cert / cern / cret) and explains the endings after it. Roots and affixes now has its own place in the More menu, next to Grammar."
     },
     {
+      "id": "app-smaller-android-updates",
+      "area": "app",
+      "tr": "Android güncellemeleri çok daha küçük: uygulamanın içindeki yerel kütüphaneler artık sıkıştırılmış, güncelleme de yalnızca telefonunun işlemcisine ait APK'yı indiriyor (310 MB yerine yaklaşık 90 MB). Güncelleme bildiriminde indirme boyutu yazıyor.",
+      "en": "Much smaller Android updates: the app's native libraries are now compressed, and the update downloads only the APK for your phone's processor (about 90 MB instead of 310 MB). The update banner shows the download size."
+    },
+    {
       "id": "dictionary-roots-affixes",
       "area": "dictionary",
       "tr": "Kökler ve ekler büyüdü: 304 Latince ve Yunanca kök, 62 ön ek (un-, re-, mis-, over-…) ve 60 son ek (-er, -less, -ful, -proof…), toplam 1.782 kelime. Her gün yeni bir \"Günün kökü\", kelime parçaları renkli (ön ek, kök, son ek) ve her liste için yıldız kazandıran bir oyun var: seri tut, kaçırdıklarını tekrar listene ekle. Okurken teacher gibi kelimelerde panel eki de açıklıyor (teach + -er = yapan kişi).",

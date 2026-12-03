@@ -64,4 +64,4 @@ Uygulamalar yalnızca **daha büyük** build numarasına güncellenir. Kötü bi
 
 - Yayımlama, eski yöntemle aynıdır: `latest` önce silinir, sonra yeniden oluşturulur. Arada kısa bir boşluk olur. Bu, mevcut uygulamaların okuduğu yapıyı değiştirmemek için bilerek korundu.
 - `release.yml` ancak `main`'de olduğunda başlatılabilir. Bu yüzden ilk gerçek deneme birleştirmeden sonra yapılabilir. Mantığı `tools/release/test_release_check.py` testleri ve PR'daki kuru çalıştırma sınar.
-- #103 eski `release` işine dosya ekliyor (işlemciye göre APK, Windows manifesti). Bu PR birleşince #103'ün bu kısmı `tools/release/package.sh`, `release_files.txt` ve `release.yml`'ye taşınmalıdır.
+- Android'de işlemciye göre APK'lar (`Storilex-Android-arm64-v8a.apk`, `Storilex-Android-armeabi-v7a.apk`) `package.sh` ve `release_files.txt` ile yayına giriyor. Bu dosyalar eklenmeden önceki bir derleme (`allow_older` ile geri alma) artık paketlenemez, çünkü o derlemede bu APK'lar yok. #103'ün Windows manifesti kısmı henüz taşınmadı.
