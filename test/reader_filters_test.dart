@@ -118,4 +118,36 @@ void main() {
   test('grammar: a conditional without a comma finds its main clause', () {
     expect(grammar('"If I don\'t look out I\'ll be run over."', 'g_conditionals'), {"cond_1: If don't look I'll be run"});
   });
+
+  group('second audit round: phrasal verbs', () {
+    test('a verb of moving or resting with a place is not the phrasal verb', () {
+      expect(underlined('There was a woman sitting on the ground.', 'phrasal_verbs'), isNot(contains('sit on: sitting on')));
+      expect(underlined('Ben came through the door in the wall.', 'phrasal_verbs'), isNot(contains('come through: came through')));
+      expect(underlined('Tinette ran down the steps.', 'phrasal_verbs'), isNot(contains('run down: ran down')));
+      expect(underlined('She stood by the table.', 'phrasal_verbs'), isNot(contains('stand by: stood by')));
+      expect(underlined('He lay in bed and listened.', 'phrasal_verbs'), isNot(contains('lie in: lay in')));
+      expect(underlined('He stood for a long time before the glass.', 'phrasal_verbs'), isNot(contains('stand for: stood for')));
+    });
+    test('the real phrasal verbs stay', () {
+      expect(underlined('Sit up a little more stiffly, dear!', 'phrasal_verbs'), contains('sit up: Sit up'));
+      expect(underlined('He rolled up his shirt sleeves.', 'phrasal_verbs'), contains('roll up: rolled up'));
+      expect(underlined('"There, there!" went on the Badger, more kindly.', 'phrasal_verbs'), contains('go on: went on'));
+      expect(underlined('They made a new compact to stand by each other.', 'phrasal_verbs'), contains('stand by: stand by'));
+      expect(underlined('He sat down and wept.', 'phrasal_verbs'), contains('sit down: sat down'));
+      expect(underlined('She put on her spectacles.', 'phrasal_verbs'), contains('put on: put on'));
+    });
+    test('after a determiner or a name\'s "\'s" the word is a noun', () {
+      expect(underlined('Buck seized Thornton\'s hand in his teeth.', 'phrasal_verbs'), isNot(contains('hand in: hand in')));
+      expect(underlined('He was giving the orders in whispers.', 'phrasal_verbs'), isNot(contains('order in: orders in')));
+    });
+  });
+
+  test('second audit round: literal idioms and slang', () {
+    expect(underlined('Then the big guns came by.', 'idioms'), isEmpty);
+    expect(underlined('Herr Sesemann gave her his hand.', 'idioms'), isEmpty);
+    expect(underlined('Tiger Lily is just the same.', 'idioms'), isEmpty);
+    expect(underlined('It hurts just the same, whatever done it.', 'idioms'), contains('just the same: just the same'));
+    expect(underlined('He lay all along on the elephant\'s back.', 'idioms'), isEmpty);
+    expect(underlined('the challenge of bucks in the jungle', 'informal_slang'), isEmpty);
+  });
 }
