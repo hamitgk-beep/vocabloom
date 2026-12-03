@@ -121,6 +121,14 @@ void main() {
     final second = await mt.translate(user, 'He sat on the bank of the river.');
     step('secondTranslation', {'tr': second, 'ms': sw.elapsedMilliseconds});
     expect(second, isNotNull);
+    // The sentence Google ML Kit got wrong on a phone ("Bu zamana kadar kaç
+    // kilometreyi meraklandırdım? Yüksek sesle söyledi."): the miles stay
+    // miles and "fallen" is "düşmek", not "fall by = uğramak".
+    final alice = await mt.translate(user, "'I wonder how many miles I've fallen by this time?' she said aloud.");
+    step('aliceTranslation', alice);
+    expect(alice, allOf(contains('mil'), contains('düş')));
+    expect(alice, isNot(contains('kilometre')));
+    expect(alice, isNot(contains('uğra')));
     // A batch of sentences, as when paging through a chapter.
     final batch = [
       'Although the night was cold and the road was long, the old man kept walking.',

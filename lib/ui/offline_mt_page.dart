@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -6,7 +8,7 @@ import '../app_state.dart';
 import '../l10n.dart';
 import '../mt/offline_mt.dart';
 
-/// Settings > Offline translation (Windows): the learner chooses to download
+/// Settings > Offline translation (Windows, Android): the learner chooses to download
 /// the OPUS-MT model after seeing its size and license, can cancel the
 /// download, turn the feature off and delete the model.
 class OfflineMtPage extends StatelessWidget {
@@ -24,8 +26,12 @@ class OfflineMtPage extends StatelessWidget {
         title: Text(L('Çeviri modeli indirilsin mi?', 'Download the translation model?')),
         content: SingleChildScrollView(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(L('Boyut: ${formatBytes(_spec.totalBytes)} (bir kez indirilir, bilgisayarında kalır).',
-                'Size: ${formatBytes(_spec.totalBytes)} (downloaded once, stays on your computer).')),
+            Text(L('Boyut: ${formatBytes(_spec.totalBytes)} (bir kez indirilir, cihazında kalır).',
+                'Size: ${formatBytes(_spec.totalBytes)} (downloaded once, stays on your device).')),
+            if (Platform.isAndroid) ...[
+              const SizedBox(height: 8),
+              Text(L('Büyük bir dosyadır: Wi-Fi ile indirmen önerilir.', 'It is a large file: downloading over Wi-Fi is recommended.')),
+            ],
             const SizedBox(height: 8),
             Text(L('Lisans: ${_spec.license}. Kaynak: ${_spec.attribution}.', 'License: ${_spec.license}. Credit: ${_spec.attribution}.')),
             const SizedBox(height: 8),
@@ -73,8 +79,8 @@ class OfflineMtPage extends StatelessWidget {
           final s = mt.state;
           return ListView(padding: const EdgeInsets.all(16), children: [
             Text(
-              L('Cümle panelinde Türkçe çeviriyi internetsiz ve ücretsiz gösterir. Yalnızca Windows içindir; sen indirmeden hiçbir şey indirilmez.\n\nÇeviriler bir yazılım tarafından otomatik üretilir ve hata içerebilir; özellikle deyimlerde ve birden çok anlamı olan kelimelerde. Yalnızca cümlenin Türkçesini göstermek için kullanılır: sözlük anlamlarını, deyimleri ve tekrar kartlarının puanlamasını değiştirmez.',
-                  'Shows the Turkish of a sentence without internet, for free. Windows only; nothing is downloaded until you choose to.\n\nThe translations are made automatically by software and may contain mistakes, especially with idioms and words that have several meanings. They are only used to show a sentence in Turkish: they never change dictionary meanings, idioms or how review cards are scored.'),
+              L('Cümle panelinde Türkçe çeviriyi internetsiz ve ücretsiz gösterir. ${Platform.isAndroid ? 'Telefonun hazır çevirisinden (Google ML Kit) daha doğrudur, ama bir cümlenin çevrilmesi birkaç saniye sürebilir. ' : ''}Sen indirmeden hiçbir şey indirilmez.\n\nÇeviriler bir yazılım tarafından otomatik üretilir ve hata içerebilir; özellikle deyimlerde ve birden çok anlamı olan kelimelerde. Yalnızca cümlenin Türkçesini göstermek için kullanılır: sözlük anlamlarını, deyimleri ve tekrar kartlarının puanlamasını değiştirmez.',
+                  'Shows the Turkish of a sentence without internet, for free. ${Platform.isAndroid ? "More accurate than the phone's built-in translation (Google ML Kit), but a sentence can take a few seconds. " : ''}Nothing is downloaded until you choose to.\n\nThe translations are made automatically by software and may contain mistakes, especially with idioms and words that have several meanings. They are only used to show a sentence in Turkish: they never change dictionary meanings, idioms or how review cards are scored.'),
               style: theme.textTheme.bodyLarge,
             ),
             const SizedBox(height: 16),

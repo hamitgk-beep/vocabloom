@@ -453,7 +453,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the settings entry is only on Windows', (tester) async {
+    testWidgets('the settings entry is only where the model runs (Windows, Android)', (tester) async {
       OfflineMt.debugSupported = false;
       await pump(tester, SettingsPage(app: app));
       expect(find.byKey(const ValueKey('settings-offline-mt')), findsNothing);
