@@ -587,6 +587,7 @@ class _WordPanelState extends State<WordPanel> {
                   LangLine(en: true, child: TapText(exs[k].$1, style: panelEnStyle(theme, size: 14.5))),
                   const SizedBox(height: 4),
                   LangLine(en: false, child: Text(exs[k].$2, style: panelTrStyle(theme, size: 14.5))),
+                  ExampleCredit(app.dict.exampleCredit('w:$lemma', exs[k].$1)),
                 ],
               ],
             ),

@@ -8,6 +8,12 @@
       "en": "New: word roots. The \"Word roots\" section of the Dictionary tab has 57 Latin and Greek roots and 372 words built on them (e.g. dict = to say: predict, verdict). While reading, the word panel shows the word's parts and its root family; each root has a short practice, and missed words can go to your review list."
     },
     {
+      "id": "dictionary-sources-licences",
+      "area": "dictionary",
+      "tr": "Sözlük kaynakları düzenlendi: kelime anlamları artık doğrudan Vikisözlük'ün Ekim 2026 sürümünden geliyor (699 kelime yeni anlam kazandı). Tatoeba örnek cümlelerinin altında cümle numarası ve yazarı yazıyor. Ayarlar > Gizlilik ve lisanslar sayfası kaynakları ve yapay zekâyla yazılan bölümleri açıkça belirtiyor.",
+      "en": "Dictionary sources tidied up: word meanings now come straight from the October 2026 Wiktionary (699 words gained a meaning). Tatoeba example sentences show their sentence number and author below them. Settings > Privacy and licenses names the sources and the parts written with AI."
+    },
+    {
       "id": "android-offline-mt",
       "area": "ai",
       "tr": "Android'de daha doğru cümle çevirisi: Ayarlar > Çevrimdışı çeviri'den isteğe bağlı OPUS-MT modelini (531 MB, bir kez) indirebilirsin. Açıkken cümle panelleri telefonun hazır çevirisi yerine bu modeli kullanır; internetsiz ve ücretsizdir.",

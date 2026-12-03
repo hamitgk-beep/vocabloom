@@ -606,7 +606,9 @@ void main() {
       ('The sea was calm and the water was perfectly still.', 'still', 'still', null, false), // picker: grammar word
       ('She is still here.', 'still', 'still', null, false),
       (golf, 'course', 'course', 'saha, pist', true), // sure
-      ('She took an evening course in English literature.', 'course', 'course', null, true), // only likely; common meaning confirmed
+      // Sure since 2026-12-03: Wiktionary (kaikki.org dump of 2026-10) gives "ders" for course, which agrees
+      // with the WordNet "course of study" sense; the Kindle compilation only had "mecra".
+      ('She took an evening course in English literature.', 'course', 'course', 'ders, kurs', true),
       ('We took a through train from London to Edinburgh.', 'through', 'through', null, false),
       // Sure since the river sense reads Hamit's checked "kıyı, nehir kenarı"
       // (its old Turkish was derived from a damdafayton line).

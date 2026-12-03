@@ -289,6 +289,7 @@ class _TrWordPanelState extends State<TrWordPanel> {
                   Text(x.tr, style: TextStyle(fontFamily: readingFont, fontSize: 16.5, height: 1.35, color: theme.colorScheme.onSurface)),
                   const SizedBox(height: 4),
                   Text(x.en, style: TextStyle(fontSize: 14.5, height: 1.3, color: enColor(theme))),
+                  ExampleCredit(x.credit),
                 ]),
               ),
               if (Speech.supported) SpeakButton(x.tr, lang: 'tr', size: 20, tooltip: L('Cümleyi dinle', 'Listen to the sentence')),
@@ -306,7 +307,7 @@ class _TrWordPanelState extends State<TrWordPanel> {
             ),
           ));
         }
-        children.add(Text(L('Örnekler: Tatoeba (CC BY 2.0 FR)', 'Examples: Tatoeba (CC BY 2.0 FR)'), style: TextStyle(fontSize: 11.5, color: theme.hintColor)));
+        children.add(Text(L('Örnekler: Tatoeba katkıcıları (CC BY 2.0 FR)', 'Examples: Tatoeba contributors (CC BY 2.0 FR)'), style: TextStyle(fontSize: 11.5, color: theme.hintColor)));
       }
     }
 

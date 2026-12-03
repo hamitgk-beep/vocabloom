@@ -274,3 +274,23 @@ String posLabel(String? pos) {
   final e = own[pos];
   return e == null ? pos : L(pos, e);
 }
+
+/// Small grey author line under a Tatoeba example sentence
+/// ("Tatoeba #1234 · alice, bora"), as its licence asks. Nothing for null.
+class ExampleCredit extends StatelessWidget {
+  final String? credit;
+  const ExampleCredit(this.credit, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    if (credit == null) return const SizedBox.shrink();
+    final t = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 3),
+      child: Text(credit!,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: t.textTheme.labelSmall?.copyWith(color: t.colorScheme.onSurfaceVariant, fontWeight: FontWeight.w400)),
+    );
+  }
+}

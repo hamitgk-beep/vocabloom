@@ -18,6 +18,7 @@ on:
       - 'tools/build_dict.py'
       - 'tools/main_meanings.py'
       - 'tools/data/main_meanings.jsonl.gz'
+      - 'tools/data/tatoeba_attribution.jsonl.gz'
       - 'tools/tr_en/**'
       - 'tools/contrib/**'
       - '.github/workflows/lexicon-provenance.yml'

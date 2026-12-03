@@ -9,6 +9,7 @@ import '../l10n.dart';
 import '../nlp/text.dart';
 import 'contrib_verified.dart';
 import 'review_verified.dart';
+import 'tatoeba_credit.dart';
 
 class Sense {
   final int synId;
@@ -61,7 +62,7 @@ Map<String, String> get posNames => uiEnglish
 /// damdafayton meanings were taken out: tools/lexicon_provenance/drop_damdafayton.py);
 /// WordNet gives English senses and base forms.
 class DictDb {
-  static const _version = '65';
+  static const _version = '66';
 
   /// Version of the bundled dictionary; part of the context-meaning cache
   /// keys and of the "wrong meaning" reports.
@@ -548,6 +549,19 @@ class DictDb {
       for (final r in db.select('SELECT en, tr FROM exs WHERE key=? LIMIT ?', [key, limit]))
         (r.columnAt(0) as String, r.columnAt(1) as String)
     ];
+  }
+
+  late final bool _exsCredit =
+      _hasExs && db.select('PRAGMA table_info(exs)').any((r) => r['name'] == 'en_id');
+
+  /// Author credit of a Tatoeba example sentence shown for [key]
+  /// ("Tatoeba #1234 · alice, bora"), or null for Storilex's own examples.
+  /// CC BY 2.0 FR asks for the author's name next to the sentence.
+  String? exampleCredit(String key, String en) {
+    if (!_exsCredit) return null;
+    final r = db.select('SELECT en_id, en_user, tr_user FROM exs WHERE key=? AND en=? AND en_id IS NOT NULL LIMIT 1', [key, en]);
+    if (r.isEmpty) return null;
+    return tatoebaCredit(r.first['en_id'] as int, r.first['en_user'] as String?, r.first['tr_user'] as String?);
   }
 
   late final bool _hasWd =

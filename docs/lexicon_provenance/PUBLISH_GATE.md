@@ -84,6 +84,13 @@ Kaynak kaybı tespitinin gerçek veride denenmesi: `RAW` olmadan üretilen kayı
 `--baseline` ile kontrol edildiğinde kapı 45.983 kaydı `regressions` listesine koydu (KeNet/Wiktionary bağı
 kaybolan `syn.tr`, `expr`, `tr_en` "wn" kayıtları) ve çıkış 1 verdi.
 
+## 3 Aralık 2026 sonrası
+
+Kindle yerine kaikki.org, Tatoeba atfı ve AI kararı sonrası `release` modunda approved 387.735 → 781.345;
+kapı hâlâ 1 döner. Ayrıntı ve kalanlar: `SOURCES_20261203.md`, `reports/gate_summary_release_20261203.json`.
+Kayıt başına `version` (döküm tarihi/SHA) kaynak sürümü eksikliğini kapatır; `ai_release_policy` tam ise üretilmiş
+AI kaydı `ai_unreviewed_disclosed` ile geçer; `replaced_by` bir kaynağın kendi köküyle değiştirildiğini kayıp saymaz.
+
 ## Testler
 
 `python3 -I -m unittest discover -s tools/lexicon_provenance -p 'test_*.py' -v` — 32 test, yalnız sentetik veri ve

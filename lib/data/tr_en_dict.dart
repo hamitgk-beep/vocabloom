@@ -6,13 +6,15 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
+import 'tatoeba_credit.dart';
+
 /// Turkish word -> English meanings, for English speakers who read Turkish
 /// books. Built by tools/tr_en/build_tr_en.py from open data only:
 /// Kaikki.org / English Wiktionary (CC BY-SA 4.0), FrequencyWords (CC BY-SA
 /// 4.0, ranking only) and Tatoeba sentence pairs (CC BY 2.0 FR).
 class TrEnDict {
   // Bump when assets/tr_en.db changes, so devices copy the new one.
-  static const _version = '11';
+  static const _version = '12';
   final Database db;
   TrEnDict(this.db);
 
@@ -237,6 +239,8 @@ class TrEnDict {
     'mı', 'mi', 'mu', 'mü',
   ];
 
+  late final bool _exCredit = db.select('PRAGMA table_info(ex)').any((r) => r['name'] == 'en_id');
+
   TrEntry? entry(String lemma) {
     final r = db.select('SELECT word, senses FROM lemma WHERE word=?', [lemma]);
     if (r.isEmpty) return null;
@@ -245,7 +249,9 @@ class TrEnDict {
         TrSense((s as Map)['p'] as String? ?? '', [for (final g in s['g'] as List) '$g'], s['s'] as String?),
     ];
     final ex = [
-      for (final e in db.select('SELECT tr, en, id FROM ex WHERE lemma=?', [lemma])) TrExample(e['tr'] as String, e['en'] as String, e['id'] as int?),
+      for (final e in db.select('SELECT tr, en, id${_exCredit ? ', en_id, en_user, tr_user' : ''} FROM ex WHERE lemma=?', [lemma]))
+        TrExample(e['tr'] as String, e['en'] as String, e['id'] as int?,
+            _exCredit && e['en_id'] != null ? tatoebaCredit(e['en_id'] as int, e['en_user'] as String?, e['tr_user'] as String?) : null),
     ];
     return TrEntry(lemma, senses, ex);
   }
@@ -361,7 +367,10 @@ class TrSense {
 class TrExample {
   final String tr, en;
   final int? tatoebaId;
-  const TrExample(this.tr, this.en, this.tatoebaId);
+
+  /// "Tatoeba #1234 · alice, bora" for a Tatoeba sentence pair, null for Storilex's own.
+  final String? credit;
+  const TrExample(this.tr, this.en, this.tatoebaId, [this.credit]);
 }
 
 class TrEntry {
