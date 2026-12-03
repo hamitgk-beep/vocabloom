@@ -26,7 +26,19 @@ bool readerShows(Expr e, String text, List<Token> toks, List<int> idx, List<(int
       // "he would not open his mouth" (say nothing) is the idiom; "she opened her mouth wide" is not
       if (phrase == "open one's mouth" && !c.negatedBefore) return false;
       // "all along the path" is "along the path"; "knew it all along" is the idiom
-      if (phrase == 'all along' && c.wordAfter != null && _determiners.contains(c.wordAfter)) return false;
+      if (phrase == 'all along' && c.wordAfter != null && (_determiners.contains(c.wordAfter) || _locationPrepositions.contains(c.wordAfter))) {
+        return false;
+      }
+      // "Tiger Lily is just the same": alike; the idiom is "I'll go, just the same" (all the same)
+      if (phrase == 'just the same' && c.wordBefore != null && (_beGet.contains(c.wordBefore) || const {'look', 'looks', 'looked', 'seem', 'seems', 'seemed', 'feel', 'felt', 'remain', 'remained', 'stay', 'stayed'}.contains(c.wordBefore))) {
+        return false;
+      }
+      // "gave her his hand" is a handshake; the idiom is "give someone a hand"
+      if (phrase == 'give someone a hand' && !idx.any((i) => toks[i].lower == 'a')) return false;
+      // "we can't stand up": the legs, not "can't stand" (dislike)
+      if (phrase == "can't stand" && c.wordAfter == 'up') return false;
+      // "all set free", "we all set out": "all" + "set"
+      if (phrase == 'all set' && const {'free', 'out', 'off', 'to', 'about', 'up', 'down', 'forth'}.contains(c.wordAfter)) return false;
     case 'prepositional_phrases':
       if (_hiddenPrepositional.contains(phrase)) return false;
       // "to it", "on that", "in this": a preposition and a pronoun are no fixed expression
@@ -38,6 +50,25 @@ bool readerShows(Expr e, String text, List<Token> toks, List<int> idx, List<(int
       if (phrase == 'as well as' && _comparisonNext.contains(c.wordAfter)) return false;
     case 'phrasal_verbs':
       if (_hiddenPhrasal.contains(phrase)) return false;
+      // "giving the orders in", "Thornton's hand in his teeth": after a determiner or a name's "'s" the
+      // first word is a noun, not the verb
+      final before = c.wordBefore;
+      if (before != null && !before.endsWith("'s") && _nounDeterminers.contains(before)) return false;
+      if (before != null && c.nameBefore) return false;
+      // "sat on the bench", "came through the door", "ran down the steps": a verb of moving or resting and a
+      // preposition with its place, not the phrasal verb ("sit on" a secret, "come through" an illness).
+      // "went on the Badger" (went on speaking) and "go through the papers" are left alone.
+      final pw = phrase.split(' ');
+      if (pw.length == 2 && c.wordAfter != null && !(c.wordAfter == 'a' && _degreeAfterA.contains(c.secondWordAfter))) {
+        final place = _placeVerbs.contains(pw[0]) && _placeParticles.contains(pw[1]) && !(pw[0] == 'go' && (pw[1] == 'through' || pw[1] == 'on')) ||
+            const {'stand', 'sit', 'lie'}.contains(pw[0]) && pw[1] == 'by';
+        if (place && _placeStarts.contains(c.wordAfter)) return false;
+      }
+      // "stood for a long time": how long, not "stand for" (mean, tolerate)
+      if (pw.length == 2 && pw[1] == 'for' && c.wordAfter != null &&
+          ((c.wordAfter == 'a' || c.wordAfter == 'an') && _durationAfterA.contains(c.secondWordAfter) || _durations.contains(c.wordAfter))) {
+        return false;
+      }
     case 'discourse_markers':
       if (_edgeMarkers.contains(phrase) && !(c.startsClause && c.endsClause)) return false;
       if (_sideMarkers.contains(phrase) && !(c.startsClause || c.endsClause)) return false;
@@ -67,6 +98,10 @@ bool readerShows(Expr e, String text, List<Token> toks, List<int> idx, List<(int
       }
       // "tongues hanging out", "hung out of the windows": literal; the slang is "hang out with friends"
       if (phrase == 'hang out' && !const {'with', 'together'}.contains(c.wordAfter)) return false;
+      // "the challenge of bucks in the jungle": deer; the slang is money ("ten bucks", "a few bucks")
+      if ((phrase == 'bucks' || phrase == 'buck') && !(c.wordBefore != null && (_moneyCounts.contains(c.wordBefore) || RegExp(r'^\d').hasMatch(c.wordBefore!)))) {
+        return false;
+      }
     case 'irregular_verbs':
       // "the left", "a bit", "to lay": a noun after a determiner, or the base form of another verb
       final b = c.wordBefore;
@@ -160,6 +195,22 @@ class _Context {
   String? get wordBefore => startsClause ? null : toks[idx.first - 1].lower;
   String? get wordAfter => endsClause ? null : toks[idx.last + 1].lower;
 
+  /// The second word after the expression, when no mark comes between.
+  String? get secondWordAfter {
+    if (endsClause) return null;
+    final j = idx.last + 1;
+    if (j + 1 >= toks.length || j + 1 > sLast || _mark.hasMatch(text.substring(toks[j].end, toks[j + 1].start))) return null;
+    return toks[j + 1].lower;
+  }
+
+  /// A name with "'s" right before the expression ("Thornton's hand in"), not "it's" or "he's".
+  bool get nameBefore {
+    if (startsClause) return false;
+    final t = toks[idx.first - 1];
+    return t.lower.endsWith("'s") && _capital(t.text) && !_iForms.contains(t.lower) &&
+        !const {"it's", "he's", "she's", "that's", "there's", "what's", "who's", "here's", "where's", "let's"}.contains(t.lower);
+  }
+
   /// A negation in the three words before the expression ("would not open his mouth").
   late final bool negatedBefore = () {
     for (var i = idx.first - 1; i >= sFirst && i >= idx.first - 3; i--) {
@@ -250,6 +301,29 @@ bool _conjunctionHere(String phrase, _Context c) {
 /// Phrasal-verb entries that are not phrasal verbs in running text.
 const _hiddenPhrasal = {'out in'};
 
+/// Words after which a phrasal verb's first word is a noun ("the orders in", "his hand in"). "her", "that"
+/// and "this" are left out: "told her to sit down", "the dog that came back".
+const _nounDeterminers = {'a', 'an', 'the', 'my', 'your', 'his', 'its', 'our', 'their', 'every', 'each', 'no', "one's"};
+
+/// "sit up a little", "run down a bit": a degree, not a place.
+const _degreeAfterA = {'little', 'bit', 'few', 'lot', 'moment', 'minute', 'while', 'good', 'great', 'long', 'second', 'trifle'};
+const _durationAfterA = {'long', 'moment', 'minute', 'while', 'second', 'few', 'little', 'short', 'day', 'week', 'year', 'month', 'time', 'fortnight', 'hour', 'instant'};
+const _durations = {'hours', 'days', 'years', 'weeks', 'minutes', 'months', 'ages', 'ever'};
+
+/// Verbs of moving and resting, and the prepositions that give them a place ("sat on the bench").
+const _placeVerbs = {
+  'sit', 'stand', 'lie', 'sleep', 'go', 'come', 'walk', 'run', 'step', 'fall', 'climb', 'jump', 'drive', 'speed', 'lead', 'burn',
+  'rush', 'hurry', 'ride', 'fly', 'swim', 'crawl', 'creep', 'march', 'wander', 'float', 'hop', 'dash', 'slip', 'sink',
+  'live', 'dwell', 'stay', 'hide', 'rest', 'play', 'travel', 'sail',
+};
+const _moneyCounts = {
+  'a', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'twenty', 'fifty', 'hundred', 'thousand',
+  'few', 'couple', 'extra', 'quick', 'million', 'big',
+};
+const _placeParticles = {'in', 'on', 'through', 'up', 'down', 'at', 'onto', 'along'};
+const _placeStarts = {'a', 'an', 'the', 'my', 'your', 'his', 'her', 'its', 'our', 'their', 'this', 'that', 'these', 'those', 'bed'};
+const _locationPrepositions = {'on', 'in', 'over', 'under', 'along', 'across', 'through', 'by', 'at', 'upon'};
+
 /// Prepositional-phrase entries that are ordinary places and things in running text ("in the house",
 /// "on the table") rather than fixed expressions ("at last", "in spite of").
 const _hiddenPrepositional = {
@@ -316,4 +390,11 @@ const hiddenIdioms = {
   "dry one's eyes", "hold one's breath", "scratch one's head", "rub one's hands together", "put one's hand in one's pocket",
   "raise one's voice", "spread one's wings", "stand on one's head", "over one's head", 'up in the air', 'turn the corner',
   'gnash one\'s teeth', 'foam at the mouth', 'froth at the mouth', 'roll one\'s eyes', 'bite one\'s nails', 'take a step',
+  "take one's medicine", 'join hands',
+  // things and people named by an adjective and a noun: literal in stories ("the big guns", "black hats",
+  // "deep water", "the loose end of the rope"); second audit round, December 2026
+  'big gun', 'black hat', 'deep water', 'loose end', 'loose ends', 'green light', 'old hat', 'old hand',
+  'free hand', 'heavy hand', "horse's mouth", 'bad egg', 'hot potato', 'wooden spoon', 'young blood', 'little mad',
+  'high summer', 'one second', 'big hand', 'long drink', 'fourth wall', 'rolling stone', 'all eyes', 'hold water',
+  'get right', 'fly low', 'and his mother', 'place to be', 'ear to the ground',
 };
