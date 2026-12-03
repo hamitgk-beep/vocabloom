@@ -129,16 +129,21 @@ void main() {
     await tester.pumpWidget(shell(Scaffold(body: FilterPanel(app: app))));
     await tester.pump();
     // Three groups; the grammar group opens with a tap.
-    expect(find.text('Kalıplar ve deyimler'), findsOneWidget);
-    expect(find.text('Kelime türleri'), findsOneWidget);
+    // English names lead; the Turkish interface adds the Turkish in brackets.
+    expect(find.text('Phrases & idioms'), findsOneWidget);
+    expect(find.text('(Kalıplar ve deyimler)'), findsOneWidget);
+    expect(find.text('Word types'), findsOneWidget);
+    expect(find.text('(Kelime türleri)'), findsOneWidget);
     expect(find.byKey(const ValueKey('filter-g_tenses')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('filter-group-1')));
     await tester.pump();
     for (final id in grammarCatIdsForTest) {
       expect(find.byKey(ValueKey('filter-$id')), findsOneWidget, reason: id);
     }
-    expect(find.text('Zamanlar'), findsOneWidget);
-    expect(find.text('Koşul cümleleri'), findsOneWidget);
+    expect(find.text('Tenses'), findsOneWidget);
+    expect(find.text('Conditionals'), findsOneWidget);
+    expect(find.textContaining('(Zamanlar)'), findsOneWidget);
+    expect(find.textContaining('(Koşul cümleleri)'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('filter-g_tenses')));
     await tester.pump();
     expect(app.enabledCats, contains('g_tenses'));
@@ -203,6 +208,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(GrammarTopicPage), findsOneWidget);
     app.setAllCats(false);
+  });
+
+  testWidgets('the English interface shows the filter names without Turkish', (tester) async {
+    uiEnglish = true;
+    app.setAllCats(false);
+    tester.view.physicalSize = Size(390, shots == null ? 6000 : 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(shell(Scaffold(body: FilterPanel(app: app))));
+    await tester.pump();
+    expect(find.text('Phrases & idioms'), findsOneWidget);
+    expect(find.text('(Kalıplar ve deyimler)'), findsNothing);
+    expect(find.text('Idioms'), findsOneWidget);
+    expect(find.textContaining('(Deyimler)'), findsNothing);
+    await shot(tester, 'filters_en');
   });
 
   testWidgets('English interface and dark mode', (tester) async {

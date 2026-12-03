@@ -993,14 +993,34 @@ class SenseEngine {
   bool _ownOnly = false;
 
   /// Main Turkish meanings of [lemma] (ft), cross references left out.
+  /// The word's main Turkish meanings (ft), the most common first. damdafayton
+  /// used to decide which line led; since it left ft
+  /// (tools/lexicon_provenance/drop_damdafayton.py) the lines follow the order
+  /// of the word's checked own senses instead ("know": "bilmek" before
+  /// "tanımak", as in Hamit's list). Lines no checked sense shares keep
+  /// their place after them; nothing is added.
   List<String> mainTr(String lemma) => _mainTrCache.putIfAbsent(lemma, () {
         final r = dict.db.select('SELECT tr FROM ft WHERE word=?', [lemma]);
         if (r.isEmpty) return const [];
         try {
-          return (jsonDecode(r.first.columnAt(0) as String) as List)
+          final lines = (jsonDecode(r.first.columnAt(0) as String) as List)
               .cast<String>()
               .where((t) => t.trim().isNotEmpty && !t.toLowerCase().contains('bakınız') && !DictDb.badMeaning(t))
               .toList();
+          final own = dict.lookup(lemma).trFreeDict.map(_split).toList();
+          int place(String line) {
+            final ts = _split(line).toSet();
+            for (var i = 0; i < own.length; i++) {
+              if (own[i].any(ts.contains)) return i;
+            }
+            return own.length;
+          }
+
+          final at = {for (var i = 0; i < lines.length; i++) lines[i]: (place(lines[i]), i)};
+          return [...lines]..sort((a, b) {
+              final x = at[a]!, y = at[b]!;
+              return x.$1 != y.$1 ? x.$1.compareTo(y.$1) : x.$2.compareTo(y.$2);
+            });
         } catch (_) {
           return const [];
         }

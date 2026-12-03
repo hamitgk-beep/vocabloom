@@ -300,15 +300,15 @@ class InventoryReadOnly(unittest.TestCase):
     def test_databases_unchanged_and_records_written(self):
         with tempfile.TemporaryDirectory() as tmp:
             # pick one real word from the build input so ft is reproducible
-            with gzip.open(os.path.join(REPO, 'tools', 'data', 'main_meanings.jsonl.gz'), 'rt', encoding='utf-8') as f:
-                j = None
-                for line in f:
-                    j = json.loads(line)
-                    if j.get('wk') and j.get('dm'):
-                        break
             sys.path.insert(0, os.path.join(REPO, 'tools'))
             import main_meanings as mm
-            lines = mm.merged(j['w'], j['wk'], j['dm'])
+            with gzip.open(os.path.join(REPO, 'tools', 'data', 'main_meanings.jsonl.gz'), 'rt', encoding='utf-8') as f:
+                j = lines = None
+                for line in f:
+                    j = json.loads(line)
+                    lines = mm.merged(j['w'], j.get('wk', []), j.get('dm', []))
+                    if lines:
+                        break
             dpath, tpath = os.path.join(tmp, 'dict.db'), os.path.join(tmp, 'tr_en.db')
             d = sqlite3.connect(dpath)
             d.executescript('''
