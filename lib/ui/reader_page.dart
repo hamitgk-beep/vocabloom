@@ -684,8 +684,16 @@ class _FilterPanelState extends State<FilterPanel> {
             padding: const EdgeInsets.symmetric(vertical: 10),
             child: Row(
               children: [
+                // The English name is the one met in books, so it leads;
+                // the Turkish interface adds the Turkish name below it.
                 Expanded(
-                  child: Text(L(tr, en), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(en, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                      if (!uiEnglish) Text('($tr)', style: theme.textTheme.bodySmall),
+                    ],
+                  ),
                 ),
                 if (on > 0)
                   Container(
@@ -798,13 +806,22 @@ class _FilterPanelState extends State<FilterPanel> {
       height: 14,
       decoration: BoxDecoration(color: c.color, shape: BoxShape.circle),
     ),
+    // The English name of the type is worth learning, so it is the title in
+    // both interfaces; the Turkish one adds the Turkish name below it.
     title: Text(
-      uiEnglish ? c.name : c.tr,
+      c.name,
       style: TextStyle(color: _shade(theme, c.color), fontWeight: FontWeight.w600),
     ),
-    // The English name of the type is worth learning, so the Turkish
-    // interface shows it after the description.
-    subtitle: Text(uiEnglish ? c.desc : '${c.desc} (${c.name})'),
+    subtitle: uiEnglish
+        ? Text(c.desc)
+        : Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: '(${c.tr})', style: const TextStyle(fontWeight: FontWeight.w600)),
+                TextSpan(text: '\n${c.desc}'),
+              ],
+            ),
+          ),
   );
 
   Widget _legend(Color c, String t) => Padding(
