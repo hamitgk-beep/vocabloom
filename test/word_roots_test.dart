@@ -62,16 +62,50 @@ void main() {
     }
   });
 
-  test('every word is in the dictionary with a Turkish meaning', () {
+  test('affixes: the affix is marked, the parts spell the word, the base is named', () {
+    expect(roots.prefixes.length, greaterThan(25));
+    expect(roots.suffixes.length, greaterThan(25));
+    for (final a in [...roots.prefixes, ...roots.suffixes]) {
+      expect(a.does, isNotNull, reason: a.id);
+      for (final w in a.words) {
+        final marked = w.parts.where((p) => p.isRoot).toList();
+        expect(marked, hasLength(1), reason: w.word);
+        expect(a.forms, contains(marked.single.text), reason: w.word);
+        expect(w.parts.where((p) => !p.isRoot).every((p) => p.base != null && p.base!.isNotEmpty), isTrue, reason: w.word);
+      }
+    }
+    final teacher = roots.of('teacher').single.$2;
+    expect(teacher.parts.map((p) => p.text), ['teach', 'er']);
+    expect(teacher.parts.first.base, 'teach');
+    final happiness = roots.of('happiness').single.$2;
+    expect(happiness.parts.first.base, 'happy');
+    expect(roots.of('unhappy').single.$1.label, 'un-');
+    expect(roots.byId('in', RootKind.prefix)!.label, 'in- / im- / il- / ir-');
+  });
+
+  test('ids are unique within each kind', () {
+    for (final k in RootKind.values) {
+      final ids = roots.ofKind(k).map((r) => r.id).toList();
+      expect(ids.toSet().length, ids.length, reason: k.name);
+    }
+  });
+
+  test('every word, and every base word, is in the dictionary with a Turkish meaning', () {
     final d = DictDb();
     d.db = sqlite3.open('assets/dict.db', mode: OpenMode.readOnly);
     d.load();
-    final missing = <String>[];
-    for (final r in roots.roots) {
+    bool hasTr(String w) {
+      final info = d.lookup(w);
+      return info.trFreeDict.isNotEmpty || info.senses.any((s) => s.tr.isNotEmpty) || d.ownSenses(w).isNotEmpty;
+    }
+
+    final missing = <String>{};
+    for (final r in roots.all) {
       for (final w in r.words) {
-        final info = d.lookup(w.word);
-        final hasTr = info.trFreeDict.isNotEmpty || info.senses.any((s) => s.tr.isNotEmpty) || d.ownSenses(w.word).isNotEmpty;
-        if (!hasTr) missing.add(w.word);
+        if (!hasTr(w.word)) missing.add(w.word);
+        for (final p in w.parts) {
+          if (p.base != null && !hasTr(p.base!)) missing.add('base:${p.base}');
+        }
       }
     }
     expect(missing, isEmpty);

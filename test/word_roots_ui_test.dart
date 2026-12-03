@@ -64,7 +64,8 @@ void main() {
     await pump(tester, DictionaryPage(app: app));
     await tester.tap(find.byKey(const ValueKey('open-roots')));
     await tester.pumpAndSettle();
-    expect(find.text('Kelime kökleri'), findsOneWidget);
+    expect(find.text('Kökler ve ekler'), findsOneWidget);
+    expect(find.byKey(const ValueKey('root-of-the-day')), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('roots-search')), 'verdict');
     await tester.pump();
     expect(find.byKey(const ValueKey('root-dict')), findsOneWidget);
@@ -73,6 +74,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Kök: dict'), findsOneWidget);
     expect(find.text('söylemek'), findsOneWidget);
+  });
+
+  testWidgets('the prefix and suffix tabs list affixes; an affix page explains what it does', (tester) async {
+    await pump(tester, RootsPage(app: app));
+    await tester.tap(find.text('Son ekler'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('root-er')), findsOneWidget);
+    expect(find.byKey(const ValueKey('root-dict')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('root-er')));
+    await tester.pumpAndSettle();
+    expect(find.text('Son ek: -er'), findsOneWidget);
+    expect(find.text('Fiile eklenir, isim yapar.'), findsOneWidget);
+    // The base word's Turkish comes from the dictionary: teach = öğretmek.
+    expect(find.textContaining('teach = ', findRichText: true), findsWidgets);
+  });
+
+  testWidgets('the word panel explains a word built with a suffix', (tester) async {
+    await pump(tester, const Scaffold(body: SizedBox.expand()));
+    final home = tester.element(find.byType(Scaffold));
+    showWordSheet(home, app, 'teacher', lemma: 'teacher');
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('word-root')), 300, scrollable: find.byType(Scrollable).last);
+    expect(find.text('EKİ'), findsOneWidget);
+    expect(find.textContaining('-er = işi yapan kişi', findRichText: true), findsWidgets);
+    expect(find.byKey(const ValueKey('root-open-er')), findsOneWidget);
   });
 
   testWidgets('"Add to My Words" puts the root family on the review list', (tester) async {
@@ -94,28 +120,50 @@ void main() {
       final q = (state.qs as List<RootQuestion>)[i];
       // Miss the first question, get the rest right.
       final pick = i == 0 ? q.options.firstWhere((o) => o != q.answer) : q.answer;
-      await tester.tap(find.text(pick).last);
+      await tester.ensureVisible(find.byKey(ValueKey('opt-$pick')));
+      await tester.tap(find.byKey(ValueKey('opt-$pick')));
       await tester.pump();
-      if (i == 0) expect(find.byIcon(Icons.cancel_rounded), findsOneWidget);
+      if (i == 0) expect(find.text('Bu sefer olmadı. Parçalara bak:'), findsOneWidget);
+      if (i == 2) expect(find.text('Seri 2'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const ValueKey('root-next')));
       await tester.tap(find.byKey(const ValueKey('root-next')));
       await tester.pump();
     }
     expect(find.text('$total sorudan ${total - 1} doğru'), findsOneWidget);
+    expect(find.text('Çok iyi!'), findsOneWidget);
+    expect(rootStars(app, root), 2);
     final first = ((tester.state(find.byType(RootPracticePage)) as dynamic).qs as List<RootQuestion>).first.word.word;
+    await tester.ensureVisible(find.byKey(const ValueKey('root-save-missed')));
     await tester.tap(find.byKey(const ValueKey('root-save-missed')));
     await tester.pump();
     expect(app.user.statuses[first], WordStatus.learning);
   });
 
-  test('every question has four different options with the answer among them', () {
+  test('every question has four different options with the answer among them, both ways', () {
     final roots = WordRoots.loaded!;
-    for (final r in roots.roots) {
-      final qs = rootQuestions(r, roots.roots, (w) => rootWordMeaning(app, w), rnd: Random(3));
+    for (final r in roots.all) {
+      final qs = rootQuestions([r], roots.all, (w) => rootWordMeaning(app, w), rnd: Random(3));
       expect(qs, isNotEmpty, reason: r.id);
       for (final q in qs) {
         expect(q.options.toSet().length, 4, reason: '${r.id}: ${q.word.word}');
         expect(q.options, contains(q.answer));
+        if (!q.toMeaning) expect(q.answer, q.word.word);
       }
+      if (qs.length >= 3) expect(qs.where((q) => !q.toMeaning), isNotEmpty, reason: r.id);
     }
+  });
+
+  test('a mixed game takes words from every root in the pool', () {
+    final roots = WordRoots.loaded!;
+    final qs = rootQuestions(roots.prefixes, roots.all, (w) => rootWordMeaning(app, w), rnd: Random(5));
+    expect(qs, hasLength(8));
+    expect(qs.map((q) => q.root.id).toSet().length, greaterThan(3));
+  });
+
+  test('stars: all right 3, 70 % 2, 40 % 1', () {
+    expect(starsFor(8, 8), 3);
+    expect(starsFor(7, 8), 2);
+    expect(starsFor(4, 8), 1);
+    expect(starsFor(2, 8), 0);
   });
 }
