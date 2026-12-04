@@ -619,6 +619,7 @@ def table_records(d, stats, repo=None):
 # ---------------------------------------------------------------- tr_en.db
 
 TR_EN_SOURCE_FILE = 'tools/data/tr_en.source.json'
+HAND_TR_EN_FILE = 'tools/data/hand_tr_en.tsv.gz'
 
 
 def tr_en_versions(repo):
@@ -682,6 +683,12 @@ def tr_en_records(t, d, ft_origin, raw_info, stats, repo=None):
                 yield rec('tr_en.db', 'lemma', word, 'sense', 'translation',
                           [src('kaikki_en', f'kaikki-Turkish:{word}', method='build_rule', **extra)], idx=i,
                           notes=['Turkish entries of English Wiktionary (tr-en-data.yml)'])
+            elif tag == 'st' and s.get('h'):
+                st['senses_hand'] += 1
+                yield rec('tr_en.db', 'lemma', word, 'sense', 'translation',
+                          [src('storilex_hand_translation', f'{HAND_TR_EN_FILE}:{word}', method='input_match')],
+                          ai='assisted', human=True, idx=i, transforms=['apply_hand_tr_en.py'],
+                          notes=['English written by the owner with an AI assistant (2026-12-04); Claude checked the answers'])
             elif tag == 'st':
                 st['senses_contrib'] += 1
                 yield rec('tr_en.db', 'lemma', word, 'sense', 'translation',
