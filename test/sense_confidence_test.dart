@@ -132,7 +132,10 @@ void main() {
 
     test('idiom or words, and the sentence cannot tell: the idiom meaning is shown, as a guess', () {
       for (final (s, phrase) in [
-        ('Enjoy the ride down, let the wind fly through your hair, go with the flow, and wait.', 'go with the flow'),
+        // (Was "Enjoy the ride down, let the wind fly through your hair, go with the flow, and wait.": since the
+        // hand translations of 2026-12-04 the "travel, go, move" synset holds "seyahat etmek", which the
+        // sentence's ride and wind lean towards, so the words now win there.)
+        ("Don't worry so much, just relax and go with the flow.", 'go with the flow'),
         ('He knew he had an image to keep up, tough as old boots and cool.', 'tough as old boots'),
       ]) {
         final q = SenseQuery.find(d, s, phrase);

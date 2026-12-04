@@ -314,7 +314,9 @@ void main() {
     test('still in "He is still here." gets a checked meaning, not the draft', () {
       final m = d.meaningIn('still', 'He is still here.');
       expect(m.tr, isNotNull);
-      expect(m.tr, isNot(contains('hareketsiz')));
+      // KeNet's "statik, duruk" leads, not the own-dictionary draft. ("hareketsiz"
+      // follows it since the hand translations of 2026-12-04 added it to that synset.)
+      expect(m.tr, startsWith('statik'));
     });
 
     test('an AI draft is a candidate, but never "sure" on its own', () {
@@ -404,7 +406,9 @@ void main() {
       ('course', null, null, 'kurs, ders', true),
       ('sound', null, null, 'ses', true), // was "Øresund"
       ('through', null, null, 'içinden, arasından', false),
-      ('still', null, 'hareketsiz, durgun', 'hareketsiz, durgun', false),
+      // "hareketsiz" is in a checked source now: the hand translation of the
+      // "not in physical motion" synset (2026-12-04).
+      ('still', null, 'hareketsiz, durgun', 'hareketsiz, durgun', true),
     ];
     for (final (lemma, ctx, meaning, shown, graded) in cases) {
       test('$lemma | ${ctx ?? "no sentence"} | saved: ${meaning ?? "-"} → ${graded ? "graded" : "not graded"}', () {
@@ -463,7 +467,7 @@ void main() {
     group('Turkish synonyms', () {
       test('the same Turkish, or one KeNet synset of the same part of speech; never a look-alike', () {
         expect(d.trLink('kurs, ders', 'ders'), 'same');
-        expect(d.trLink('şans, talih', 'fırsat, olanak', pos: 'n'), 'synonym');
+        expect(d.trLink('kader, yazgı', 'şans, talih', pos: 'n'), 'synonym');
         expect(d.sameTr('banka', 'kıyı'), isFalse);
         expect(d.sameTr('mecra', 'kurs, ders'), isFalse);
         expect(d.sameTr('hâlâ', 'durgun'), isFalse);
@@ -489,7 +493,13 @@ void main() {
         expect(d.commonMeaning('relieve').tr, 'hafifletmek, gidermek');
         final r = q.fit('relieve', relieve, 'hafifletmek');
         expect(r.confirmed, isTrue);
-        expect(r.why, 'co-translation');
+        // The synset itself holds "hafifletmek" since the hand translations of 2026-12-04.
+        expect(r.why, 'same');
+        // "atlamak" is not in the "jump, leap" synset; it is the first meaning of "leap",
+        // whose first sense is that synset.
+        final j = q.fit('jump', 'The horse jumped over the fence.', 'atlamak');
+        expect(j.confirmed, isTrue);
+        expect(j.why, 'co-translation');
         expect(q.answerFor(saved('relieve', relieve, null)).choice, isTrue);
         // Bringing up children is not "kaldırmak", although "rear" can mean both.
         expect(q.fit('raise', 'They raised their children in a town surrounded by nature.', 'kaldırmak').confirmed, isFalse);
@@ -614,7 +624,7 @@ void main() {
       // (its old Turkish was derived from a damdafayton line).
       ('They sat on the bank of the river.', 'bank', 'bank', 'kıyı, nehir kenarı', true),
       ('He went to the bank.', 'bank', 'bank', null, true), // only likely; common meaning "banka" confirmed
-      ('I booked a table for two.', 'booked', 'book', 'rezerve ettirmek, rezerve etmek, rezervasyon yapmak', true),
+      ('I booked a table for two.', 'booked', 'book', 'rezerve ettirmek, rezervasyon yapmak, ayırtmak', true),
     ]) {
       testWidgets('$lemma in "$sentence"', (tester) async {
         final m = await saveFrom(tester, WordPanel(app: app, surface: word, lemma: lemma, ctx: ctxOf(sentence, word)), lemma);

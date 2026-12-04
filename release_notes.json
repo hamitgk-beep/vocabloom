@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "hand-translations-1",
+      "area": "dictionary",
+      "tr": "En sık kullanılan 6.500 kelime anlamının ve 3.500 deyim, öbek fiil ve kalıbın Türkçesi elden geçirildi: kaynağı belli olmayan çeviriler yenileriyle değiştirildi (örneğin \"for a song\" artık \"çok ucuza, yok pahasına\"), Türkçe WordNet'ten gelen anlamlar korundu.",
+      "en": "The Turkish of the 6,500 most common word senses and 3,500 idioms, phrasal verbs and set phrases was reworked: translations of unknown origin were replaced (\"for a song\" is now \"çok ucuza, yok pahasına\"), meanings from the Turkish WordNet were kept."
+    },
+    {
       "id": "roots-review-1",
       "area": "dictionary",
       "tr": "Kökler ve ekler gözden geçirildi: kelimelerin parça açıklamaları düzeldi (fluent, evident gibi sıfatlarda -ent artık \"işi yapan kişi\" değil, sıfat eki; fragment, supplement gibi kelimelerde -ment artık \"zihin\" değil), açıklaması olmayan 400'e yakın parça açıklandı, yanlış ya da çok nadir anlamlar (alleviate, mandatory, atom…) düzeltildi ve kökeni şüpheli beş kelime ailelerinden çıkarıldı.",
