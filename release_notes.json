@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "roots-review-1",
+      "area": "dictionary",
+      "tr": "Kökler ve ekler gözden geçirildi: kelimelerin parça açıklamaları düzeldi (fluent, evident gibi sıfatlarda -ent artık \"işi yapan kişi\" değil, sıfat eki; fragment, supplement gibi kelimelerde -ment artık \"zihin\" değil), açıklaması olmayan 400'e yakın parça açıklandı, yanlış ya da çok nadir anlamlar (alleviate, mandatory, atom…) düzeltildi ve kökeni şüpheli beş kelime ailelerinden çıkarıldı.",
+      "en": "Roots and affixes reviewed: word parts are explained correctly (in adjectives like fluent and evident, -ent is an adjective suffix, not \"the one who does it\"; in fragment and supplement, -ment is not \"mind\"), nearly 400 parts that had no explanation now have one, wrong or very rare meanings (alleviate, mandatory, atom…) are fixed, and five words of doubtful origin left their families."
+    },
+    {
       "id": "word-family-pos-roots-menu",
       "area": "dictionary",
       "tr": "Kelime ailesi düzeldi: hem fiil hem isim olan kelimelerde (concern, cause, act…) her satır artık kendi anlamını ve kendi örnek cümlesini gösteriyor; başka türde kullanılan ya da tekrarlanan örnekler kaldırıldı. Kök kartı kökün tüm biçimlerini yazıyor (cert / cern / cret), kökten sonraki ekler de açıklanıyor. Kökler ve ekler artık Diğer menüsünde, Gramer'in yanında.",

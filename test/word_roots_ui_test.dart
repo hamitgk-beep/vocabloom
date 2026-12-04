@@ -137,6 +137,9 @@ void main() {
       if (i == 2) expect(find.text('Seri 2'), findsOneWidget);
       // The list builds lazily: a long explanation can push "Next" out of it.
       await tester.scrollUntilVisible(find.byKey(const ValueKey('root-next')), 200, scrollable: find.byType(Scrollable).first);
+      // Built is not yet on screen when the explanation is long: bring it all in.
+      await tester.ensureVisible(find.byKey(const ValueKey('root-next')));
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('root-next')));
       await tester.pump();
     }
