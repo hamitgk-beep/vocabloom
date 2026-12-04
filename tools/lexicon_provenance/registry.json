@@ -574,13 +574,13 @@
       "kind": "internal",
       "derived_from": [],
       "url": "https://github.com/hamitgk-beep/vocabloom/blob/main/tools/data/hand_translations.tsv.gz",
-      "version": "hand_translations.tsv.gz, 16,500 rows (2026-12-04), sha256 f552a1a45dd3",
+      "version": "hand_translations.tsv.gz, 18,629 rows (2026-12-04), sha256 b02a1f298fbd",
       "license_ids": [
         "Storilex-contrib"
       ],
       "license_choice": "Storilex-contrib",
       "license_status": "owner_declared",
-      "license_evidence": "Hamit translated the WordNet senses and expressions whose Turkish had no known source (project thread \"Kaynaksız sözlük kayıtlarını çeviri için hazırla\", 2026-12-04), giving an AI assistant the English words, the WordNet definition and examples. Claude checked the format of every row and a sample of the content; two rows were corrected (column duzeltme). Which AI assistant was used, and whether the owner checked every row, is not recorded yet.",
+      "license_evidence": "Hamit translated the WordNet senses and expressions whose Turkish had no known source (project thread \"Kaynaksız sözlük kayıtlarını çeviri için hazırla\", 2026-12-04), giving an AI assistant the English words, the WordNet definition and examples. Claude checked the format of every row and a sample of the content; rows it corrected are marked in column duzeltme. Which AI assistant was used, and whether the owner checked every row, is not recorded yet.",
       "data_origin": "known",
       "commercial_use": "yes",
       "redistribution": "allowed",
