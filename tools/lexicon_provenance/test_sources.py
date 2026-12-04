@@ -20,6 +20,7 @@ import main_meanings as mm  # noqa: E402
 import tatoeba_attribution as T  # noqa: E402
 import apply_hand_tr as H  # noqa: E402
 import inventory as I  # noqa: E402
+import drop_unlicensed_tr as D  # noqa: E402
 
 
 def write(path, rows):
@@ -146,6 +147,16 @@ class HandTranslations(unittest.TestCase):
         self.assertIn(('affect', 'etkilemek (≠ effect: etki, sonuç)'), v)
         self.assertIn(('lorry', 'kamyon (UK; US: truck)'), v)
 
+    def test_drop_clears_only_the_listed_meanings(self):
+        db = sqlite3.connect(':memory:')
+        db.execute('CREATE TABLE expr(id INTEGER PRIMARY KEY, phrase TEXT, cat TEXT, tr TEXT)')
+        db.executemany('INSERT INTO expr VALUES (?,?,?,?)', [(1, 'break through', 'phrasal_verbs', 'hamle, cepheyi yarıp geçme'),
+                                                            (2, 'break through', 'idioms', 'hamle, cepheyi yarıp geçme'),
+                                                            (3, 'hard ever', 'idioms', 'başka')])
+        self.assertEqual(D.drop(db), 1)
+        self.assertEqual([r[0] for r in db.execute('SELECT tr FROM expr ORDER BY id')], [None, 'hamle, cepheyi yarıp geçme', 'başka'])
+        self.assertEqual(D.drop(db), 0)
+
     def test_stops_when_english_changed(self):
         db = self.db()
         with self.assertRaises(SystemExit):
@@ -160,6 +171,7 @@ class HandTranslations(unittest.TestCase):
         self.assertEqual([(r['sources'][0]['id'], r['count']) for r in tr],
                          [('storilex_hand_translation', 3), ('unknown', 1), ('unknown', 1)])
         self.assertEqual(len({r['id'] for r in recs}), len(recs))
+        self.assertTrue(tr[0]['human_verified'])
 
 
 if __name__ == '__main__':

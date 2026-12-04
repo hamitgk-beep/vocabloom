@@ -580,13 +580,14 @@
       ],
       "license_choice": "Storilex-contrib",
       "license_status": "owner_declared",
-      "license_evidence": "Hamit translated the WordNet senses and expressions whose Turkish had no known source (project thread \"Kaynaksız sözlük kayıtlarını çeviri için hazırla\", 2026-12-04), giving an AI assistant the English words, the WordNet definition and examples. Claude checked the format of every row and a sample of the content; rows it corrected are marked in column duzeltme. Which AI assistant was used, and whether the owner checked every row, is not recorded yet.",
+      "license_evidence": "Hamit translated the WordNet senses and expressions whose Turkish had no known source (project thread \"Kaynaksız sözlük kayıtlarını çeviri için hazırla\", 2026-12-04), giving an AI assistant the English words, the WordNet definition and examples; the prompts forbid copying from closed dictionaries (tools/data/hand_translations.tsv.gz, prompts in the project files). Hamit checked the rows himself and asked Claude to approve them if nothing was meaningless or wrong (2026-12-04). Claude checked every row's format, scanned all 22,129 rows for copied English and English words, read samples of every file, and corrected or translated the rows that failed (column duzeltme); the phrase files 34-40 were redone after a failed first run.",
       "data_origin": "known",
       "commercial_use": "yes",
       "redistribution": "allowed",
       "attribution": "Storilex contributors: Hamit.",
       "ai": "assisted",
-      "evidence_value": "none"
+      "evidence_value": "none",
+      "human_review": true
     }
   },
   "audit_date_ai_terms": "2026-12-03"

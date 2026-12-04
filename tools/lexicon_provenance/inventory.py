@@ -318,7 +318,8 @@ def hand_index(repo):
 def hand_rec(table, key, num, count=1, idx=None):
     return rec('dict.db', table, key, 'tr', 'translation' if table == 'syn' else 'expression',
                [src('storilex_hand_translation', f'{HAND_FILE}:{"S" if table == "syn" else "E"}{num}', method='input_match')],
-               ai='assisted', count=count, idx=idx, transforms=['apply_hand_tr.py'])
+               ai='assisted', human=True, count=count, idx=idx, transforms=['apply_hand_tr.py'],
+               notes=['checked by the owner (Hamit, 2026-12-04); Claude checked format and content'])
 
 
 def syn_records(d, raw_info, stats, hand=None):
@@ -421,7 +422,7 @@ def expr_records(d, repo, raw_info, stats, hand=None):
         # Turkish meaning
         if tr:
             # A phrase can be in the sheet more than once (several categories): any listing counts.
-            if (phrase, tr.strip()) in contrib_pairs:
+            if (phrase.lower(), tr.strip()) in contrib_pairs:
                 s, ai = [src('storilex_contrib', f'storilex_contrib.json:{phrase}', method='input_match')], 'none'
                 hv, who = True, 'storilex_contrib'
             elif key in fix_tr and fix_tr[key] == tr:
