@@ -295,10 +295,36 @@ def rebuild(raw, repo):
 
 WIKT = {'wiktionary': 'kaikki'}  # wiktionary_extract.py reads kaikki dumps of English and Turkish Wiktionary
 
+HAND_FILE = 'tools/data/hand_translations.tsv.gz'
 
-def syn_records(d, raw_info, stats):
+
+def hand_index(repo):
+    """Hand translations (apply_hand_tr.py): syn id -> lowered terms, expr id -> value."""
+    path = os.path.join(repo, HAND_FILE)
+    syn, expr = {}, {}
+    if not os.path.exists(path):
+        return syn, expr
+    from apply_hand_tr import read_hand, terms
+    for hid, h in read_hand(path).items():
+        if not h['tr']:
+            continue
+        if hid[0] == 'S':
+            syn[int(hid[1:])] = {t.lower() for t in terms(h['tr'])}
+        else:
+            expr[int(hid[1:])] = h['tr']
+    return syn, expr
+
+
+def hand_rec(table, key, num, count=1, idx=None):
+    return rec('dict.db', table, key, 'tr', 'translation' if table == 'syn' else 'expression',
+               [src('storilex_hand_translation', f'{HAND_FILE}:{"S" if table == "syn" else "E"}{num}', method='input_match')],
+               ai='assisted', count=count, idx=idx, transforms=['apply_hand_tr.py'])
+
+
+def syn_records(d, raw_info, stats, hand=None):
     st = Counter()
     syn = (raw_info or {}).get('syn')
+    hand = hand or {}
     for sid, gloss, tr in d.execute('SELECT id, gloss, tr FROM syn'):
         off = syn[sid][0] if syn else None
         origin = f'pwn30:{off}' if off else f'storilex-syn:{sid} (WordNet 3.0 data order)'
@@ -308,11 +334,18 @@ def syn_records(d, raw_info, stats):
         if not terms:
             continue
         st['synsets_with_tr'] += 1
+        mine = hand.get(sid, set())
         if syn is None:
-            st['tr_unknown_no_raw'] += len(terms)
-            yield rec('dict.db', 'syn', str(sid), 'tr', 'translation',
-                      [src('unknown', confidence='unknown', candidates=['kenet', 'ai_pretranslate'])],
-                      ai='unknown', count=len(terms), transforms=['main_meanings.apply filter'])
+            own = [t for t in terms if t.lower() in mine]
+            if own:
+                st['tr_hand'] += len(own)
+                yield hand_rec('syn', str(sid), sid, count=len(own), idx='hand')
+            rest = len(terms) - len(own)
+            if rest:
+                st['tr_unknown_no_raw'] += rest
+                yield rec('dict.db', 'syn', str(sid), 'tr', 'translation',
+                          [src('unknown', confidence='unknown', candidates=['kenet', 'ai_pretranslate'])],
+                          ai='unknown', count=rest, transforms=['main_meanings.apply filter'])
             continue
         kenet_words = {w.lower() for w in syn[sid][1]}
         for t in terms:
@@ -322,6 +355,9 @@ def syn_records(d, raw_info, stats):
                           [src('kenet', f'kenet:pwn30={off}', method='rebuild_match', confidence='inferred'),
                            src('cili', f'cili:pwn30={off}', role='support')],
                           transforms=['load_kenet via CILI', 'main_meanings.apply filter'], idx=t)
+            elif t.lower() in mine:
+                st['tr_hand'] += 1
+                yield hand_rec('syn', str(sid), sid, idx=t)
             else:
                 st['tr_ai'] += 1
                 yield rec('dict.db', 'syn', str(sid), 'tr', 'translation',
@@ -357,9 +393,15 @@ def contrib_index(repo):
     return en_phr, ex_pairs, edits
 
 
-def expr_records(d, repo, raw_info, stats):
+def expr_records(d, repo, raw_info, stats, hand=None):
     st = Counter()
+    hand = hand or {}
     en_phr, _, edits = contrib_index(repo)
+    with open(os.path.join(repo, 'tools', 'contrib', 'storilex_contrib.json'), encoding='utf-8') as f:
+        cj = json.load(f)
+    contrib_pairs = {(p['phrase'].lower(), (p.get('meaning') or '').strip())
+                     for p in cj.get('phrases', []) + cj.get('phrase_edits', [])
+                     if isinstance(p, dict) and p.get('phrase') and p.get('lang') != 'tr' and (p.get('meaning') or '').strip()}
     sys.path.insert(0, os.path.join(repo, 'tools'))
     import expr_fixes
     fix_tr = {tuple(k.split('|')): v for k, v in expr_fixes.TR.items()}
@@ -378,14 +420,18 @@ def expr_records(d, repo, raw_info, stats):
         st['rows'] += 1
         # Turkish meaning
         if tr:
-            c = en_phr.get(phrase) or edits.get(phrase)
-            if c and (c.get('meaning') or '').strip() == tr.strip():
+            # A phrase can be in the sheet more than once (several categories): any listing counts.
+            if (phrase, tr.strip()) in contrib_pairs:
                 s, ai = [src('storilex_contrib', f'storilex_contrib.json:{phrase}', method='input_match')], 'none'
                 hv, who = True, 'storilex_contrib'
             elif key in fix_tr and fix_tr[key] == tr:
                 s, ai, hv, who = [src('storilex_expr_fixes', f'expr_fixes.TR:{phrase}|{cat}', method='input_match')], 'assisted', None, 'storilex_expr_fixes'
             elif cat_tr.get(key) == tr:
                 s, ai, hv, who = [src('storilex_categories', f'categories.py:{cat}:{phrase}', method='input_match')], 'assisted', None, 'storilex_categories'
+            elif hand.get(eid) == tr:
+                st['tr_hand'] += 1
+                yield hand_rec('expr', f'{phrase}|{cat}', eid)
+                who = None
             elif key in values and values[key][0] == tr and stage.get(key, {}).get('tr'):
                 who = stage[key]['tr']
                 sid = 'kaikki' if who == 'wiktionary' else who
@@ -400,8 +446,9 @@ def expr_records(d, repo, raw_info, stats):
                 who = 'unknown_no_raw'
                 s = [src('unknown', confidence='unknown', candidates=['kaikki', 'kenet', 'freedict_eng_tur', 'ai_pretranslate'])]
                 ai, hv = 'unknown', None
-            st['tr_' + who] += 1
-            yield rec('dict.db', 'expr', f'{phrase}|{cat}', 'tr', 'expression', s, ai=ai, human=hv)
+            if who is not None:
+                st['tr_' + who] += 1
+                yield rec('dict.db', 'expr', f'{phrase}|{cat}', 'tr', 'expression', s, ai=ai, human=hv)
         if en:
             if key in values and values[key][1] == en and stage.get(key, {}).get('en'):
                 who = stage[key]['en']
@@ -676,8 +723,9 @@ def main(argv=None):
             except StopIteration as e:
                 origin = e.value or {}
                 break
-        yield from syn_records(d, raw_info, stats)
-        yield from expr_records(d, repo, raw_info, stats)
+        hand_syn, hand_expr = hand_index(repo)
+        yield from syn_records(d, raw_info, stats, hand_syn)
+        yield from expr_records(d, repo, raw_info, stats, hand_expr)
         yield from own_records(d, stats)
         yield from exs_records(d, repo, stats)
         yield from table_records(d, stats)

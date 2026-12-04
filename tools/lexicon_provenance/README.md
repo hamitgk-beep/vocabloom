@@ -12,5 +12,6 @@ Source traceability and licence gate for the dictionaries (Task 5C). Standard li
 | `report.py` | Per-dictionary traceability numbers |
 | `tatoeba_attribution.py` | Tatoeba ids, authors and licences of the example sentences (run by `lexicon-sources.yml`) |
 | `apply_sources.py` | Puts the kaikki.org meanings and the Tatoeba attribution into `assets/*.db` (Hamit, 2026-12-03) |
-| `test_sources.py` | Synthetic tests of the two above |
+| `apply_hand_tr.py` | Puts Hamit's hand translations (`tools/data/hand_translations.tsv.gz`) into `dict.db` syn.tr / expr.tr, keeping KeNet terms (2026-12-04) |
+| `test_sources.py` | Synthetic tests of the scripts above |
 | `test_provenance.py` | Synthetic tests: `python3 -I -m unittest discover -s tools/lexicon_provenance -p 'test_*.py' -v` |

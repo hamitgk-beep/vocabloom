@@ -57,14 +57,14 @@ void main() {
       expect(c.cat, 'prepositional_phrases');
       expect(c.literalPhrase, isNull);
       expect(c.confidence, SenseConfidence.likely, reason: 'never sure');
-      expect(c.tr, contains('firarda'));
+      expect(c.tr, contains('kaçak durumda'));
       expect(c.best!.unverified, isFalse, reason: 'a checked meaning, not an AI draft');
       expect(c.best!.trDerived, isFalse);
       expect(c.gap, isNull);
     });
 
     test('no card is graded by the guess', () {
-      expect(on().fit('on the run', s, 'firarda').confirmed, isFalse);
+      expect(on().fit('on the run', s, 'kaçak durumda').confirmed, isFalse);
       // The word card ("run" = koşmak) is judged on the word alone, as before
       // 5I (a known, pre-existing risk: see the 5I report); recovery does not
       // change it.
@@ -74,7 +74,7 @@ void main() {
     test('the word panel of "run" shows the same guess, not the word\'s own draft meaning', () {
       final t = tap(on(), s, 'run');
       expect(t.cat, 'prepositional_phrases');
-      expect(t.tr, contains('firarda'));
+      expect(t.tr, contains('kaçak durumda'));
       expect(t.confidence, SenseConfidence.likely);
       expect(tap(off(), s, 'run').gap, SenseGap.idiomOrWords, reason: 'precondition: the 5H answer');
     });

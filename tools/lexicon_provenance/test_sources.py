@@ -18,6 +18,8 @@ sys.path.insert(0, os.path.join(REPO, 'tools'))
 import apply_sources as A  # noqa: E402
 import main_meanings as mm  # noqa: E402
 import tatoeba_attribution as T  # noqa: E402
+import apply_hand_tr as H  # noqa: E402
+import inventory as I  # noqa: E402
 
 
 def write(path, rows):
@@ -107,6 +109,57 @@ class Meanings(unittest.TestCase):
             ft = {w: json.loads(t) for w, t in db.execute('SELECT word, tr FROM ft')}
             self.assertEqual(ft, {'house': ['ev', 'hane, hanedan'], 'new': ['yeni']})  # old order kept, "books" is a form
             self.assertEqual((lost, added), (['gone'], ['new']))
+
+
+class HandTranslations(unittest.TestCase):
+    def db(self):
+        db = sqlite3.connect(':memory:')
+        db.executescript('CREATE TABLE syn(id INTEGER PRIMARY KEY, pos TEXT, gloss TEXT, examples TEXT, words TEXT, tr TEXT);'
+                         'CREATE TABLE expr(id INTEGER PRIMARY KEY, phrase TEXT, cat TEXT, tr TEXT);')
+        db.executemany('INSERT INTO syn VALUES (?,?,?,?,?,?)', [
+            (1, 'n', 'a human being', '[]', '["person", "individual"]', '["birey", "fert", "uydurma"]'),
+            (2, 'n', 'x', '[]', '["comb"]', '["tarak"]')])
+        db.executemany('INSERT INTO expr VALUES (?,?,?,?)', [
+            (10, 'for a song', 'idioms', 'şarkı için'), (11, 'pull back', 'phrasal_verbs', 'çekilmek'),
+            (12, 'hard ever', 'idioms', 'eski')])
+        return db
+
+    HAND = {'S1': {'id': 'S1', 'en': 'person, individual', 'tr': 'kişi, insan; birey'},
+            'E10': {'id': 'E10', 'en': 'for a song', 'tr': 'çok ucuza, yok pahasına'},
+            'E11': {'id': 'E11', 'en': 'pull back', 'tr': 'geri çekilmek'},
+            'E12': {'id': 'E12', 'en': 'hard ever', 'tr': ''}}
+
+    def test_keeps_kenet_drops_ai_keeps_known_expr_and_is_idempotent(self):
+        db = self.db()
+        st = H.apply(db, self.HAND, {1: {'birey', 'fert'}}, keep_expr={11})
+        self.assertEqual(json.loads(db.execute('SELECT tr FROM syn WHERE id=1').fetchone()[0]), ['fert', 'kişi', 'insan', 'birey'])
+        self.assertEqual(json.loads(db.execute('SELECT tr FROM syn WHERE id=2').fetchone()[0]), ['tarak'])
+        tr = dict(db.execute('SELECT id, tr FROM expr'))
+        self.assertEqual(tr, {10: 'çok ucuza, yok pahasına', 11: 'çekilmek', 12: 'eski'})
+        self.assertEqual((st['syn_ai_terms_dropped'], st['expr_known_source_kept'], st['empty_skipped']), (1, 1, 1))
+        again = H.apply(db, self.HAND, {1: {'birey', 'fert'}}, keep_expr={11})
+        self.assertEqual((again['syn_rows_changed'], again['expr_rows_changed']), (0, 0))
+
+    def test_storilex_sheet_values_are_protected(self):
+        # "affect" is listed in the contributor sheet more than once; every listing counts.
+        v = H.storilex_values()
+        self.assertIn(('affect', 'etkilemek (≠ effect: etki, sonuç)'), v)
+        self.assertIn(('lorry', 'kamyon (UK; US: truck)'), v)
+
+    def test_stops_when_english_changed(self):
+        db = self.db()
+        with self.assertRaises(SystemExit):
+            H.apply(db, {'S2': {'id': 'S2', 'en': 'brush', 'tr': 'fırça'}}, {}, set())
+
+    def test_inventory_names_the_hand_source(self):
+        db = self.db()
+        H.apply(db, self.HAND, {1: {'birey', 'fert'}}, keep_expr={11})
+        st = {}
+        recs = list(I.syn_records(db, None, st, {1: {'kişi', 'insan', 'birey'}}))
+        tr = [r for r in recs if r['field'] == 'tr']
+        self.assertEqual([(r['sources'][0]['id'], r['count']) for r in tr],
+                         [('storilex_hand_translation', 3), ('unknown', 1), ('unknown', 1)])
+        self.assertEqual(len({r['id'] for r in recs}), len(recs))
 
 
 if __name__ == '__main__':
