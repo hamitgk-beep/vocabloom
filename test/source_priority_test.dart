@@ -615,7 +615,7 @@ void main() {
     for (final (sentence, word, lemma, want, graded) in [
       ('The sea was calm and the water was perfectly still.', 'still', 'still', null, false), // picker: grammar word
       ('She is still here.', 'still', 'still', null, false),
-      (golf, 'course', 'course', 'saha, pist', true), // sure
+      (golf, 'course', 'course', 'spor parkuru, saha', true), // sure
       // Sure since 2026-12-03: Wiktionary (kaikki.org dump of 2026-10) gives "ders" for course, which agrees
       // with the WordNet "course of study" sense; the Kindle compilation only had "mecra".
       ('She took an evening course in English literature.', 'course', 'course', 'ders, kurs', true),

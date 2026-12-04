@@ -574,7 +574,7 @@
       "kind": "internal",
       "derived_from": [],
       "url": "https://github.com/hamitgk-beep/vocabloom/blob/main/tools/data/hand_translations.tsv.gz",
-      "version": "hand_translations.tsv.gz, first 10,000 rows (2026-12-04), sha256 abd72783a180",
+      "version": "hand_translations.tsv.gz, 16,500 rows (2026-12-04), sha256 f552a1a45dd3",
       "license_ids": [
         "Storilex-contrib"
       ],
