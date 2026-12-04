@@ -578,21 +578,36 @@ def exs_records(d, repo, stats):
     stats['exs'] = dict(st)
 
 
-def table_records(d, stats):
+TATOEBA_ASSET_FILE = 'tools/data/tatoeba_en_tr.source.json'
+
+
+def tatoeba_asset_version(repo):
+    """The Tatoeba pair file wfreq/exfreq were counted from, if its counts were reproduced."""
+    path = os.path.join(repo or '', TATOEBA_ASSET_FILE)
+    if not repo or not os.path.exists(path):
+        return None
+    with open(path, encoding='utf-8') as f:
+        j = json.load(f)
+    return f"tatoeba_en_tr.tsv.gz (data-tatoeba release, {j['asset_updated'][:10]}), sha256 {j['sha256'][:12]}"
+
+
+def table_records(d, stats, repo=None):
     """Structural tables: one aggregated record each."""
     n = lambda t: d.execute(f'SELECT count(*) FROM {t}').fetchone()[0]  # noqa: E731
+    tver = tatoeba_asset_version(repo)
+    tsid, textra = ('tatoeba_stats', {'version': tver}) if tver else ('tatoeba', {})
     out = [
-        ('sense', 'sense order', 'princeton_wordnet', 'pwn30:index.*'),
-        ('exc', 'irregular forms', 'princeton_wordnet', 'pwn30:*.exc'),
-        ('fam', 'word family', 'princeton_wordnet', 'tools/word_family.py over WordNet'),
-        ('famg', 'word family', 'princeton_wordnet', 'tools/word_family.py over WordNet'),
-        ('wfreq', 'frequency', 'tatoeba', 'counted from tatoeba_en_tr.tsv.gz'),
-        ('exfreq', 'frequency', 'tatoeba', 'counted from tatoeba_en_tr.tsv.gz'),
+        ('sense', 'sense order', 'princeton_wordnet', 'pwn30:index.*', {}),
+        ('exc', 'irregular forms', 'princeton_wordnet', 'pwn30:*.exc', {}),
+        ('fam', 'word family', 'princeton_wordnet', 'tools/word_family.py over WordNet', {}),
+        ('famg', 'word family', 'princeton_wordnet', 'tools/word_family.py over WordNet', {}),
+        ('wfreq', 'frequency', tsid, 'counted from tatoeba_en_tr.tsv.gz', textra),
+        ('exfreq', 'frequency', tsid, 'counted from tatoeba_en_tr.tsv.gz', textra),
     ]
-    for t, kind, sid, origin in out:
+    for t, kind, sid, origin, extra in out:
         c = n(t)
         stats.setdefault('tables', {})[t] = c
-        yield rec('dict.db', t, '*', None, kind, [src(sid, origin, method='build_rule')], count=c,
+        yield rec('dict.db', t, '*', None, kind, [src(sid, origin, method='build_rule', **extra)], count=c,
                   notes=['aggregated: one record for the whole table'])
     c = n('exd')
     stats.setdefault('tables', {})['exd'] = c
@@ -756,7 +771,7 @@ def main(argv=None):
         yield from expr_records(d, repo, raw_info, stats, hand_expr, hand_ex_index(repo))
         yield from own_records(d, stats)
         yield from exs_records(d, repo, stats)
-        yield from table_records(d, stats)
+        yield from table_records(d, stats, repo)
         yield from tr_en_records(t, d, origin, raw_info, stats)
 
     n = write_records(a.out, all_records())

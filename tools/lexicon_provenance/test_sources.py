@@ -236,5 +236,21 @@ class HandExamples(unittest.TestCase):
         self.assertTrue(all(r['en'] for r in hand.values() if 'aciklama' in r['istenen']))
 
 
+class TatoebaCounts(unittest.TestCase):
+    def test_counts_name_the_reproduced_pair_file(self):
+        db = sqlite3.connect(':memory:')
+        for t in ('sense', 'exc', 'fam', 'famg', 'wfreq', 'exfreq', 'exd'):
+            db.execute(f'CREATE TABLE {t}(phrase TEXT, cat TEXT)')
+        db.execute("INSERT INTO wfreq VALUES ('a', 'b')")
+        recs = {r['table']: r for r in I.table_records(db, {}, REPO)}
+        s = recs['wfreq']['sources'][0]
+        self.assertEqual(s['id'], 'tatoeba_stats')
+        self.assertIn('sha256 9e978d08837e', s['version'])
+        self.assertEqual(recs['exfreq']['sources'][0]['id'], 'tatoeba_stats')
+        self.assertEqual(recs['sense']['sources'][0]['id'], 'princeton_wordnet')
+        # Without the source file the counts stay under the undated Tatoeba source.
+        self.assertEqual({r['table']: r for r in I.table_records(db, {})}['wfreq']['sources'][0]['id'], 'tatoeba')
+
+
 if __name__ == '__main__':
     unittest.main()

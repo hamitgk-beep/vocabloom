@@ -1,0 +1,14 @@
+{
+ "asset": "https://github.com/hamitgk-beep/vocabloom/releases/tag/data-tatoeba (tatoeba_en_tr.tsv.gz)",
+ "asset_updated": "2026-11-13T08:43:05Z",
+ "size": 16326619,
+ "sha256": "9e978d08837ed96900575fbe94eb44e89a807775b5d37559d16861eea453f0d5",
+ "made_by": ".github/workflows/dictionary-data.yml (tools/tatoeba_extract.py over the Tatoeba eng/tur exports)",
+ "licence": "CC-BY-2.0-FR by default (Tatoeba terms of use); sentence licences and authors are not in this file",
+ "reproduced": {
+  "date": "2026-12-04",
+  "by": "tools/build_dict.py load_tatoeba over this file",
+  "wfreq": "22,491 of 22,491 rows equal",
+  "exfreq": "4,164 of 4,164 rows equal"
+ }
+}
