@@ -438,7 +438,7 @@ do harm | zarar vermek
 take a break | mola vermek
 take a chance | şansını denemek
 take a look | bir göz atmak
-take a seat | oturmak, yer almak
+take a seat | oturmak, yerine oturmak
 take notes | not almak
 take place | gerçekleşmek, yer almak
 take care | dikkat etmek, kendine iyi bakmak
@@ -458,7 +458,7 @@ pay a visit | ziyaret etmek
 pay a compliment | iltifat etmek
 catch a cold | soğuk algınlığına yakalanmak
 catch fire | alev almak
-catch sight of | -i gözüne kestirmek, görmek
+catch sight of | -i görmek, gözüne ilişmek
 keep a secret | sır saklamak
 keep a promise | sözünü tutmak
 keep calm | sakin kalmak
@@ -790,7 +790,7 @@ I'll be right back | hemen dönerim
 
 BINOMIALS = """
 safe and sound | sağ salim
-up and down | aşağı yukarı
+up and down | bir aşağı bir yukarı, inip çıkarak
 back and forth | ileri geri
 by and large | genel olarak
 far and wide | her yerde, dört bir yanda
@@ -833,7 +833,7 @@ sympathetic | anlayışlı, şefkatli (≠ sempatik)
 sensible | mantıklı, makul (≠ hassas)
 sensitive | hassas, duyarlı
 lunatic | deli (≠ lunatik/huysuz)
-pathetic | acınası (≠ patetik değil tam)
+pathetic | acınası, zavallı (≠ patetik)
 library | kütüphane (≠ kitapevi)
 bookstore | kitapçı
 camp | kamp; grup (bağlam)
@@ -846,7 +846,7 @@ genial | güler yüzlü (≠ dahiyane)
 ingenious | dahiyane
 nervous | gergin, endişeli (≠ sinirli/öfkeli)
 angry | sinirli, kızgın
-argument | tartışma (≠ argüman tek anlamı değil)
+argument | tartışma, ağız kavgası; gerekçe (≠ yalnızca argüman)
 discussion | görüşme, tartışma
 control | denetim; kontrol (≠ check etmek)
 check | kontrol etmek

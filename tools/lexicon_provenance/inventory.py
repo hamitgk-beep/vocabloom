@@ -446,9 +446,9 @@ def expr_records(d, repo, raw_info, stats, hand=None, hand_ex=None):
                 s, ai = [src('storilex_contrib', f'storilex_contrib.json:{phrase}', method='input_match')], 'none'
                 hv, who = True, 'storilex_contrib'
             elif key in fix_tr and fix_tr[key] == tr:
-                s, ai, hv, who = [src('storilex_expr_fixes', f'expr_fixes.TR:{phrase}|{cat}', method='input_match')], 'assisted', None, 'storilex_expr_fixes'
+                s, ai, hv, who = [src('storilex_expr_fixes', f'expr_fixes.TR:{phrase}|{cat}', method='input_match')], 'assisted', True, 'storilex_expr_fixes'
             elif cat_tr.get(key) == tr:
-                s, ai, hv, who = [src('storilex_categories', f'categories.py:{cat}:{phrase}', method='input_match')], 'assisted', None, 'storilex_categories'
+                s, ai, hv, who = [src('storilex_categories', f'categories.py:{cat}:{phrase}', method='input_match')], 'assisted', True, 'storilex_categories'
             elif hand.get(eid) == tr:
                 st['tr_hand'] += 1
                 yield hand_rec('expr', f'{phrase}|{cat}', eid)
