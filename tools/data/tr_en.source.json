@@ -11,9 +11,7 @@
   "tr_full.txt": {
    "url": "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/tr/tr_full.txt",
    "sha256": "62fed3d295a3250920f8a151f597cb28208633b6ff6e7bff90faed51ee86a9a5",
-   "last_modified": null,
-   "git_commit": "0e18d96445b6cb9a8ca34ab2f88b5056785ac378",
-   "commit_date": "2019-02-15T12:28:13Z"
+   "last_modified": null
   },
   "tur.tsv.bz2": {
    "url": "https://downloads.tatoeba.org/exports/per_language/tur/tur_sentences.tsv.bz2",
@@ -45,11 +43,23 @@
    "differ": 18581,
    "equal": false
   },
+  "lemma_rank_wiktionary": {
+   "shipped": 25662,
+   "fresh": 25662,
+   "differ": 0,
+   "equal": true
+  },
   "form": {
    "shipped": 401588,
    "fresh": 401906,
    "differ": 614,
    "equal": false
+  },
+  "form_wiktionary": {
+   "shipped": 398718,
+   "fresh": 398718,
+   "differ": 0,
+   "equal": true
   },
   "ctx": {
    "shipped": 81972,
