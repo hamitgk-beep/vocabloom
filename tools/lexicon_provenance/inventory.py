@@ -578,21 +578,36 @@ def exs_records(d, repo, stats):
     stats['exs'] = dict(st)
 
 
-def table_records(d, stats):
+TATOEBA_ASSET_FILE = 'tools/data/tatoeba_en_tr.source.json'
+
+
+def tatoeba_asset_version(repo):
+    """The Tatoeba pair file wfreq/exfreq were counted from, if its counts were reproduced."""
+    path = os.path.join(repo or '', TATOEBA_ASSET_FILE)
+    if not repo or not os.path.exists(path):
+        return None
+    with open(path, encoding='utf-8') as f:
+        j = json.load(f)
+    return f"tatoeba_en_tr.tsv.gz (data-tatoeba release, {j['asset_updated'][:10]}), sha256 {j['sha256'][:12]}"
+
+
+def table_records(d, stats, repo=None):
     """Structural tables: one aggregated record each."""
     n = lambda t: d.execute(f'SELECT count(*) FROM {t}').fetchone()[0]  # noqa: E731
+    tver = tatoeba_asset_version(repo)
+    tsid, textra = ('tatoeba_stats', {'version': tver}) if tver else ('tatoeba', {})
     out = [
-        ('sense', 'sense order', 'princeton_wordnet', 'pwn30:index.*'),
-        ('exc', 'irregular forms', 'princeton_wordnet', 'pwn30:*.exc'),
-        ('fam', 'word family', 'princeton_wordnet', 'tools/word_family.py over WordNet'),
-        ('famg', 'word family', 'princeton_wordnet', 'tools/word_family.py over WordNet'),
-        ('wfreq', 'frequency', 'tatoeba', 'counted from tatoeba_en_tr.tsv.gz'),
-        ('exfreq', 'frequency', 'tatoeba', 'counted from tatoeba_en_tr.tsv.gz'),
+        ('sense', 'sense order', 'princeton_wordnet', 'pwn30:index.*', {}),
+        ('exc', 'irregular forms', 'princeton_wordnet', 'pwn30:*.exc', {}),
+        ('fam', 'word family', 'princeton_wordnet', 'tools/word_family.py over WordNet', {}),
+        ('famg', 'word family', 'princeton_wordnet', 'tools/word_family.py over WordNet', {}),
+        ('wfreq', 'frequency', tsid, 'counted from tatoeba_en_tr.tsv.gz', textra),
+        ('exfreq', 'frequency', tsid, 'counted from tatoeba_en_tr.tsv.gz', textra),
     ]
-    for t, kind, sid, origin in out:
+    for t, kind, sid, origin, extra in out:
         c = n(t)
         stats.setdefault('tables', {})[t] = c
-        yield rec('dict.db', t, '*', None, kind, [src(sid, origin, method='build_rule')], count=c,
+        yield rec('dict.db', t, '*', None, kind, [src(sid, origin, method='build_rule', **extra)], count=c,
                   notes=['aggregated: one record for the whole table'])
     c = n('exd')
     stats.setdefault('tables', {})['exd'] = c
@@ -603,8 +618,37 @@ def table_records(d, stats):
 
 # ---------------------------------------------------------------- tr_en.db
 
-def tr_en_records(t, d, ft_origin, raw_info, stats):
+TR_EN_SOURCE_FILE = 'tools/data/tr_en.source.json'
+
+
+def tr_en_versions(repo):
+    """Versions of the tr_en.db inputs whose tables tr-en-sources.yml rebuilt exactly (compare_tr_en.py)."""
+    path = os.path.join(repo or '', TR_EN_SOURCE_FILE)
+    if not repo or not os.path.exists(path):
+        return {}
+    with open(path, encoding='utf-8') as f:
+        j = json.load(f)
+    files, cmp = j['files'], j['compare']
+    ok = lambda k: cmp.get(k, {}).get('equal') is True  # noqa: E731
+    k, fw = files['tr.jsonl'], files['tr_full.txt']
+    kv = (f"kaikki.org Turkish {k.get('extracted_on') or k.get('last_modified')} "
+          f"(enwiktionary {k.get('enwiktionary_dump')}), sha256 {k['sha256'][:12]}; rebuilt exactly {j['downloaded']}")
+    fv = (f"FrequencyWords tr_full.txt @ {fw.get('git_commit', '')[:12]} ({(fw.get('commit_date') or '')[:10]}), "
+          f"sha256 {fw['sha256'][:12]}; rebuilt exactly {j['downloaded']}")
+    out = {}
+    if ok('lemma_senses_wiktionary'):
+        out['senses'] = kv
+    if ok('lemma_rank_wiktionary'):
+        out['rank'] = fv
+    if ok('form_wiktionary'):
+        out['form'] = kv + ' / ' + fv
+    return out
+
+
+def tr_en_records(t, d, ft_origin, raw_info, stats, repo=None):
     st = Counter()
+    ver = tr_en_versions(repo)
+    wikt_words = set()
     kver = source_version(meta_value(d, 'src:kaikki_en'))
     ft_wk_source = 'kaikki_en' if kver else 'kindle_en_tr_wiktionary_part'
     ft_wk_extra = {'version': kver} if kver else {}
@@ -633,8 +677,10 @@ def tr_en_records(t, d, ft_origin, raw_info, stats):
             tag = s.get('s')
             if tag is None:
                 st['senses_kaikki'] += 1
+                wikt_words.add(word)
+                extra = {'version': ver['senses']} if 'senses' in ver else {}
                 yield rec('tr_en.db', 'lemma', word, 'sense', 'translation',
-                          [src('kaikki_en', f'kaikki-Turkish:{word}', method='build_rule')], idx=i,
+                          [src('kaikki_en', f'kaikki-Turkish:{word}', method='build_rule', **extra)], idx=i,
                           notes=['Turkish entries of English Wiktionary (tr-en-data.yml)'])
             elif tag == 'st':
                 st['senses_contrib'] += 1
@@ -686,12 +732,26 @@ def tr_en_records(t, d, ft_origin, raw_info, stats):
                 st['senses_unknown_tag'] += 1
                 yield rec('tr_en.db', 'lemma', word, 'sense', 'translation', [src('unknown', confidence='unknown')], idx=i, ai='unknown')
     c = t.execute('SELECT count(*) FROM lemma').fetchone()[0]
-    yield rec('tr_en.db', 'lemma', '*', 'rank', 'frequency', [src('frequencywords', 'tr_full.txt', method='build_rule')], count=c,
-              notes=['aggregated: rank of every lemma'])
+    if 'rank' in ver:
+        cw = len(wikt_words)
+        yield rec('tr_en.db', 'lemma', 'wiktionary', 'rank', 'frequency',
+                  [src('frequencywords', 'tr_full.txt', method='build_rule', version=ver['rank'])], count=cw,
+                  notes=['aggregated: rank of every lemma with Wiktionary senses (build_tr_en.py), rebuilt exactly'])
+        c -= cw
+    if c:
+        yield rec('tr_en.db', 'lemma', '*', 'rank', 'frequency', [src('frequencywords', 'tr_full.txt', method='build_rule')], count=c,
+                  notes=['aggregated: rank of every lemma' + (' added later (add_reverse.py, contributor sheet)' if 'rank' in ver else '')])
     c = t.execute('SELECT count(*) FROM form').fetchone()[0]
-    yield rec('tr_en.db', 'form', '*', None, 'inflection',
-              [src('kaikki_en', 'kaikki-Turkish forms + FrequencyWords list', method='build_rule', confidence='inferred')], count=c,
-              notes=['aggregated; build_tr_en.py keeps only forms seen in the frequency list'])
+    if 'form' in ver:
+        cw = sum(1 for (l,) in t.execute('SELECT lemma FROM form') if l in wikt_words)
+        yield rec('tr_en.db', 'form', 'wiktionary', None, 'inflection',
+                  [src('kaikki_en', 'kaikki-Turkish forms + FrequencyWords list', method='build_rule', version=ver['form'])], count=cw,
+                  notes=['aggregated: forms of lemmas with Wiktionary senses (build_tr_en.py), rebuilt exactly'])
+        c -= cw
+    if c:
+        yield rec('tr_en.db', 'form', '*', None, 'inflection',
+                  [src('kaikki_en', 'kaikki-Turkish forms + FrequencyWords list', method='build_rule', confidence='inferred')], count=c,
+                  notes=['aggregated; build_tr_en.py keeps only forms seen in the frequency list'])
     ex_cols = {r[1] for r in t.execute('PRAGMA table_info(ex)')}
     tver = source_version(meta_value(t, 'src:tatoeba'))
     ex_rows = (t.execute('SELECT lemma, tr, en, id, en_id, en_lic, tr_lic FROM ex') if 'en_id' in ex_cols and tver
@@ -756,8 +816,8 @@ def main(argv=None):
         yield from expr_records(d, repo, raw_info, stats, hand_expr, hand_ex_index(repo))
         yield from own_records(d, stats)
         yield from exs_records(d, repo, stats)
-        yield from table_records(d, stats)
-        yield from tr_en_records(t, d, origin, raw_info, stats)
+        yield from table_records(d, stats, repo)
+        yield from tr_en_records(t, d, origin, raw_info, stats, repo)
 
     n = write_records(a.out, all_records())
     d.close()

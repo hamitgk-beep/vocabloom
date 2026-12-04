@@ -236,5 +236,50 @@ class HandExamples(unittest.TestCase):
         self.assertTrue(all(r['en'] for r in hand.values() if 'aciklama' in r['istenen']))
 
 
+class TatoebaCounts(unittest.TestCase):
+    def test_counts_name_the_reproduced_pair_file(self):
+        db = sqlite3.connect(':memory:')
+        for t in ('sense', 'exc', 'fam', 'famg', 'wfreq', 'exfreq', 'exd'):
+            db.execute(f'CREATE TABLE {t}(phrase TEXT, cat TEXT)')
+        db.execute("INSERT INTO wfreq VALUES ('a', 'b')")
+        recs = {r['table']: r for r in I.table_records(db, {}, REPO)}
+        s = recs['wfreq']['sources'][0]
+        self.assertEqual(s['id'], 'tatoeba_stats')
+        self.assertIn('sha256 9e978d08837e', s['version'])
+        self.assertEqual(recs['exfreq']['sources'][0]['id'], 'tatoeba_stats')
+        self.assertEqual(recs['sense']['sources'][0]['id'], 'princeton_wordnet')
+        # Without the source file the counts stay under the undated Tatoeba source.
+        self.assertEqual({r['table']: r for r in I.table_records(db, {})}['wfreq']['sources'][0]['id'], 'tatoeba')
+
+
+class TrEnVersions(unittest.TestCase):
+    def test_versions_only_for_tables_rebuilt_exactly(self):
+        v = I.tr_en_versions(REPO)
+        j = json.load(open(os.path.join(REPO, I.TR_EN_SOURCE_FILE), encoding='utf-8'))
+        self.assertEqual('senses' in v, j['compare']['lemma_senses_wiktionary']['equal'])
+        self.assertEqual('rank' in v, j['compare']['lemma_rank_wiktionary']['equal'])
+        self.assertIn(j['files']['tr.jsonl']['sha256'][:12], v.get('senses', j['files']['tr.jsonl']['sha256'][:12]))
+        self.assertEqual(I.tr_en_versions(None), {})
+
+    def test_rank_and_form_are_split(self):
+        t = sqlite3.connect(':memory:')
+        t.executescript('CREATE TABLE lemma(word TEXT, rank INTEGER, senses TEXT); CREATE TABLE form(form TEXT, lemma TEXT);'
+                        'CREATE TABLE ex(lemma TEXT, tr TEXT, en TEXT, id INTEGER); CREATE TABLE ctx(lemma TEXT);'
+                        'CREATE TABLE ctxn(lemma TEXT); CREATE TABLE meta(key TEXT, value TEXT);')
+        t.executemany('INSERT INTO lemma VALUES (?,?,?)', [('ev', 1, '[{"p": "noun", "g": ["house"]}]'),
+                                                            ('yeni', 2, '[{"s": "st", "g": ["new"]}]')])
+        t.executemany('INSERT INTO form VALUES (?,?)', [('evler', 'ev'), ('evi', 'ev'), ('yeni', 'yeni')])
+        d = sqlite3.connect(':memory:')
+        d.executescript('CREATE TABLE ft(word TEXT, tr TEXT); CREATE TABLE syn(id INTEGER, gloss TEXT, words TEXT, tr TEXT);'
+                        'CREATE TABLE meta(key TEXT, value TEXT);')
+        recs = [r for r in I.tr_en_records(t, d, {}, None, {}, REPO) if r['table'] in ('lemma', 'form') and r['key'] in ('*', 'wiktionary')]
+        got = {(r['table'], r['key']): (r['count'], bool(r['sources'][0].get('version'))) for r in recs}
+        if I.tr_en_versions(REPO).get('form'):
+            self.assertEqual(got[('lemma', 'wiktionary')], (1, True))
+            self.assertEqual(got[('lemma', '*')], (1, False))
+            self.assertEqual(got[('form', 'wiktionary')], (2, True))
+            self.assertEqual(got[('form', '*')], (1, False))
+
+
 if __name__ == '__main__':
     unittest.main()

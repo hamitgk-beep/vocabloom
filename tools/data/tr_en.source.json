@@ -1,0 +1,77 @@
+{
+ "downloaded": "2026-12-04",
+ "files": {
+  "tr.jsonl": {
+   "url": "https://kaikki.org/dictionary/Turkish/kaikki.org-dictionary-Turkish.jsonl",
+   "sha256": "4adb303b621cdc2d52c7748b137508a946fee7c5f51ffabf404f266f19ee6109",
+   "last_modified": "Fri, 30 Oct 2026 23:01:41 GMT",
+   "extracted_on": "2026-10-30",
+   "enwiktionary_dump": "2026-10-01"
+  },
+  "tr_full.txt": {
+   "url": "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/tr/tr_full.txt",
+   "sha256": "62fed3d295a3250920f8a151f597cb28208633b6ff6e7bff90faed51ee86a9a5",
+   "last_modified": null
+  },
+  "tur.tsv.bz2": {
+   "url": "https://downloads.tatoeba.org/exports/per_language/tur/tur_sentences.tsv.bz2",
+   "sha256": "df1248a93160f08c1231795e1c1ed9857f391edf675fbbd4e0d1b227477e5e17",
+   "last_modified": "Sat, 28 Nov 2026 06:38:54 GMT"
+  },
+  "eng.tsv.bz2": {
+   "url": "https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences.tsv.bz2",
+   "sha256": "00e8f4618f4eadc799a55956af237ed70fdcbd7163151c81711971d71ef40302",
+   "last_modified": "Sat, 28 Nov 2026 06:38:54 GMT"
+  },
+  "links.tsv.bz2": {
+   "url": "https://downloads.tatoeba.org/exports/per_language/tur/tur-eng_links.tsv.bz2",
+   "sha256": "0228378df781683cd64b7f99e59ba48146ed3c883bb5786fad482c1b9d351d59",
+   "last_modified": "Sat, 28 Nov 2026 06:54:26 GMT"
+  }
+ },
+ "shipped_built": "2026-11-19 (tr-en-data.yml)",
+ "compare": {
+  "lemma_senses_wiktionary": {
+   "shipped": 25662,
+   "fresh": 25662,
+   "differ": 0,
+   "equal": true
+  },
+  "lemma_rank": {
+   "shipped": 39381,
+   "fresh": 44406,
+   "differ": 18581,
+   "equal": false
+  },
+  "lemma_rank_wiktionary": {
+   "shipped": 25662,
+   "fresh": 25662,
+   "differ": 0,
+   "equal": true
+  },
+  "form": {
+   "shipped": 401588,
+   "fresh": 401906,
+   "differ": 614,
+   "equal": false
+  },
+  "form_wiktionary": {
+   "shipped": 398718,
+   "fresh": 398718,
+   "differ": 0,
+   "equal": true
+  },
+  "ctx": {
+   "shipped": 81972,
+   "fresh": 81840,
+   "differ": 1132,
+   "equal": false
+  },
+  "ctxn": {
+   "shipped": 7265,
+   "fresh": 7158,
+   "differ": 469,
+   "equal": false
+  }
+ }
+}

@@ -334,7 +334,7 @@
       "derived_from": [],
       "url": "https://tatoeba.org/",
       "version": "",
-      "version_note": "Per record since 2026-12-03: apply_sources.py stores the export dates and SHA-256 in meta src:tatoeba; each example carries both sentence ids, authors and licences (exs / ex columns). Older aggregated counts (wfreq, exfreq, ctx) still come from an undated export.",
+      "version_note": "Per record since 2026-12-03: apply_sources.py stores the export dates and SHA-256 in meta src:tatoeba; each example carries both sentence ids, authors and licences (exs / ex columns). The dict.db counts (wfreq, exfreq) are under tatoeba_stats since 2026-12-04; tr_en.db ctx/ctxn still come from an undated export.",
       "license_ids": [
         "CC-BY-2.0-FR"
       ],
@@ -348,6 +348,28 @@
       "per_record_license": true,
       "evidence_value": "independent"
     },
+    "tatoeba_stats": {
+      "name": "Word and phrase counts computed from Tatoeba (dict.db wfreq, exfreq)",
+      "kind": "derived",
+      "derived_from": [
+        "tatoeba"
+      ],
+      "url": "https://tatoeba.org/",
+      "version": "",
+      "version_note": "Per record: the data-tatoeba release file the counts were made from (tools/data/tatoeba_en_tr.source.json); the counts were reproduced from it exactly on 2026-12-04.",
+      "license_ids": [
+        "CC-BY-2.0-FR"
+      ],
+      "license_choice": "CC-BY-2.0-FR",
+      "license_status": "verified",
+      "license_evidence": "Only numbers are shipped: how often each English word (wfreq) and each expression (exfreq) occurs in Tatoeba's English sentences. No sentence text is stored, so the per-sentence licences and authors of Tatoeba do not apply record by record; Tatoeba is credited as a whole (same attribution as the source 'tatoeba').",
+      "data_origin": "known",
+      "commercial_use": "yes",
+      "redistribution": "conditional",
+      "attribution": "Example sentences from Tatoeba (https://tatoeba.org), by Tatoeba contributors, CC BY 2.0 FR.",
+      "per_record_license": false,
+      "evidence_value": "derived"
+    },
     "frequencywords": {
       "name": "FrequencyWords (hermitdave), OpenSubtitles 2018",
       "kind": "extraction",
@@ -357,14 +379,14 @@
       "url": "https://github.com/hermitdave/FrequencyWords",
       "version": "",
       "license_ids": [
-        "unknown"
+        "CC-BY-SA-4.0"
       ],
-      "license_choice": "unknown",
-      "license_status": "claimed_unverified",
-      "license_evidence": "Repository code MIT (Task 5A); the app and tr_en.db meta say CC BY-SA 4.0 for the word lists, which this audit could not confirm. Only a rank number is used.",
+      "license_choice": "CC-BY-SA-4.0",
+      "license_status": "verified",
+      "license_evidence": "The repository README (https://github.com/hermitdave/FrequencyWords, section License, read 2026-12-04) says: MIT License for code, CC-by-sa-4.0 for content; the LICENSE file is the MIT text for the code. The lists are word counts over OpenSubtitles 2018, which itself names no licence (source opensubtitles); Storilex ships only a rank number per word, no subtitle text. The owner (Hamit) accepted the declared CC BY-SA 4.0 licence on these grounds (project thread, 2026-12-04).",
       "data_origin": "known",
-      "commercial_use": "unverified",
-      "redistribution": "unverified",
+      "commercial_use": "yes",
+      "redistribution": "allowed",
       "attribution": "Word frequency: FrequencyWords by Hermit Dave, from OpenSubtitles 2018 (opensubtitles.org).",
       "evidence_value": "derived"
     },
