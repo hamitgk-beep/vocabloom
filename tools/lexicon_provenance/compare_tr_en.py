@@ -15,8 +15,8 @@ version.
 Compared:
   * lemma.senses, only the Wiktionary senses (entries without an "s" tag;
     the others are added later from dict.db and the contributor sheet),
-  * lemma.rank (FrequencyWords),
-  * form (Wiktionary forms kept by the frequency list),
+  * lemma.rank (FrequencyWords), all rows and those of words with Wiktionary senses,
+  * form (Wiktionary forms kept by the frequency list), all rows and those whose lemma has Wiktionary senses,
   * ctx and ctxn (counts from Tatoeba pairs).
 Prints JSON: for each table, rows in each file and how many differ.
 """
@@ -52,10 +52,21 @@ def diff(a, b):
     return {'shipped': len(a), 'fresh': len(b), 'differ': bad, 'equal': bad == 0}
 
 
+def only_wiktionary(rows, words, at=0):
+    return {k: v for k, v in rows.items() if k[at] in words}
+
+
 def compare(shipped, fresh):
-    out = {'lemma_senses_wiktionary': diff(wikt_senses(shipped), wikt_senses(fresh))}
+    ws, wf = wikt_senses(shipped), wikt_senses(fresh)
+    out = {'lemma_senses_wiktionary': diff(ws, wf)}
     for name, sql in QUERIES.items():
-        out[name] = diff(table(shipped, sql), table(fresh, sql))
+        a, b = table(shipped, sql), table(fresh, sql)
+        out[name] = diff(a, b)
+        if name in ('lemma_rank', 'form'):
+            # Rows of words with Wiktionary senses: what build_tr_en.py makes. The other rows come
+            # later from dict.db (add_reverse.py) and the contributor sheet, which have changed since.
+            at = 0 if name == 'lemma_rank' else 1
+            out[name + '_wiktionary'] = diff(only_wiktionary(a, ws, at), only_wiktionary(b, wf, at))
     return out
 
 

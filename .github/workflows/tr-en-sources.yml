@@ -5,7 +5,8 @@ name: tr-en-sources
 # file's URL, date and SHA-256, builds a fresh tr_en.db the same way in a temporary place and compares it
 # with the shipped one (tools/lexicon_provenance/compare_tr_en.py). The result goes to
 # tools/data/tr_en.source.json on the same branch; the fresh database is kept only as a run artifact.
-# assets/*.db are only read. Runs when this file changes on a claude/ branch, or by hand.
+# assets/*.db are only read. Second run (2026-12-04): rank and form also compared for Wiktionary words only.
+# Runs when this file changes on a claude/ branch, or by hand.
 on:
   push:
     branches: ['claude/**']
