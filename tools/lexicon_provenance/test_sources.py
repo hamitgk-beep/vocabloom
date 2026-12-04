@@ -231,7 +231,7 @@ class HandExamples(unittest.TestCase):
 
     def test_shipped_file_matches_the_export(self):
         hand = X.read_hand_ex()
-        self.assertEqual(len(hand), 7538)
+        self.assertEqual(len(hand), 10022)
         self.assertTrue(all(r['ex'] or X.not_found(r) for r in hand.values()))
         self.assertTrue(all(r['en'] for r in hand.values() if 'aciklama' in r['istenen']))
 

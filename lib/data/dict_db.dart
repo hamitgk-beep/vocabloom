@@ -62,7 +62,7 @@ Map<String, String> get posNames => uiEnglish
 /// damdafayton meanings were taken out: tools/lexicon_provenance/drop_damdafayton.py);
 /// WordNet gives English senses and base forms.
 class DictDb {
-  static const _version = '70';
+  static const _version = '71';
 
   /// Version of the bundled dictionary; part of the context-meaning cache
   /// keys and of the "wrong meaning" reports.

@@ -42,7 +42,10 @@ void main() {
     // Off means the 5H engine, answer for answer.
     const s = 'The prisoner was on the run for three weeks.';
     expect(e.resolve(q(s, 'on the run')).toString(), off().resolve(q(s, 'on the run')).toString());
-    expect(e.resolve(q(s, 'on the run')).gap, SenseGap.idiomOrWords);
+    // Since the new hand-written example of "on the run" (2026-12-04) the 5H
+    // engine itself reads the idiom here; it no longer says "cannot tell".
+    expect(e.resolve(q(s, 'on the run')).gap, isNull);
+    expect(e.resolve(q(s, 'on the run')).tr, contains('kaçak durumda'));
     expect(e.literalGuard, isTrue);
     expect(e.literalCues, isTrue);
     expect(e.headFromPattern, isFalse);
@@ -50,10 +53,15 @@ void main() {
 
   group('on the run, idiomatic', () {
     const s = 'The prisoner was on the run for three weeks.';
-    test('5H said "cannot tell"; 5I shows the checked idiom meaning as a guess', () {
+    // Until 2026-12-04 the 5H engine said "cannot tell" here and 5I recovered the
+    // idiom. With the new hand-written example the idiom leads on its own score,
+    // so both engines give the same answer and recovery has nothing to do.
+    test('the checked idiom meaning, as a guess, with recovery on or off', () {
       final before = off().resolve(q(s, 'on the run'));
-      expect(before.gap, SenseGap.idiomOrWords, reason: 'precondition: the 5H answer');
+      expect(before.gap, isNull);
       final c = on().resolve(q(s, 'on the run'));
+      expect(c.toString(), before.toString());
+      expect(c.reason, isNot(startsWith('idiom recovered')));
       expect(c.cat, 'prepositional_phrases');
       expect(c.literalPhrase, isNull);
       expect(c.confidence, SenseConfidence.likely, reason: 'never sure');
@@ -71,12 +79,12 @@ void main() {
       expect(on().fit('run', s, 'koşmak').fit, off().fit('run', s, 'koşmak').fit);
     });
 
-    test('the word panel of "run" shows the same guess, not the word\'s own draft meaning', () {
+    test('the word panel of "run": the same with recovery on or off', () {
+      // Recovery no longer applies here (see above), so the word panel is what the
+      // 5H engine shows for a word inside an expression it reads as the idiom.
       final t = tap(on(), s, 'run');
-      expect(t.cat, 'prepositional_phrases');
-      expect(t.tr, contains('kaçak durumda'));
-      expect(t.confidence, SenseConfidence.likely);
-      expect(tap(off(), s, 'run').gap, SenseGap.idiomOrWords, reason: 'precondition: the 5H answer');
+      expect(t.reason, isNot(startsWith('idiom recovered')));
+      expect(tap(off(), s, 'run').toString(), t.toString());
     });
   });
 
