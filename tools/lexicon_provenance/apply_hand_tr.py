@@ -16,8 +16,9 @@ inventory.py --raw; it tells which of the old Turkish terms are KeNet's.
     hand terms). Old terms that are not KeNet's
     (AI drafts of pretranslate.py) are replaced by the hand terms.
   * expr.tr: the hand value replaces the old one, unless the old value is one
-    a build step with a known source produced (KeNet, FreeDict, Storilex
-    sheets); those are kept.
+    a build step with a known source produced (KeNet, FreeDict, Wiktionary) or
+    one of Storilex's own sheets gives (contributor phrases and edits,
+    expr_fixes.py, categories.py); those are kept.
   * A row with an empty hand value is left as it is.
 
 Each row's English must still be the one that was translated (the export
@@ -124,11 +125,37 @@ def raw_sources(raw, db):
     kenet = {sid: {w.lower() for w in v[1]} for sid, v in info['syn'].items()}
     keep = set()
     values, stage = info['expr_values'], info['expr_stage']
+    hand_made = storilex_values()
     for eid, phrase, cat, tr in db.execute('SELECT id, phrase, cat, tr FROM expr'):
         k = (phrase, cat)
         if tr and k in values and values[k][0] == tr and stage.get(k, {}).get('tr'):
             keep.add(eid)
+        elif tr and (phrase.lower(), tr.strip()) in hand_made:
+            keep.add(eid)
     return kenet, keep
+
+
+def storilex_values():
+    """(phrase, Turkish) pairs that Storilex's own sheets give: every contributor
+    phrase and phrase edit (a phrase can be listed more than once, under several
+    categories), tools/expr_fixes.py and tools/categories.py."""
+    out = set()
+    with open(os.path.join(REPO, 'tools', 'contrib', 'storilex_contrib.json'), encoding='utf-8') as f:
+        c = json.load(f)
+    for p in c.get('phrases', []) + c.get('phrase_edits', []):
+        if isinstance(p, dict) and p.get('phrase') and (p.get('meaning') or '').strip():
+            out.add((p['phrase'].lower(), p['meaning'].strip()))
+    sys.path.insert(0, os.path.join(REPO, 'tools'))
+    import categories
+    import expr_fixes
+    for k, v in expr_fixes.TR.items():
+        out.add((k.split('|')[0].lower(), (v or '').strip()))
+    for cat, text in categories.CATEGORIES.items():
+        for line in text.strip().splitlines():
+            if ' | ' in line:
+                head, tr = line.rsplit(' | ', 1) if cat == 'irregular_verbs' else line.split(' | ', 1)
+                out.add((re.sub(r'\s+', ' ', head.split('|')[0].strip().lower().replace('’', "'")), tr.strip()))
+    return out
 
 
 def main(argv=None):

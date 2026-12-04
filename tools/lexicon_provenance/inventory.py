@@ -397,6 +397,11 @@ def expr_records(d, repo, raw_info, stats, hand=None):
     st = Counter()
     hand = hand or {}
     en_phr, _, edits = contrib_index(repo)
+    with open(os.path.join(repo, 'tools', 'contrib', 'storilex_contrib.json'), encoding='utf-8') as f:
+        cj = json.load(f)
+    contrib_pairs = {(p['phrase'].lower(), (p.get('meaning') or '').strip())
+                     for p in cj.get('phrases', []) + cj.get('phrase_edits', [])
+                     if isinstance(p, dict) and p.get('phrase') and p.get('lang') != 'tr' and (p.get('meaning') or '').strip()}
     sys.path.insert(0, os.path.join(repo, 'tools'))
     import expr_fixes
     fix_tr = {tuple(k.split('|')): v for k, v in expr_fixes.TR.items()}
@@ -415,8 +420,8 @@ def expr_records(d, repo, raw_info, stats, hand=None):
         st['rows'] += 1
         # Turkish meaning
         if tr:
-            c = en_phr.get(phrase) or edits.get(phrase)
-            if c and (c.get('meaning') or '').strip() == tr.strip():
+            # A phrase can be in the sheet more than once (several categories): any listing counts.
+            if (phrase, tr.strip()) in contrib_pairs:
                 s, ai = [src('storilex_contrib', f'storilex_contrib.json:{phrase}', method='input_match')], 'none'
                 hv, who = True, 'storilex_contrib'
             elif key in fix_tr and fix_tr[key] == tr:

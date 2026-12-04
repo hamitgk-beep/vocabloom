@@ -140,6 +140,12 @@ class HandTranslations(unittest.TestCase):
         again = H.apply(db, self.HAND, {1: {'birey', 'fert'}}, keep_expr={11})
         self.assertEqual((again['syn_rows_changed'], again['expr_rows_changed']), (0, 0))
 
+    def test_storilex_sheet_values_are_protected(self):
+        # "affect" is listed in the contributor sheet more than once; every listing counts.
+        v = H.storilex_values()
+        self.assertIn(('affect', 'etkilemek (≠ effect: etki, sonuç)'), v)
+        self.assertIn(('lorry', 'kamyon (UK; US: truck)'), v)
+
     def test_stops_when_english_changed(self):
         db = self.db()
         with self.assertRaises(SystemExit):
