@@ -379,14 +379,14 @@
       "url": "https://github.com/hermitdave/FrequencyWords",
       "version": "",
       "license_ids": [
-        "unknown"
+        "CC-BY-SA-4.0"
       ],
-      "license_choice": "unknown",
-      "license_status": "claimed_unverified",
-      "license_evidence": "Repository code MIT (Task 5A); the app and tr_en.db meta say CC BY-SA 4.0 for the word lists, which this audit could not confirm. Only a rank number is used.",
+      "license_choice": "CC-BY-SA-4.0",
+      "license_status": "verified",
+      "license_evidence": "The repository README (https://github.com/hermitdave/FrequencyWords, section License, read 2026-12-04) says: MIT License for code, CC-by-sa-4.0 for content; the LICENSE file is the MIT text for the code. The lists are word counts over OpenSubtitles 2018, which itself names no licence (source opensubtitles); Storilex ships only a rank number per word, no subtitle text. The owner (Hamit) accepted the declared CC BY-SA 4.0 licence on these grounds (project thread, 2026-12-04).",
       "data_origin": "known",
-      "commercial_use": "unverified",
-      "redistribution": "unverified",
+      "commercial_use": "yes",
+      "redistribution": "allowed",
       "attribution": "Word frequency: FrequencyWords by Hermit Dave, from OpenSubtitles 2018 (opensubtitles.org).",
       "evidence_value": "derived"
     },
