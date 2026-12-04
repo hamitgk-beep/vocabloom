@@ -227,7 +227,7 @@ class HandExamples(unittest.TestCase):
         self.assertEqual(got[('zz cave in|phrasal_verbs', 'en')], 'unknown')
         self.assertEqual(got[('zz left alone|idioms', 'ex')], 'unknown')
         self.assertNotIn(('zz with ages|idioms', 'ex'), got)
-        self.assertFalse(any(r.get('human_verified') for r in recs))
+        self.assertTrue(all(r.get('human_verified') for r in recs if r['sources'][0]['id'] == 'storilex_hand_examples'))
 
     def test_shipped_file_matches_the_export(self):
         hand = X.read_hand_ex()

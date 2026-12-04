@@ -337,8 +337,8 @@ def hand_ex_index(repo):
 def hand_ex_rec(key, num, field):
     return rec('dict.db', 'expr', key, field, 'example' if field == 'ex' else 'definition',
                [src('storilex_hand_examples', f'{HAND_EX_FILE}:E{num}', method='input_match')],
-               ai='assisted', transforms=['apply_hand_ex.py'],
-               notes=['written without the old text; Claude checked format and content'])
+               ai='assisted', human=True, transforms=['apply_hand_ex.py'],
+               notes=['written without the old text; Claude checked format and content; approved by the owner (Hamit, 2026-12-04)'])
 
 
 def syn_records(d, raw_info, stats, hand=None):
