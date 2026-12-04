@@ -21,6 +21,7 @@ import tatoeba_attribution as T  # noqa: E402
 import apply_hand_tr as H  # noqa: E402
 import inventory as I  # noqa: E402
 import drop_unlicensed_tr as D  # noqa: E402
+import apply_hand_ex as X  # noqa: E402
 
 
 def write(path, rows):
@@ -172,6 +173,67 @@ class HandTranslations(unittest.TestCase):
                          [('storilex_hand_translation', 3), ('unknown', 1), ('unknown', 1)])
         self.assertEqual(len({r['id'] for r in recs}), len(recs))
         self.assertTrue(tr[0]['human_verified'])
+
+
+class HandExamples(unittest.TestCase):
+    def db(self):
+        db = sqlite3.connect(':memory:')
+        db.execute('CREATE TABLE expr(id INTEGER PRIMARY KEY, phrase TEXT, cat TEXT, tr TEXT, en TEXT, forms TEXT, '
+                   'ex TEXT, entr TEXT, extr TEXT)')
+        db.executemany('INSERT INTO expr VALUES (?,?,?,?,?,?,?,?,?)', [
+            (1, 'zz cave in', 'phrasal_verbs', 'çökmek', 'collapse', None, 'Old roof caved in.', None, None),
+            (2, 'zz stride', 'phrasal_verbs', 'uzun adım', 'old def', None, None, None, None),
+            (3, 'zz with ages', 'idioms', 'uzun zaman', 'x', None, 'Old ex.', None, 'Eski.'),
+            (4, 'zz left alone', 'idioms', 'y', 'z', None, 'Untouched.', None, None)])
+        return db
+
+    def row(self, hid, phrase, want, en='', ex='', extr='', kaynak='bilgi'):
+        return {'id': hid, 'ifade': phrase, 'istenen': want, 'en': en, 'ex': ex, 'extr': extr, 'kaynak': kaynak}
+
+    def hand(self):
+        return {'E1': self.row('E1', 'zz cave in', 'ornek', ex='The tunnel caved in.', extr='Tünel çöktü.'),
+                'E2': self.row('E2', 'zz stride', 'aciklama', en='to walk with long steps', ex='He strode in.', extr='Uzun adımlarla girdi.'),
+                'E3': self.row('E3', 'zz with ages', 'ornek', kaynak='BULUNAMADI')}
+
+    def test_applies_example_definition_and_removal_idempotently(self):
+        db = self.db()
+        st = X.apply(db, self.hand())
+        rows = {r[0]: r[1:] for r in db.execute('SELECT id, en, ex, extr FROM expr')}
+        self.assertEqual(rows[1], ('collapse', 'The tunnel caved in.', 'Tünel çöktü.'))
+        self.assertEqual(rows[2], ('to walk with long steps', 'He strode in.', 'Uzun adımlarla girdi.'))
+        self.assertEqual(rows[3], ('x', None, None))
+        self.assertEqual(rows[4], ('z', 'Untouched.', None))
+        self.assertEqual((st['changed'], st['removed'], st['en']), (2, 1, 1))
+        self.assertEqual(X.apply(db, self.hand()), {'unchanged': 3})
+
+    def test_definition_row_keeps_an_existing_example(self):
+        db = self.db()
+        X.apply(db, {'E4': self.row('E4', 'zz left alone', 'aciklama', en='new def', ex='New ex.', extr='Yeni.')})
+        self.assertEqual(db.execute('SELECT en, ex FROM expr WHERE id=4').fetchone(), ('new def', 'Untouched.'))
+
+    def test_stops_when_phrase_changed(self):
+        with self.assertRaises(SystemExit):
+            X.apply(self.db(), {'E1': self.row('E1', 'zz give in', 'ornek', ex='a')})
+
+    def test_inventory_names_the_hand_example_source(self):
+        db = self.db()
+        X.apply(db, self.hand())
+        idx = {int(k[1:]): {'en': r['en'], 'ex': r['ex']} for k, r in self.hand().items()}
+        recs = [r for r in I.expr_records(db, REPO, None, {}, {}, idx) if r['field'] in ('en', 'ex')]
+        got = {(r['key'], r['field']): r['sources'][0]['id'] for r in recs}
+        self.assertEqual(got[('zz cave in|phrasal_verbs', 'ex')], 'storilex_hand_examples')
+        self.assertEqual(got[('zz stride|phrasal_verbs', 'en')], 'storilex_hand_examples')
+        self.assertEqual(got[('zz stride|phrasal_verbs', 'ex')], 'storilex_hand_examples')
+        self.assertEqual(got[('zz cave in|phrasal_verbs', 'en')], 'unknown')
+        self.assertEqual(got[('zz left alone|idioms', 'ex')], 'unknown')
+        self.assertNotIn(('zz with ages|idioms', 'ex'), got)
+        self.assertFalse(any(r.get('human_verified') for r in recs))
+
+    def test_shipped_file_matches_the_export(self):
+        hand = X.read_hand_ex()
+        self.assertEqual(len(hand), 7538)
+        self.assertTrue(all(r['ex'] or X.not_found(r) for r in hand.values()))
+        self.assertTrue(all(r['en'] for r in hand.values() if 'aciklama' in r['istenen']))
 
 
 if __name__ == '__main__':

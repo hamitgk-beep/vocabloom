@@ -588,6 +588,26 @@
       "ai": "assisted",
       "evidence_value": "none",
       "human_review": true
+    },
+    "storilex_hand_examples": {
+      "name": "Storilex hand examples (tools/data/hand_examples.tsv.gz): English example sentences and definitions written by the project owner with an AI assistant",
+      "kind": "internal",
+      "derived_from": [],
+      "url": "https://github.com/hamitgk-beep/vocabloom/blob/main/tools/data/hand_examples.tsv.gz",
+      "version": "hand_examples.tsv.gz, 7,538 rows (2026-12-04), sha256 5ac901829c57",
+      "license_ids": [
+        "Storilex-contrib"
+      ],
+      "license_choice": "Storilex-contrib",
+      "license_status": "owner_declared",
+      "license_evidence": "For the expressions whose English example (expr.ex) or English definition (expr.en) had no known source, Hamit had an AI assistant write new ones from the phrase, its category and Turkish meaning only, without the old text (project thread \"Kaynaksız sözlük kayıtlarını çeviri için hazırla\", 2026-12-04; the prompt forbids copying from dictionaries or the web). Claude checked every row's format, compared each new sentence with the old one and with Wiktionary, checked that the phrase appears in its example, and left out 2,484 template sentences (to be redone); 15 rows were rewritten by Claude (column duzeltme) and 2 rows with no confirmable usage had their example removed.",
+      "data_origin": "known",
+      "commercial_use": "yes",
+      "redistribution": "allowed",
+      "attribution": "Storilex contributors: Hamit.",
+      "ai": "assisted",
+      "evidence_value": "none",
+      "human_review": false
     }
   },
   "audit_date_ai_terms": "2026-12-03"

@@ -322,6 +322,25 @@ def hand_rec(table, key, num, count=1, idx=None):
                notes=['checked by the owner (Hamit, 2026-12-04); Claude checked format and content'])
 
 
+HAND_EX_FILE = 'tools/data/hand_examples.tsv.gz'
+
+
+def hand_ex_index(repo):
+    """Hand examples and definitions (apply_hand_ex.py): expr id -> {'en': ..., 'ex': ...}."""
+    path = os.path.join(repo, HAND_EX_FILE)
+    if not os.path.exists(path):
+        return {}
+    from apply_hand_ex import read_hand_ex
+    return {int(hid[1:]): {'en': r['en'], 'ex': r['ex']} for hid, r in read_hand_ex(path).items()}
+
+
+def hand_ex_rec(key, num, field):
+    return rec('dict.db', 'expr', key, field, 'example' if field == 'ex' else 'definition',
+               [src('storilex_hand_examples', f'{HAND_EX_FILE}:E{num}', method='input_match')],
+               ai='assisted', transforms=['apply_hand_ex.py'],
+               notes=['written without the old text; Claude checked format and content'])
+
+
 def syn_records(d, raw_info, stats, hand=None):
     st = Counter()
     syn = (raw_info or {}).get('syn')
@@ -394,9 +413,10 @@ def contrib_index(repo):
     return en_phr, ex_pairs, edits
 
 
-def expr_records(d, repo, raw_info, stats, hand=None):
+def expr_records(d, repo, raw_info, stats, hand=None, hand_ex=None):
     st = Counter()
     hand = hand or {}
+    hand_ex = hand_ex or {}
     en_phr, _, edits = contrib_index(repo)
     with open(os.path.join(repo, 'tools', 'contrib', 'storilex_contrib.json'), encoding='utf-8') as f:
         cj = json.load(f)
@@ -450,7 +470,10 @@ def expr_records(d, repo, raw_info, stats, hand=None):
             if who is not None:
                 st['tr_' + who] += 1
                 yield rec('dict.db', 'expr', f'{phrase}|{cat}', 'tr', 'expression', s, ai=ai, human=hv)
-        if en:
+        if en and hand_ex.get(eid, {}).get('en') == en:
+            st['en_hand'] += 1
+            yield hand_ex_rec(f'{phrase}|{cat}', eid, 'en')
+        elif en:
             if key in values and values[key][1] == en and stage.get(key, {}).get('en'):
                 who = stage[key]['en']
                 sid = 'kaikki' if who == 'wiktionary' else who
@@ -472,6 +495,10 @@ def expr_records(d, repo, raw_info, stats, hand=None):
             c = en_phr.get(phrase)
             if c and c.get('ex') == ex:
                 s, ai = [src('storilex_contrib', f'storilex_contrib.json:{phrase}', method='input_match')], 'none'
+            elif hand_ex.get(eid, {}).get('ex') == ex:
+                st['ex_hand'] += 1
+                yield hand_ex_rec(f'{phrase}|{cat}', eid, 'ex')
+                continue
             else:
                 s, ai = [src('unknown', confidence='unknown', candidates=['kaikki'])], 'unknown'
             yield rec('dict.db', 'expr', f'{phrase}|{cat}', 'ex', 'example', s, ai=ai)
@@ -726,7 +753,7 @@ def main(argv=None):
                 break
         hand_syn, hand_expr = hand_index(repo)
         yield from syn_records(d, raw_info, stats, hand_syn)
-        yield from expr_records(d, repo, raw_info, stats, hand_expr)
+        yield from expr_records(d, repo, raw_info, stats, hand_expr, hand_ex_index(repo))
         yield from own_records(d, stats)
         yield from exs_records(d, repo, stats)
         yield from table_records(d, stats)
