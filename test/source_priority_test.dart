@@ -123,7 +123,7 @@ void main() {
 
   group('data stays as it is', () {
     test('own rows keep their numbers and status; the database is read-only', () {
-      expect(counts['w:ai_draft_unreviewed:0'], 52797); // + 115 capitalised rows ("China", "ID"), 11,445 family members, 60 words left without Turkish by damdafayton
+      expect(counts['w:ai_draft_unreviewed:0'], 52827); // + 30 words of the roots review (tools/roots/apply_root_review.py), 115 capitalised rows ("China", "ID"), 11,445 family members, 60 words left without Turkish by damdafayton
       expect(counts['w:contrib:1'], 92);
       expect(counts['e:ai_draft_unreviewed:0'], 10092);
       expect(counts['e:contrib:1'], 689);

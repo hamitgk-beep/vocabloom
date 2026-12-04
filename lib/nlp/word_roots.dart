@@ -136,6 +136,16 @@ class WordRoots {
       }
     }
     if (suffixGloss['tion'] case final t?) suffixGloss.putIfAbsent('ion', () => t);
+    // Checked by hand (2026-12-04): what one part means in one word, where the
+    // rules above get it wrong or say nothing ("evident": ent = sıfat yapan ek,
+    // not "işi yapan kişi"). Word -> part -> [tr, en].
+    final partFixes = <String, Map<String, (String, String)>>{
+      for (final e in ((j['part_fixes'] as Map<String, dynamic>?) ?? const {}).entries)
+        e.key: {
+          for (final f in (e.value as Map<String, dynamic>).entries)
+            f.key: ((f.value as List)[0] as String, (f.value as List)[1] as String),
+        },
+    };
     final byWord = <String, List<(WordRoot, RootWord)>>{};
     void index(WordRoot root) {
       for (final w in root.words) {
@@ -150,12 +160,17 @@ class WordRoots {
       for (final w in (r['words'] as List).cast<String>()) {
         final segs = w.split('·');
         final rootAt = segs.indexWhere((s) => forms.contains(s));
+        final fixes = partFixes[segs.map((s) => s.split('~').first).join()];
         final out = <RootPart>[];
         for (var i = 0; i < segs.length; i++) {
           final s = segs[i];
           final text = s.split('~').first;
           if (i == rootAt) {
             out.add(RootPart(text, tr: r['tr'] as String, en: r['en'] as String, isRoot: true));
+            continue;
+          }
+          if (fixes?[text] case final f?) {
+            out.add(RootPart(text, tr: f.$1, en: f.$2));
             continue;
           }
           // Prefixes only before the root: after it "al" is a suffix (vit·al),
