@@ -80,7 +80,8 @@ void main() {
 
   group('no Turkish for the word-by-word reading, no form cue: "cannot tell"', () {
     const cases = [
-      ('on the run', 'The prisoner was on the run for three weeks.'),
+      // "on the run" ('The prisoner was on the run for three weeks.') was here until
+      // its new hand-written example (2026-12-04) made the idiom lead on its own.
       ('in the offing', 'A change of government is in the offing.'),
       ('in the hole', 'Pour the water back in the hole and press the soil down.'),
       ('on the game', 'Everyone was focused on the game last night.'),
@@ -104,10 +105,12 @@ void main() {
   });
 
   test('the word panel of a word in such an expression says "cannot tell" too', () {
-    const s = 'The prisoner was on the run for three weeks.';
-    final before = tap(off(), s, 'run');
+    // Was "run" in 'The prisoner was on the run for three weeks.' until the new
+    // hand-written example of "on the run" (2026-12-04) made the idiom lead there.
+    const s = 'Pour the water back in the hole and press the soil down.';
+    final before = tap(off(), s, 'hole');
     expect(before.literalPhrase, isNotNull, reason: 'precondition: 5G gave the empty word-by-word answer');
-    final c = tap(on(), s, 'run');
+    final c = tap(on(), s, 'hole');
     expect(c.gap, SenseGap.idiomOrWords);
     expect(c.shown, isFalse);
   });

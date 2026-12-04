@@ -2,6 +2,18 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "hand-examples-1",
+      "area": "dictionary",
+      "tr": "10.000 deyim, öbek fiil ve kalıba yeni İngilizce örnek cümle ve Türkçe çevirisi eklendi; 450 kalıbın İngilizce açıklaması yenilendi.",
+      "en": "10,000 idioms, phrasal verbs and set phrases got new English example sentences with a Turkish translation; 450 phrases got a new English definition."
+    },
+    {
+      "id": "unlicensed-phrase-meanings-out",
+      "area": "dictionary",
+      "tr": "Lisansı yayına uymayan bir kalıp anlamı (break through) ve kaynağı bulunamayan \"hard ever\" anlamı sözlükten çıkarıldı.",
+      "en": "One phrase meaning whose licence does not allow publishing (break through) and the unsourced meaning of \"hard ever\" were taken out of the dictionary."
+    },
+    {
       "id": "hand-translations-1",
       "area": "dictionary",
       "tr": "14.800 kelime anlamının ve 7.300 deyim, öbek fiil ve kalıbın Türkçesi elden geçirildi: kaynağı belli olmayan çeviriler yenileriyle değiştirildi (örneğin \"for a song\" artık \"çok ucuza, yok pahasına\"), Türkçe WordNet'ten gelen anlamlar korundu.",

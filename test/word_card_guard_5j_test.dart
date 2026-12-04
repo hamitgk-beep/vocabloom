@@ -92,8 +92,9 @@ void main() {
       expect(f.fit, SentenceFit.unknown);
       expect(f.why, 'in expression');
       expect(f.inExpression?.phrase, 'on the run');
-      // Already the narrowest guard: the panel says it cannot tell here.
-      expect(SenseEngine(d, wordCardGuard: WordCardGuard.undecided).fit('run', prisoner, 'koşmak').why, 'in expression');
+      // The narrowest guard steps in only where the panel cannot tell. Since the new
+      // hand-written example of "on the run" (2026-12-04) the panel reads the idiom here.
+      expect(SenseEngine(d, wordCardGuard: WordCardGuard.undecided).fit('run', prisoner, 'koşmak').why, isNot('in expression'));
     });
 
     test('a literal use the engine reads word by word stays graded ("hot air rises")', () {
