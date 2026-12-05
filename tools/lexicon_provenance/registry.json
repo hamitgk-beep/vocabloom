@@ -356,13 +356,13 @@
       ],
       "url": "https://tatoeba.org/",
       "version": "",
-      "version_note": "Per record: the data-tatoeba release file the counts were made from (tools/data/tatoeba_en_tr.source.json); the counts were reproduced from it exactly on 2026-12-04.",
+      "version_note": "Per record: the data-tatoeba release file the counts were made from (tools/data/tatoeba_en_tr.source.json); the counts were reproduced from it exactly on 2026-12-04. tr_en.db ctx/ctxn: the Tatoeba exports of 2026-12-05 they were counted again from (tools/data/tr_en_context.source.json, tr-en-context.yml), approved by Hamit on 2026-12-04.",
       "license_ids": [
         "CC-BY-2.0-FR"
       ],
       "license_choice": "CC-BY-2.0-FR",
       "license_status": "verified",
-      "license_evidence": "Only numbers are shipped: how often each English word (wfreq) and each expression (exfreq) occurs in Tatoeba's English sentences. No sentence text is stored, so the per-sentence licences and authors of Tatoeba do not apply record by record; Tatoeba is credited as a whole (same attribution as the source 'tatoeba').",
+      "license_evidence": "Only numbers are shipped: how often each English word (wfreq) and each expression (exfreq) occurs in Tatoeba's English sentences. No sentence text is stored, so the per-sentence licences and authors of Tatoeba do not apply record by record; Tatoeba is credited as a whole (same attribution as the source 'tatoeba'). The same holds for tr_en.db ctx/ctxn: which Turkish words appear next to which meaning, as counts; no sentence text.",
       "data_origin": "known",
       "commercial_use": "yes",
       "redistribution": "conditional",
