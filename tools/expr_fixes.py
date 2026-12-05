@@ -254,7 +254,7 @@ TR = {
     "for one's trouble|prepositional_phrases": 'zahmetine karşılık',
     'from hunger|prepositional_phrases': 'kalitesiz, berbat',
     'in bad shape|prepositional_phrases': 'kötü durumda',
-    'in command|prepositional_phrases': 'komutada, yönetimde',
+    'in command|prepositional_phrases': 'komuta eden, yönetimde',
     'in half|prepositional_phrases': 'ikiye, yarı yarıya',
     'in need|prepositional_phrases': 'muhtaç, ihtiyaç içinde',
     "in one's book|prepositional_phrases": 'bence, ... gözünde',

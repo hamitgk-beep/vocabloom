@@ -438,13 +438,14 @@
       ],
       "license_choice": "Storilex-contrib",
       "license_status": "owner_declared",
-      "license_evidence": "File header: 'Written for this project; released with the app under CC BY-SA 4.0'. git log: 4 commits by Claude, 2 by the owner. The lists were written with an AI assistant; no record of a human review.",
+      "license_evidence": "File header: 'Written for this project; released with the app under CC BY-SA 4.0'. git log: 4 commits by Claude, 2 by the owner. The lists were written with an AI assistant; no record of a human review. Review 2026-12-04: Hamit asked Claude to check the AI-assisted Turkish meanings and approve them if nothing was wrong; Claude read all 1,125 (891 categories.py, 234 expr_fixes.py) and corrected 6 (take a seat, catch sight of, up and down, pathetic, argument, in command); the rest were approved.",
       "data_origin": "known",
       "commercial_use": "yes",
       "redistribution": "allowed",
       "attribution": "Category lists written for Storilex.",
       "ai": "assisted",
-      "evidence_value": "none"
+      "evidence_value": "none",
+      "human_review": true
     },
     "storilex_expr_fixes": {
       "name": "Storilex expression fixes (tools/expr_fixes.py)",
@@ -457,13 +458,14 @@
       ],
       "license_choice": "Storilex-contrib",
       "license_status": "owner_declared",
-      "license_evidence": "In-repository corrections; authored in commits by Claude and the owner.",
+      "license_evidence": "In-repository corrections; authored in commits by Claude and the owner. Review 2026-12-04: Hamit asked Claude to check the AI-assisted Turkish meanings and approve them if nothing was wrong; Claude read all 1,125 (891 categories.py, 234 expr_fixes.py) and corrected 6 (take a seat, catch sight of, up and down, pathetic, argument, in command); the rest were approved.",
       "data_origin": "known",
       "commercial_use": "yes",
       "redistribution": "allowed",
       "attribution": "Corrections written for Storilex.",
       "ai": "assisted",
-      "evidence_value": "none"
+      "evidence_value": "none",
+      "human_review": true
     },
     "ai_pretranslate": {
       "name": "AI drafts from tools/pretranslate.py: Google Gemini (gemini-flash-latest, gemini-flash-lite-latest) and Groq (openai/gpt-oss-120b)",
