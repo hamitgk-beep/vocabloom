@@ -594,17 +594,17 @@
       "evidence_value": "derived"
     },
     "storilex_hand_translation": {
-      "name": "Storilex hand translations (tools/data/hand_translations.tsv.gz): Turkish meanings written by the project owner with an AI assistant",
+      "name": "Storilex hand translations (tools/data/hand_translations.tsv.gz, tools/data/hand_tr_en.tsv.gz): Turkish meanings and English meanings of Turkish words written by the project owner with an AI assistant",
       "kind": "internal",
       "derived_from": [],
       "url": "https://github.com/hamitgk-beep/vocabloom/blob/main/tools/data/hand_translations.tsv.gz",
-      "version": "hand_translations.tsv.gz, 22,129 rows (2026-12-04), sha256 04372d2d5fe0",
+      "version": "hand_translations.tsv.gz, 22,129 rows (2026-12-04), sha256 04372d2d5fe0; hand_tr_en.tsv.gz, 360 rows (2026-12-04), sha256 89bd6ec2b041",
       "license_ids": [
         "Storilex-contrib"
       ],
       "license_choice": "Storilex-contrib",
       "license_status": "owner_declared",
-      "license_evidence": "Hamit translated the WordNet senses and expressions whose Turkish had no known source (project thread \"Kaynaksız sözlük kayıtlarını çeviri için hazırla\", 2026-12-04), giving an AI assistant the English words, the WordNet definition and examples; the prompts forbid copying from closed dictionaries (tools/data/hand_translations.tsv.gz, prompts in the project files). Hamit checked the rows himself and asked Claude to approve them if nothing was meaningless or wrong (2026-12-04). Claude checked every row's format, scanned all 22,129 rows for copied English and English words, read samples of every file, and corrected or translated the rows that failed (column duzeltme); the phrase files 34-40 were redone after a failed first run.",
+      "license_evidence": "Hamit translated the WordNet senses and expressions whose Turkish had no known source (project thread \"Kaynaksız sözlük kayıtlarını çeviri için hazırla\", 2026-12-04), giving an AI assistant the English words, the WordNet definition and examples; the prompts forbid copying from closed dictionaries (tools/data/hand_translations.tsv.gz, prompts in the project files). Hamit checked the rows himself and asked Claude to approve them if nothing was meaningless or wrong (2026-12-04). Claude checked every row's format, scanned all 22,129 rows for copied English and English words, read samples of every file, and corrected or translated the rows that failed (column duzeltme); the phrase files 34-40 were redone after a failed first run. hand_tr_en.tsv.gz: for the 360 English meanings of Turkish words in tr_en.db that came from AI-drafted WordNet matches, Hamit had an AI assistant check each one against the Turkish word and write a new English meaning where it did not fit (332 kept, 25 partly fitting, 3 not fitting); Claude checked every row (ids, no Turkish left in the English, offensive senses labelled) and Hamit asked for them to be imported (2026-12-04).",
       "data_origin": "known",
       "commercial_use": "yes",
       "redistribution": "allowed",

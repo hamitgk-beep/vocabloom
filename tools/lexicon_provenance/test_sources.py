@@ -22,6 +22,7 @@ import apply_hand_tr as H  # noqa: E402
 import inventory as I  # noqa: E402
 import drop_unlicensed_tr as D  # noqa: E402
 import apply_hand_ex as X  # noqa: E402
+import apply_hand_tr_en as Y  # noqa: E402
 
 
 def write(path, rows):
@@ -279,6 +280,34 @@ class TrEnVersions(unittest.TestCase):
             self.assertEqual(got[('lemma', '*')], (1, False))
             self.assertEqual(got[('form', 'wiktionary')], (2, True))
             self.assertEqual(got[('form', '*')], (1, False))
+
+
+class HandTrEn(unittest.TestCase):
+    def db(self):
+        t = sqlite3.connect(':memory:')
+        t.execute('CREATE TABLE lemma(word TEXT, rank INTEGER, senses TEXT)')
+        t.execute('INSERT INTO lemma VALUES (?,?,?)', ('ait olmak', 1, json.dumps(
+            [{'p': 'verb', 'g': ['house'], 's': None}, {'p': 'verb', 'g': ['belong to (x)', 'belong (y)'], 's': 'wn'}])))
+        return t
+
+    ROW = {'turkce': 'ait olmak', 'sense': '1.1', 'wordnet': 'belong (y)', 'yeni_ingilizce': 'belong, appertain'}
+
+    def test_splits_keeps_flat_order_and_is_idempotent(self):
+        t = self.db()
+        self.assertEqual(Y.apply(t, [self.ROW])['glosses_replaced'], 1)
+        s = json.loads(t.execute('SELECT senses FROM lemma').fetchone()[0])
+        self.assertEqual([g for x in s for g in x['g']], ['house', 'belong to (x)', 'belong, appertain'])
+        self.assertEqual([x.get('s') for x in s], [None, 'wn', 'st'])
+        self.assertEqual(Y.apply(t, [self.ROW]), {'unchanged': 1, 'words_changed': 0})
+
+    def test_stops_when_gloss_changed(self):
+        with self.assertRaises(SystemExit):
+            Y.apply(self.db(), [{**self.ROW, 'wordnet': 'something else'}])
+
+    def test_shipped_file(self):
+        rows = Y.read_hand_tr_en()
+        self.assertEqual(len(rows), 360)
+        self.assertTrue(all(r['yeni_ingilizce'] for r in rows))
 
 
 if __name__ == '__main__':
