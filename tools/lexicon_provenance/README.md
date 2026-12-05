@@ -19,5 +19,6 @@ Source traceability and licence gate for the dictionaries (Task 5C). Standard li
 | `../data/tatoeba_en_tr.source.json` | The Tatoeba pair file (data-tatoeba release) that `dict.db` wfreq/exfreq were counted from, with its SHA-256; the counts were reproduced from it exactly (2026-12-04) |
 | `compare_tr_en.py` | Compares a fresh tr_en.db (built by `.github/workflows/tr-en-sources.yml` from downloads with checksums) with the shipped one, table by table (2026-12-04) |
 | `../data/tr_en.source.json` | Written by `tr-en-sources.yml`: the tr_en.db inputs with SHA-256 and which tables were rebuilt exactly; `inventory.py` gives those tables the version |
+| `../data/tr_en_context.source.json` | Written by `.github/workflows/tr-en-context.yml`, which counts tr_en.db ctx/ctxn again from the current Tatoeba exports (`build_context.py --context-only`): the exports with SHA-256 and the build's `meta ctx` value; `inventory.py` gives ctx/ctxn that version while the database still holds that build (2026-12-05) |
 | `test_sources.py` | Synthetic tests of the scripts above |
 | `test_provenance.py` | Synthetic tests: `python3 -I -m unittest discover -s tools/lexicon_provenance -p 'test_*.py' -v` |

@@ -1,0 +1,39 @@
+{
+ "built": "2026-12-05",
+ "by": "tools/tr_en/build_context.py --context-only (tr-en-context.yml)",
+ "files": {
+  "tur.tsv.bz2": {
+   "url": "https://downloads.tatoeba.org/exports/per_language/tur/tur_sentences.tsv.bz2",
+   "sha256": "4014ad61e45478c04119edfe7950fdab38d39ec22e762839ab229655dd31e112",
+   "last_modified": "Sat, 05 Dec 2026 06:30:29 GMT"
+  },
+  "eng.tsv.bz2": {
+   "url": "https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences.tsv.bz2",
+   "sha256": "06f0fe7ea94fb93fda0d5d75822890cfd0e7160ae5f535c6b8fea7e2c04db1fd",
+   "last_modified": "Sat, 05 Dec 2026 06:30:29 GMT"
+  },
+  "links.tsv.bz2": {
+   "url": "https://downloads.tatoeba.org/exports/per_language/tur/tur-eng_links.tsv.bz2",
+   "sha256": "67e20cebcb8e8a8fe1e51936cd266cbab8df9c3952e43c9ca1e2cf01c457b021",
+   "last_modified": "Sat, 05 Dec 2026 06:40:54 GMT"
+  }
+ },
+ "pairs": 660651,
+ "meta_ctx": "639682 Tatoeba sentences, 81020 context rows",
+ "counts_before": {
+  "lemma": 39381,
+  "form": 401588,
+  "ex": 84384,
+  "ctx": 81972,
+  "ctxn": 7265,
+  "meta": 772
+ },
+ "counts_after": {
+  "lemma": 39381,
+  "form": 401588,
+  "ex": 84384,
+  "ctx": 85288,
+  "ctxn": 7140,
+  "meta": 772
+ }
+}

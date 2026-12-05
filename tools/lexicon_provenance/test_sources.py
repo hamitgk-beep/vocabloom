@@ -312,3 +312,21 @@ class HandTrEn(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TrEnContext(unittest.TestCase):
+    def test_version_only_while_the_database_holds_that_build(self):
+        with tempfile.TemporaryDirectory() as repo:
+            os.makedirs(os.path.join(repo, 'tools', 'data'))
+            with open(os.path.join(repo, I.TR_EN_CONTEXT_FILE), 'w', encoding='utf-8') as f:
+                json.dump({'built': '2026-12-05', 'meta_ctx': '10 Tatoeba sentences, 3 context rows',
+                           'files': {'tur.tsv.bz2': {'sha256': 'ab' * 32, 'last_modified': 'Sat, 05 Dec 2026 06:38:54 GMT'}}}, f)
+            t = sqlite3.connect(':memory:')
+            t.execute('CREATE TABLE meta(key TEXT, value TEXT)')
+            t.execute("INSERT INTO meta VALUES ('ctx', '10 Tatoeba sentences, 3 context rows')")
+            v = I.tr_en_context_version(t, repo)
+            self.assertIn('abababababab', v)
+            self.assertIn('05 Dec 2026', v)
+            t.execute("UPDATE meta SET value='11 Tatoeba sentences, 3 context rows'")
+            self.assertIsNone(I.tr_en_context_version(t, repo))
+            self.assertIsNone(I.tr_en_context_version(t, None))

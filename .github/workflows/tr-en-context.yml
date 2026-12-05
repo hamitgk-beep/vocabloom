@@ -1,0 +1,71 @@
+name: tr-en-context
+# Rebuilds only the context tables (ctx, ctxn) of assets/tr_en.db from the current Tatoeba exports, and
+# records which exports they came from (licence gate, 2026-12-05; Hamit approved the recount).
+# The shipped tables were built on 2026-11-19 without keeping the files' dates or checksums, and a fresh
+# build no longer matches them, so they are counted again: build_context.py --context-only adds no
+# examples, counts the hand-checked context sentences of tools/contrib again, and stops if any other
+# table changed. The exports' URLs, dates and SHA-256 go to tools/data/tr_en_context.source.json.
+# Runs when this file changes on a claude/ branch, or by hand.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/tr-en-context.yml']
+  workflow_dispatch:
+
+jobs:
+  context:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Tatoeba, with checksums
+        run: |
+          set -euo pipefail
+          mkdir -p dl && cd dl
+          get() { curl -sSfL -D "$2.headers" -o "$2" "$1"; echo "$1" > "$2.url"; }
+          get https://downloads.tatoeba.org/exports/per_language/tur/tur_sentences.tsv.bz2 tur.tsv.bz2
+          get https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences.tsv.bz2 eng.tsv.bz2
+          get https://downloads.tatoeba.org/exports/per_language/tur/tur-eng_links.tsv.bz2 links.tsv.bz2
+          sha256sum tur.tsv.bz2 eng.tsv.bz2 links.tsv.bz2 | tee sha256.txt
+          bunzip2 -k tur.tsv.bz2 eng.tsv.bz2 links.tsv.bz2
+          python3 ../tools/tr_en/tatoeba_pairs.py tur.tsv eng.tsv links.tsv pairs.tsv
+          wc -l pairs.tsv
+      - name: Rebuild ctx and ctxn only
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' > before.json
+          import json, sqlite3
+          t = sqlite3.connect('assets/tr_en.db')
+          print(json.dumps({k: t.execute(f'SELECT count(*) FROM {k}').fetchone()[0] for k in ('lemma', 'form', 'ex', 'ctx', 'ctxn', 'meta')}))
+          PY
+          python3 tools/tr_en/build_context.py --context-only dl/pairs.tsv assets/tr_en.db | tee tools/tr_en/context_report.md
+      - name: Record the sources
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, sqlite3, datetime
+          files = {}
+          for line in open('dl/sha256.txt'):
+              h, name = line.split()
+              lm = [l.split(':', 1)[1].strip() for l in open(f'dl/{name}.headers', encoding='latin-1')
+                    if l.lower().startswith('last-modified:')]
+              files[name] = {'url': open(f'dl/{name}.url').read().strip(), 'sha256': h, 'last_modified': lm[-1] if lm else None}
+          t = sqlite3.connect('assets/tr_en.db')
+          after = {k: t.execute(f'SELECT count(*) FROM {k}').fetchone()[0] for k in ('lemma', 'form', 'ex', 'ctx', 'ctxn', 'meta')}
+          out = {'built': datetime.date.today().isoformat(), 'by': 'tools/tr_en/build_context.py --context-only (tr-en-context.yml)',
+                 'files': files, 'pairs': sum(1 for _ in open('dl/pairs.tsv', encoding='utf-8')),
+                 'meta_ctx': t.execute("SELECT value FROM meta WHERE key='ctx'").fetchone()[0],
+                 'counts_before': json.load(open('before.json')), 'counts_after': after}
+          json.dump(out, open('tools/data/tr_en_context.source.json', 'w'), indent=1)
+          print(open('tools/data/tr_en_context.source.json').read())
+          PY
+      - name: Commit the result to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/tr_en.db tools/data/tr_en_context.source.json tools/tr_en/context_report.md
+          git commit -m "tr_en.db: ctx and ctxn counted again from the current Tatoeba exports" || exit 0
+          for i in 1 2 3 4; do git pull --rebase -q origin "$GITHUB_REF_NAME" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep 10; done
+          exit 1

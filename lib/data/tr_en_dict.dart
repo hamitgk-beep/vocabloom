@@ -14,7 +14,7 @@ import 'tatoeba_credit.dart';
 /// 4.0, ranking only) and Tatoeba sentence pairs (CC BY 2.0 FR).
 class TrEnDict {
   // Bump when assets/tr_en.db changes, so devices copy the new one.
-  static const _version = '13';
+  static const _version = '14';
   final Database db;
   TrEnDict(this.db);
 

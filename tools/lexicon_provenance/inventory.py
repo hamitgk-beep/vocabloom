@@ -620,6 +620,21 @@ def table_records(d, stats, repo=None):
 
 TR_EN_SOURCE_FILE = 'tools/data/tr_en.source.json'
 HAND_TR_EN_FILE = 'tools/data/hand_tr_en.tsv.gz'
+TR_EN_CONTEXT_FILE = 'tools/data/tr_en_context.source.json'
+
+
+def tr_en_context_version(t, repo):
+    """The Tatoeba exports ctx/ctxn were rebuilt from (tr-en-context.yml), if tr_en.db still holds that build."""
+    path = os.path.join(repo or '', TR_EN_CONTEXT_FILE)
+    if not repo or not os.path.exists(path):
+        return None
+    with open(path, encoding='utf-8') as f:
+        j = json.load(f)
+    if meta_value(t, 'ctx') != j.get('meta_ctx'):
+        return None  # rebuilt again since: this file does not describe it
+    files = j['files']
+    return ('Tatoeba exports ' + ', '.join(f"{n} ({(v.get('last_modified') or '?')[5:16]}) sha256 {v['sha256'][:12]}"
+                                           for n, v in sorted(files.items())) + f"; ctx/ctxn rebuilt {j['built']}")
 
 
 def tr_en_versions(repo):
@@ -777,10 +792,18 @@ def tr_en_records(t, d, ft_origin, raw_info, stats, repo=None):
             yield rec('tr_en.db', 'ex', lemma, 'tr+en', 'example',
                       [src('tatoeba', f'tatoeba:{sid}', method='build_rule')], idx=sid,
                       notes=['Turkish sentence id kept; English sentence id, authors and licences not kept'])
+    cver = tr_en_context_version(t, repo)
     for table in ('ctx', 'ctxn'):
         c = t.execute(f'SELECT count(*) FROM {table}').fetchone()[0]
-        yield rec('tr_en.db', table, '*', None, 'statistic', [src('tatoeba', 'tur-eng pairs', method='build_rule')], count=c,
-                  notes=['aggregated: word counts from Tatoeba pairs'])
+        if cver:
+            yield rec('tr_en.db', table, '*', None, 'statistic',
+                      [src('tatoeba_stats', 'tur-eng pairs', method='build_rule', version=cver),
+                       src('storilex_contrib', 'meta ctx:* sentences', method='build_rule')],
+                      count=c, transforms=['build_context.py --context-only'],
+                      notes=['aggregated: word counts from Tatoeba pairs and the hand-checked context sentences'])
+        else:
+            yield rec('tr_en.db', table, '*', None, 'statistic', [src('tatoeba', 'tur-eng pairs', method='build_rule')], count=c,
+                      notes=['aggregated: word counts from Tatoeba pairs'])
     c = t.execute("SELECT count(*) FROM meta WHERE key LIKE 'ctx:%'").fetchone()[0]
     yield rec('tr_en.db', 'meta', 'ctx:*', None, 'example', [src('storilex_contrib', 'tools/contrib context', method='build_rule')],
               human=True, count=c, notes=['aggregated: hand-checked context sentences'])
