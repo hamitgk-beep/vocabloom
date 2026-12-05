@@ -13,6 +13,13 @@ words around a tapped word.
 
 It also adds translated examples, up to 10 for each word.
 
+  python3 tools/tr_en/build_context.py --context-only pairs.tsv assets/tr_en.db
+
+rebuilds only ctx and ctxn (licence gate, 2026-12-05): no examples are added,
+and the hand-checked context sentences that tools/contrib/apply.py counted
+(meta keys "ctx:<word>:<g>:<sentence>") are counted again the same way. It
+stops if any other table changed.
+
 pairs.tsv: id <TAB> turkish <TAB> english (tatoeba_pairs.py). Tables written:
   ctx(lemma, g, word, n)  how often [word] was in a sentence where [lemma] had
                           meaning [g] (meanings counted in order over all senses)
@@ -25,8 +32,24 @@ import sqlite3
 import sys
 from collections import Counter, defaultdict
 
-pairs_path, db_path = sys.argv[1:3]
+CONTEXT_ONLY = '--context-only' in sys.argv[1:]
+pairs_path, db_path = [a for a in sys.argv[1:] if not a.startswith('--')][:2]
 db = sqlite3.connect(db_path)
+CTX_WEIGHT = 5  # tools/contrib/apply.py: one checked sentence counts as much as five Tatoeba ones
+
+
+def other_tables():
+    """A checksum of everything outside ctx, ctxn and meta 'ctx'."""
+    import hashlib
+    h = hashlib.sha256()
+    for table, q in (('lemma', 'SELECT * FROM lemma ORDER BY word'), ('form', 'SELECT * FROM form ORDER BY form, lemma'),
+                     ('ex', 'SELECT * FROM ex ORDER BY rowid'), ('meta', "SELECT * FROM meta WHERE key != 'ctx' ORDER BY key")):
+        for row in db.execute(q):
+            h.update(repr((table, row)).encode())
+    return h.hexdigest()
+
+
+before = other_tables() if CONTEXT_ONLY else None
 
 
 def low(s):
@@ -132,7 +155,7 @@ for line in open(pairs_path, encoding='utf-8'):
     toks = re.findall(r"[a-zçğıöşüâîû]+", low(tr))
     lemmas = [lemma_of(t) for t in toks]
     lemmas = [l for l in lemmas if l]
-    if 3 <= len(toks) <= 12:
+    if 3 <= len(toks) <= 12 and not CONTEXT_ONLY:
         for l in set(lemmas):
             if tr not in have_ex[l] and len(ex_cand[l]) < 60:
                 ex_cand[l].append((abs(len(toks) - 6), tr, en, int(p[0]) if p[0].isdigit() else None))
@@ -182,6 +205,26 @@ for L, gs in by_lemma.items():
         for _, c, n in sorted(kept, reverse=True)[:60]:
             db.execute('INSERT INTO ctx VALUES (?,?,?,?)', (L, g, c, n))
             rows += 1
+contrib_ctx = 0
+if CONTEXT_ONLY:
+    # The hand-checked sentences, counted as tools/contrib/apply.py tr_context() does.
+    for (key,) in db.execute("SELECT key FROM meta WHERE key LIKE 'ctx:%' ORDER BY rowid").fetchall():
+        _, word, g, sentence = key.split(':', 3)
+        g = int(g)
+        toks = re.findall(r"[a-zçğıöşüâîû]+", low(sentence))
+        cs = {l for l in (lemma_of(t) for t in toks) if l and l != word}
+        if not cs:
+            continue
+        contrib_ctx += 1
+        if db.execute('SELECT n FROM ctxn WHERE lemma=? AND g=?', (word, g)).fetchone():
+            db.execute('UPDATE ctxn SET n=n+? WHERE lemma=? AND g=?', (CTX_WEIGHT, word, g))
+        else:
+            db.execute('INSERT INTO ctxn VALUES (?,?,?)', (word, g, CTX_WEIGHT))
+        for c in cs:
+            if db.execute('SELECT n FROM ctx WHERE lemma=? AND g=? AND word=?', (word, g, c)).fetchone():
+                db.execute('UPDATE ctx SET n=n+? WHERE lemma=? AND g=? AND word=?', (CTX_WEIGHT, word, g, c))
+            else:
+                db.execute('INSERT INTO ctx VALUES (?,?,?,?)', (word, g, c, CTX_WEIGHT))
 ex_added = 0
 for l, cands in ex_cand.items():
     room = MAX_EX - len(have_ex[l])
@@ -193,10 +236,12 @@ for l, cands in ex_cand.items():
 db.execute('CREATE INDEX ctx_lemma ON ctx(lemma, word)')
 db.execute('CREATE INDEX ctxn_lemma ON ctxn(lemma)')
 db.execute("INSERT OR REPLACE INTO meta VALUES ('ctx', ?)", (f'{seen} Tatoeba sentences, {rows} context rows',))
+if CONTEXT_ONLY and other_tables() != before:
+    sys.exit('another table changed: do not use this database')
 db.commit()
 db.execute('VACUUM')
 
-print(f'# Context data\n\n{seen} sentences, {len(n_g)} (word, meaning) pairs, {rows} context rows, {ex_added} examples added\n')
+print(f'# Context data\n\n{seen} sentences, {len(n_g)} (word, meaning) pairs, {rows} context rows, {ex_added} examples added{f", {contrib_ctx} hand-checked sentences counted again" if CONTEXT_ONLY else ""}\n')
 for L in ['sürmek', 'çekmek', 'tutmak', 'geçmek', 'çıkmak', 'almak', 'yüz', 'kurmak', 'açmak', 'düşmek']:
     if L not in senses:
         continue
