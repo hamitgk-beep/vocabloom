@@ -285,7 +285,7 @@ class _WordPanelState extends State<WordPanel> {
     setState(() {});
   }
 
-  /// The learner's own meaning ("Sözlüğüme ekle"), with a button to remove it.
+  /// The learner's own meaning ("Sözlüğe ekle ve bildir"), with a button to remove it.
   Widget _userMeaningBox(({String tr, String? en, String source}) mine, String? gloss) {
     final app = widget.app;
     final theme = Theme.of(context);
@@ -431,7 +431,7 @@ class _WordPanelState extends State<WordPanel> {
     // ---------------- the meaning here, and the book's sentence
     final mainOwn = own.isEmpty ? null : own.first;
     String? draftMainTr; // a draft shown as the main meaning (not listed again below)
-    // A meaning the learner added to their own dictionary ("Sözlüğüme ekle").
+    // A meaning the learner added to their own dictionary ("Sözlüğe ekle ve bildir").
     final mine = app.user.userMeaning(lemma);
     if (card) {
       if (mine != null) children.add(_userMeaningBox(mine, best?.gloss));
@@ -453,7 +453,7 @@ class _WordPanelState extends State<WordPanel> {
       final draftMain = trMain0 == null ? drafts.firstOrNull : null;
       draftMainTr = draftMain?.tr;
       final trMain = trMain0 ?? draftMain?.tr;
-      // A meaning the learner added to their own dictionary ("Sözlüğüme ekle").
+      // A meaning the learner added to their own dictionary ("Sözlüğe ekle ve bildir").
       if (trMain != null) {
         children.add(
           MeaningBox(

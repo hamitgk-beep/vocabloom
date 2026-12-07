@@ -40,7 +40,7 @@ class ContextSenseCard extends StatefulWidget {
   final Widget? actions;
 
   /// Called after the learner added the AI's meaning of a single word to
-  /// their own dictionary ("Sözlüğüme ekle"); without it there is no button.
+  /// their own dictionary ("Sözlüğe ekle ve bildir"); without it there is no button.
   final VoidCallback? onUserMeaning;
   const ContextSenseCard(
       {super.key, required this.app, required this.result, required this.ctx, required this.highlight, this.actions, this.onUserMeaning});

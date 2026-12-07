@@ -284,8 +284,9 @@ class UserDb {
     return out.toString();
   }
 
-  // ---- the learner's own meanings ("Sözlüğüme ekle"): kept on this device
-  // only, shown as the learner's and never mixed into the shared dictionary.
+  // ---- the learner's own meanings ("Sözlüğe ekle ve bildir"): kept on this
+  // device, shown as the learner's and never mixed into the shared dictionary;
+  // reported to the developer when there is a connection (meaning_report.dart).
   /// The learner's own Turkish for [lemma], if they added one.
   ({String tr, String? en, String source})? userMeaning(String lemma) {
     final r = db.select('SELECT tr, en, source FROM user_meaning WHERE lemma=?', [lemma]);
@@ -305,6 +306,12 @@ class UserDb {
   void removeUserMeaning(String lemma) => db.execute('DELETE FROM user_meaning WHERE lemma=?', [lemma]);
 
   void markUserMeaningReported(String lemma) => db.execute('UPDATE user_meaning SET reported=1 WHERE lemma=?', [lemma]);
+
+  /// The learner's meanings not yet reported to the developer, oldest first.
+  List<({String lemma, String tr, String? en, String source})> pendingUserMeanings() => [
+        for (final r in db.select('SELECT lemma, tr, en, source FROM user_meaning WHERE reported=0 ORDER BY created'))
+          (lemma: r['lemma'] as String, tr: r['tr'] as String, en: r['en'] as String?, source: r['source'] as String? ?? 'user')
+      ];
 
   // ---- words the dictionary has no exact Turkish for (reported to the developer)
   void addMissing(String lemma, int? syn, String? gloss) => db.execute(

@@ -1,17 +1,19 @@
-// "Sözlüğüme ekle" under the AI answer for a word without Turkish: the
-// learner checks the Turkish, it is kept in their own dictionary on this
-// device, shown as theirs next time and can be removed. The shared dictionary
-// is never changed; a suggestion for it only fills a GitHub issue.
+// "Sözlüğe ekle ve bildir" under the AI answer for a word: the learner checks
+// the Turkish, it is kept in their own dictionary on this device, shown as
+// theirs next time and can be removed, and it is reported to the developer
+// when there is a connection. The shared dictionary is never changed here.
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:kelime_okur/ai/key_ai.dart';
 import 'package:kelime_okur/app_state.dart';
 import 'package:kelime_okur/data/dict_db.dart';
 import 'package:kelime_okur/data/user_db.dart';
 import 'package:kelime_okur/nlp/text.dart';
-import 'package:kelime_okur/online/meaning_suggestion.dart';
+import 'package:kelime_okur/online/meaning_report.dart';
 import 'package:kelime_okur/ui/ai/add_meaning.dart';
 import 'package:kelime_okur/ui/theme.dart';
 import 'package:kelime_okur/ui/word_sheet.dart';
@@ -40,14 +42,50 @@ void main() {
     test('none', () => expect(aiTurkishMeaning('Bilmiyorum.'), isNull));
   });
 
-  test('suggestion issue holds only the word, Turkish and definition', () {
-    final u = meaningSuggestionUrl(word: 'landform', tr: 'yer şekli', en: 'the shape of the land', fromAi: true);
-    expect(u.host, 'github.com');
-    expect(u.queryParameters['title'], '[anlam-önerisi] landform');
-    final body = u.queryParameters['body']!;
-    expect(body, contains('Önerilen Türkçe: yer şekli'));
-    expect(body, contains('the shape of the land'));
-    expect(body, contains('kontrol edilmeden eklenmez'));
+  group('report', () {
+    late Directory dir;
+    late UserDb user;
+    setUp(() {
+      dir = Directory.systemTemp.createTempSync('storilex_report');
+      user = UserDb.open(dir);
+    });
+    tearDown(() => dir.deleteSync(recursive: true));
+    const fields = ['entry.1', 'entry.2', 'entry.3', 'entry.4', 'entry.5'];
+
+    test('only the word, Turkish, definition, source and version are sent', () {
+      final f = meaningReportFields((lemma: 'landform', tr: 'yer şekli', en: 'the shape of the land', source: 'ai'), fields: fields, version: '1.2.3');
+      expect(f, {'entry.1': 'landform', 'entry.2': 'yer şekli', 'entry.3': 'the shape of the land', 'entry.4': 'ai', 'entry.5': '1.2.3'});
+    });
+
+    test('waiting reports go once; offline they wait; a removed meaning is never sent', () async {
+      user.saveUserMeaning('landform', 'yer şekli', source: 'ai');
+      user.saveUserMeaning('seafloor', 'deniz tabanı');
+      user.saveUserMeaning('glorp', 'uydurma');
+      user.removeUserMeaning('glorp');
+      // offline
+      var n = await sendPendingMeanings(user,
+          client: MockClient((_) async => throw const SocketException('offline')), action: 'https://example.test/formResponse', fields: fields);
+      expect(n, 0);
+      expect(user.pendingUserMeanings().map((m) => m.lemma), ['landform', 'seafloor']);
+      final got = <String>[];
+      final ok = MockClient((r) async {
+        got.add(r.bodyFields['entry.1']!);
+        return http.Response('', 200);
+      });
+      n = await sendPendingMeanings(user, client: ok, action: 'https://example.test/formResponse', fields: fields);
+      expect(n, 2);
+      expect(got, ['landform', 'seafloor']);
+      expect(user.pendingUserMeanings(), isEmpty);
+      expect(await sendPendingMeanings(user, client: ok, action: 'https://example.test/formResponse', fields: fields), 0);
+      expect(got, hasLength(2));
+      expect(user.userMeaning('landform')!.tr, 'yer şekli', reason: 'still in the learner\'s dictionary');
+    });
+
+    test('without a form address nothing is sent and reports wait', () async {
+      user.saveUserMeaning('landform', 'yer şekli');
+      expect(await sendPendingMeanings(user, client: MockClient((_) async => fail('no request'))), 0);
+      expect(user.pendingUserMeanings(), hasLength(1));
+    });
   });
 
   group('word panel', () {

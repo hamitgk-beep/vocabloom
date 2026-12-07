@@ -19,6 +19,7 @@ import 'ui/dictionary_page.dart';
 import 'ui/free_library_page.dart';
 import 'ui/journey_page.dart';
 import 'ui/library_page.dart';
+import 'online/meaning_report.dart';
 import 'online/update_check.dart';
 import 'online/windows_updater.dart';
 import 'online/rename_migration.dart';
@@ -90,6 +91,8 @@ class _KelimeOkurAppState extends State<KelimeOkurApp> {
       if (override == null) Future.delayed(const Duration(seconds: 2), Speech.instance.downloadAll);
       // The instant Turkish translation package (phones and tablets) comes the same way.
       if (override == null) Future.delayed(const Duration(seconds: 4), () => DeviceTranslate.instance.prepare(user));
+      // Meanings learners added ("Sözlüğe ekle ve bildir") while offline.
+      if (override == null) Future.delayed(const Duration(seconds: 8), () => sendPendingMeanings(user));
       try {
         user.repairJoinedWordsOnce((t) => splitJoinedWords(t, a.isWord));
       } catch (e) {

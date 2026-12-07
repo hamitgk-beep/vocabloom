@@ -28,7 +28,7 @@ class LocalAiCard extends StatefulWidget {
   /// Called with the full answer once it is complete (to keep it).
   final void Function(String text)? onDone;
 
-  /// Shown under a finished answer, given its text (e.g. "Sözlüğüme ekle").
+  /// Shown under a finished answer, given its text (e.g. "Sözlüğe ekle ve bildir").
   final Widget Function(String text)? footer;
   const LocalAiCard({super.key, required this.app, required this.cacheKey, required this.title, required this.button, required this.run,
       this.auto = false, this.initialText, this.onDone, this.footer});

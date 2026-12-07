@@ -1,9 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../app_state.dart';
 import '../../l10n.dart';
-import '../../online/meaning_suggestion.dart';
+import '../../online/meaning_report.dart';
 
 /// The Turkish meanings of an AI word answer: the text after its
 /// "**Türkçesi:**" (word panel) or "**Bu cümlede:**" (meaning in a sentence)
@@ -24,16 +25,17 @@ String? aiTurkishMeaning(String answer) {
   return null;
 }
 
-/// "Sözlüğüme ekle" under an AI word answer: the learner checks (and may
-/// edit) the Turkish, which is then kept in their own dictionary on this
-/// device. They may also suggest it for the shared dictionary, which opens a
-/// ready-filled GitHub issue they see before sending.
+/// "Sözlüğe ekle ve bildir" under an AI word answer: the learner checks (and
+/// may edit) the Turkish, which is kept in their own dictionary on this device
+/// and reported to the developer (no account; sent when there is a
+/// connection, see meaning_report.dart). The shared dictionary changes only
+/// after a person checks the report.
 class AddMeaningButton extends StatelessWidget {
   final AppState app;
   final String lemma;
   final String answer;
 
-  /// The dictionary's English definition, if any (goes with a suggestion).
+  /// The dictionary's English definition, if any (goes with the report).
   final String? en;
   final VoidCallback onSaved;
   const AddMeaningButton({super.key, required this.app, required this.lemma, required this.answer, this.en, required this.onSaved});
@@ -48,7 +50,7 @@ class AddMeaningButton extends StatelessWidget {
           key: const ValueKey('add-meaning'),
           onPressed: () => _open(context),
           icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-          label: Text(L('Sözlüğüme ekle', 'Add to my dictionary')),
+          label: Text(L('Sözlüğe ekle ve bildir', 'Add to dictionary and report')),
         ),
       ),
     );
@@ -56,14 +58,11 @@ class AddMeaningButton extends StatelessWidget {
 
   Future<void> _open(BuildContext context) async {
     final proposed = aiTurkishMeaning(answer) ?? '';
-    final res = await showDialog<(String, bool)>(context: context, builder: (_) => _AddMeaningDialog(lemma: lemma, initial: proposed));
-    if (res == null) return;
-    final (tr, suggest) = res;
+    final tr = await showDialog<String>(context: context, builder: (_) => _AddMeaningDialog(lemma: lemma, initial: proposed));
+    if (tr == null) return;
     app.user.saveUserMeaning(lemma, tr, en: en, source: 'ai');
     onSaved();
-    if (!suggest) return;
-    final ok = await launchUrl(meaningSuggestionUrl(word: lemma, tr: tr, en: en, fromAi: true), mode: LaunchMode.externalApplication);
-    if (ok) app.user.markUserMeaningReported(lemma);
+    unawaited(sendPendingMeanings(app.user));
   }
 }
 
@@ -78,7 +77,6 @@ class _AddMeaningDialog extends StatefulWidget {
 
 class _AddMeaningDialogState extends State<_AddMeaningDialog> {
   late final TextEditingController c = TextEditingController(text: widget.initial);
-  bool suggest = false;
 
   @override
   void dispose() {
@@ -93,8 +91,7 @@ class _AddMeaningDialogState extends State<_AddMeaningDialog> {
       title: Text(L('"${widget.lemma}" sözlüğüne ekle', 'Add "${widget.lemma}" to your dictionary')),
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(L('Yapay zekânın önerdiği Türkçe. Gerekirse düzelt; yalnızca senin cihazında saklanır.',
-              'The Turkish the AI suggested. Correct it if needed; it stays on your device only.'),
+          Text(L('Yapay zekânın önerdiği Türkçe. Gerekirse düzelt.', 'The Turkish the AI suggested. Correct it if needed.'),
               style: t.textTheme.bodyMedium),
           const SizedBox(height: 12),
           TextField(
@@ -105,15 +102,10 @@ class _AddMeaningDialogState extends State<_AddMeaningDialog> {
             decoration: InputDecoration(labelText: L('Türkçesi', 'Turkish'), border: const OutlineInputBorder()),
             onChanged: (_) => setState(() {}),
           ),
-          CheckboxListTile(
-            key: const ValueKey('add-meaning-suggest'),
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            value: suggest,
-            onChanged: (v) => setState(() => suggest = v ?? false),
-            title: Text(L('Herkesin sözlüğü için öner', 'Suggest it for everyone\'s dictionary')),
-            subtitle: Text(L('GitHub\'da hazır bir öneri açılır; göndermeden önce görürsün. Kontrol edilmeden sözlüğe girmez.',
-                'A ready-filled suggestion opens on GitHub; you see it before sending. It is checked before it goes in.')),
+          Text(
+            L('Senin sözlüğüne hemen eklenir. Kelime ve Türkçesi, sözlüğü geliştirmemiz için bize de gönderilir (kişisel bilgi ve kitap metni gönderilmez); kontrol edildikten sonra herkesin sözlüğüne girer.',
+                'It is added to your dictionary right away. The word and its Turkish are also sent to us to improve the dictionary (no personal data, no book text); after a check it goes into everyone\'s dictionary.'),
+            style: t.textTheme.bodySmall,
           ),
         ]),
       ),
@@ -121,8 +113,8 @@ class _AddMeaningDialogState extends State<_AddMeaningDialog> {
         TextButton(onPressed: () => Navigator.pop(context), child: Text(L('Vazgeç', 'Cancel'))),
         FilledButton(
           key: const ValueKey('add-meaning-save'),
-          onPressed: c.text.trim().isEmpty ? null : () => Navigator.pop(context, (c.text.trim(), suggest)),
-          child: Text(L('Ekle', 'Add')),
+          onPressed: c.text.trim().isEmpty ? null : () => Navigator.pop(context, c.text.trim()),
+          child: Text(L('Ekle ve bildir', 'Add and report')),
         ),
       ],
     );

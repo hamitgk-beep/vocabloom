@@ -498,8 +498,8 @@ class LicensesPage extends StatelessWidget {
       SectionLabel(L('Gizlilik', 'Privacy'), padding: const EdgeInsets.fromLTRB(4, 4, 4, 8)),
       Panel(children: [
         Text(
-          L('Tüm kitapların, kelime listen ve ayarların yalnızca bu cihazda saklanır. API anahtarları da yalnızca cihazda tutulur ve sadece seçtiğin servise gönderilir.',
-              'All your books, your word list and your settings are stored only on this device. API keys are also kept only on the device and are sent only to the service you choose.'),
+          L('Tüm kitapların, kelime listen ve ayarların yalnızca bu cihazda saklanır. API anahtarları da yalnızca cihazda tutulur ve sadece seçtiğin servise gönderilir. "Sözlüğe ekle ve bildir" ile eklediğin kelime ve Türkçesi (İngilizce tanımı ve uygulama sürümüyle) sözlüğü geliştirmek için bize gönderilir; kişisel bilgi ve kitap metni gönderilmez.',
+              'All your books, your word list and your settings are stored only on this device. API keys are also kept only on the device and are sent only to the service you choose. A word and its Turkish that you add with "Add to dictionary and report" (with its English definition and the app version) are sent to us to improve the dictionary; no personal data and no book text are sent.'),
           style: body,
         ),
       ]),
