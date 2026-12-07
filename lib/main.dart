@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'ads/ads.dart';
 import 'ai/key_ai.dart';
 import 'app_state.dart';
 import 'ai/device_translate.dart';
@@ -217,6 +218,8 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+    // Ad consent (EEA / UK) and the ad SDK: phones and tablets only.
+    Ads.start();
     Future.delayed(const Duration(seconds: 4), _checkUpdate);
     // Apps left open for days still hear about a new release.
     _updateTimer = Timer.periodic(const Duration(hours: 6), (_) => _checkUpdate());

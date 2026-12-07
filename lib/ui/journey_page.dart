@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../ads/ads.dart';
 
 import '../ai/grammar_practice.dart';
 import '../app_state.dart';
@@ -45,6 +46,7 @@ class JourneyPage extends StatelessWidget {
                 _Tile(L('Okunan kelime (tahmini)', 'Words read (estimate)'), formatNumber(j.wordsRead), 'journey-words', Icons.menu_book_rounded),
                 _Tile(L('Öğrendim listesinde', 'On "Learned"'), formatNumber(j.learned), 'journey-learned', Icons.check_circle_rounded),
               ]),
+              const AdSlot(margin: EdgeInsets.only(top: 12)),
               if (j.weekMessage != null) ...[
                 const SizedBox(height: 12),
                 _Note(text: j.weekMessage!, keyName: 'journey-week'),

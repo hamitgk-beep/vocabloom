@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../ads/ads.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_state.dart';
@@ -264,6 +265,7 @@ class _FreeLibraryPageState extends State<FreeLibraryPage> {
                           'Free short stories and classic books. Pick your level, tap and read. Stories come with the app; books are downloaded the first time you open them.'),
                   style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant, height: 1.45),
                 ),
+                const AdSlot(margin: EdgeInsets.only(top: 14)),
                 const SizedBox(height: 14),
                 SegmentedButton<String>(
                   key: const ValueKey('lib-lang'),

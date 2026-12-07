@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../ads/ads.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -575,6 +576,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                           // The page scrolls; its buttons stay at the bottom of the screen.
                           child: Column(
                             children: [
+                              // Banner under the top bar, above the text (mobile only).
+                              const AdSlot(margin: EdgeInsets.fromLTRB(0, 6, 0, 0)),
                               Expanded(
                                 child: ListView.builder(
                                   controller: scroll,

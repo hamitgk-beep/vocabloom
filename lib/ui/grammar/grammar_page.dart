@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../ads/ads.dart';
 
 import 'package:flutter/material.dart';
 
@@ -160,6 +161,7 @@ class _GrammarPageState extends State<GrammarPage> {
                     ),
                     if (nextGrammarTopic(ts, progress, level: level) case final next?)
                       _NextTopicCard(topic: next, done: progress.done(next.id).length, onTap: () => _open(next)),
+                    const AdSlot(margin: EdgeInsets.only(top: 14)),
                     const SizedBox(height: 14),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,

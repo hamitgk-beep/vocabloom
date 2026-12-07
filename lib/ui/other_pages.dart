@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../ads/ads.dart';
 
 import '../import/importers.dart' show looksGeneratedTitle;
 import '../app_state.dart';
@@ -146,7 +147,8 @@ class _WordList extends StatelessWidget {
     final theme = Theme.of(context);
     final words = status == null ? [...app.user.words(WordStatus.learning), ...app.user.words(WordStatus.learned)] : app.user.words(status!);
     final due = status == WordStatus.learned ? const <String, DateTime>{} : app.review.nextDue();
-    final items = <Widget>[?header];
+    // Banner right under today's review (mobile only).
+    final items = <Widget>[?header, const AdSlot(margin: EdgeInsets.only(top: 12, bottom: 4))];
     if (words.isEmpty) {
       final learning = status != WordStatus.learned;
       final color = learning ? learningColor : learnedColor;
