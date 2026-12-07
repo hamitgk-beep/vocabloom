@@ -2,6 +2,18 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "missing-turkish-2026-12",
+      "area": "dictionary",
+      "tr": "Türkçesi olmayan 4.889 kelime anlamına Türkçe karşılık eklendi; örneğin \"whoosh\", \"grouchy\" ve \"restroom\" artık boş çıkmıyor.",
+      "en": "4,889 word meanings that had no Turkish now have one; \"whoosh\", \"grouchy\" and \"restroom\" no longer come up empty."
+    },
+    {
+      "id": "ai-meaning-own-dictionary",
+      "area": "ai",
+      "tr": "Yapay zekânın açıkladığı bir kelimenin anlamını \"Sözlüğüme ekle\" ile kendi sözlüğüne kaydedebilirsin; kelimeye tekrar dokununca en üstte görünür.",
+      "en": "Save the meaning the AI explained with \"Add to my dictionary\"; it shows at the top the next time you tap the word."
+    },
+    {
       "id": "library-books-2026-12",
       "area": "reader",
       "tr": "Ücretsiz kütüphaneye 8 yeni kitap eklendi: üç İkizler kitabı, Silas Marner, The Turn of the Screw ve daha fazlası. Türkiye'de telif süresi dolmamış 6 kitap çıkarıldı.",

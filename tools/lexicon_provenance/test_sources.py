@@ -159,6 +159,19 @@ class HandTranslations(unittest.TestCase):
         self.assertEqual([r[0] for r in db.execute('SELECT tr FROM expr ORDER BY id')], [None, 'hamle, cepheyi yarıp geçme', 'başka'])
         self.assertEqual(D.drop(db), 0)
 
+    def test_standard_names_with_a_vulgar_word_are_kept(self):
+        # "bok böceği" is the dung beetle (WordNet "tumblebug"); a slur is still left out.
+        db = sqlite3.connect(':memory:')
+        db.executescript('CREATE TABLE syn(id INTEGER PRIMARY KEY, words TEXT, tr TEXT);'
+                         'CREATE TABLE sense(lemma TEXT, syn_id INTEGER);'
+                         'CREATE TABLE expr(id INTEGER PRIMARY KEY, phrase TEXT, cat TEXT, tr TEXT);')
+        db.executemany('INSERT INTO syn VALUES (?,?,?)', [(1, '["tumblebug"]', None), (2, '["nooky"]', None)])
+        db.executemany('INSERT INTO sense VALUES (?,?)', [('tumblebug', 1), ('nooky', 2)])
+        H.apply(db, {'S1': {'id': 'S1', 'en': 'tumblebug', 'tr': 'bok böceği'},
+                     'S2': {'id': 'S2', 'en': 'nooky', 'tr': 'cinsel ilişki, sikiş'}}, {}, set())
+        self.assertEqual(json.loads(db.execute('SELECT tr FROM syn WHERE id=1').fetchone()[0]), ['bok böceği'])
+        self.assertEqual(json.loads(db.execute('SELECT tr FROM syn WHERE id=2').fetchone()[0]), ['cinsel ilişki'])
+
     def test_stops_when_english_changed(self):
         db = self.db()
         with self.assertRaises(SystemExit):
