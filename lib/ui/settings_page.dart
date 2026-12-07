@@ -507,7 +507,6 @@ class LicensesPage extends StatelessWidget {
       Panel(children: [
         item(L('Kelime anlamları: İngilizce Vikisözlük\'teki Türkçe çeviriler, kaikki.org / wiktextract üzerinden (1 Ekim 2026 dökümü; CC BY-SA 4.0). Yazarlar: Vikisözlük katkıcıları',
             'Word meanings: Turkish translations in the English Wiktionary, via kaikki.org / wiktextract (dump of 1 October 2026; CC BY-SA 4.0). Authors: Wiktionary contributors')),
-        item('FreeDict English–Turkish (GPL-2.0+)'),
         item('Princeton WordNet 3.0 (WordNet License)'),
         item(L('KeNet Türkçe WordNet, Starlang / Özyeğin Üniversitesi (CC BY-SA 4.0)', 'KeNet Turkish WordNet, Starlang / Özyeğin University (CC BY-SA 4.0)')),
         item('Collaborative Interlingual Index (CC BY 4.0)'),

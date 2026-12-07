@@ -1073,6 +1073,19 @@
 "source": "https://www.gutenberg.org/ebooks/3497"
 },
 {
+"id": "pg-28426",
+"kind": "book",
+"title": "The Italian Twins",
+"author": "Lucy Fitch Perkins",
+"level": "A2",
+"words": 18715,
+"chapters": 10,
+"size": 38535,
+"license": "Public domain",
+"credit": "Project Gutenberg",
+"source": "https://www.gutenberg.org/ebooks/28426"
+},
+{
 "id": "pg-3496",
 "kind": "book",
 "title": "The Japanese Twins",
@@ -1112,6 +1125,32 @@
 "source": "https://www.gutenberg.org/ebooks/3774"
 },
 {
+"id": "pg-28431",
+"kind": "book",
+"title": "The Irish Twins",
+"author": "Lucy Fitch Perkins",
+"level": "A2",
+"words": 21937,
+"chapters": 17,
+"size": 41026,
+"license": "Public domain",
+"credit": "Project Gutenberg",
+"source": "https://www.gutenberg.org/ebooks/28431"
+},
+{
+"id": "pg-3642",
+"kind": "book",
+"title": "The Belgian Twins",
+"author": "Lucy Fitch Perkins",
+"level": "A2",
+"words": 22985,
+"chapters": 14,
+"size": 44397,
+"license": "Public domain",
+"credit": "Project Gutenberg",
+"source": "https://www.gutenberg.org/ebooks/3642"
+},
+{
 "id": "pg-6692",
 "kind": "book",
 "title": "The Swiss Family Robinson in Words of One Syllable",
@@ -1136,36 +1175,6 @@
 "license": "Public domain",
 "credit": "Project Gutenberg",
 "source": "https://www.gutenberg.org/ebooks/14766"
-},
-{
-"id": "pg-15281",
-"kind": "book",
-"title": "Uncle Wiggily's Adventures",
-"author": "Howard R. Garis",
-"level": "A2",
-"words": 39488,
-"chapters": 35,
-"size": 67310,
-"license": "Public domain",
-"credit": "Project Gutenberg",
-"source": "https://www.gutenberg.org/ebooks/15281",
-"pics": 4,
-"picsSize": 147899
-},
-{
-"id": "pg-15282",
-"kind": "book",
-"title": "Uncle Wiggily's Travels",
-"author": "Howard R. Garis",
-"level": "A2",
-"words": 41560,
-"chapters": 30,
-"size": 71361,
-"license": "Public domain",
-"credit": "Project Gutenberg",
-"source": "https://www.gutenberg.org/ebooks/15282",
-"pics": 13,
-"picsSize": 1177498
 },
 {
 "id": "pb-0168",
@@ -2766,32 +2775,6 @@
 "source": "https://www.gutenberg.org/ebooks/7439"
 },
 {
-"id": "pg-1825",
-"kind": "book",
-"title": "The Adventures of Reddy Fox",
-"author": "Thornton W. Burgess",
-"level": "B1",
-"words": 14759,
-"chapters": 26,
-"size": 25567,
-"license": "Public domain",
-"credit": "Project Gutenberg",
-"source": "https://www.gutenberg.org/ebooks/1825"
-},
-{
-"id": "pg-5844",
-"kind": "book",
-"title": "The Adventures of Johnny Chuck",
-"author": "Thornton W. Burgess",
-"level": "B1",
-"words": 16259,
-"chapters": 25,
-"size": 28166,
-"license": "Public domain",
-"credit": "Project Gutenberg",
-"source": "https://www.gutenberg.org/ebooks/5844"
-},
-{
 "id": "pg-902",
 "kind": "book",
 "title": "The Happy Prince and Other Tales",
@@ -2805,19 +2788,6 @@
 "source": "https://www.gutenberg.org/ebooks/902",
 "pics": 13,
 "picsSize": 878963
-},
-{
-"id": "pg-2557",
-"kind": "book",
-"title": "Old Mother West Wind",
-"author": "Thornton W. Burgess",
-"level": "B1",
-"words": 16946,
-"chapters": 16,
-"size": 26480,
-"license": "Public domain",
-"credit": "Project Gutenberg",
-"source": "https://www.gutenberg.org/ebooks/2557"
 },
 {
 "id": "pg-18442",
@@ -2941,6 +2911,19 @@
 "source": "https://www.gutenberg.org/ebooks/778"
 },
 {
+"id": "pg-709",
+"kind": "book",
+"title": "The Princess and Curdie",
+"author": "George MacDonald",
+"level": "B1",
+"words": 56112,
+"chapters": 35,
+"size": 107299,
+"license": "Public domain",
+"credit": "Project Gutenberg",
+"source": "https://www.gutenberg.org/ebooks/709"
+},
+{
 "id": "pg-1450",
 "kind": "book",
 "title": "Pollyanna",
@@ -3004,6 +2987,32 @@
 "license": "Public domain",
 "credit": "Project Gutenberg",
 "source": "https://www.gutenberg.org/ebooks/146"
+},
+{
+"id": "pg-837",
+"kind": "book",
+"title": "The Story of the Amulet",
+"author": "E. Nesbit",
+"level": "B1",
+"words": 69460,
+"chapters": 14,
+"size": 138548,
+"license": "Public domain",
+"credit": "Project Gutenberg",
+"source": "https://www.gutenberg.org/ebooks/837"
+},
+{
+"id": "pg-2770",
+"kind": "book",
+"title": "Five Little Peppers and How They Grew",
+"author": "Margaret Sidney",
+"level": "B1",
+"words": 69750,
+"chapters": 27,
+"size": 137439,
+"license": "Public domain",
+"credit": "Project Gutenberg",
+"source": "https://www.gutenberg.org/ebooks/2770"
 },
 {
 "id": "pg-4018",
@@ -4891,19 +4900,6 @@
 "source": "https://www.gutenberg.org/ebooks/844"
 },
 {
-"id": "pg-5200",
-"kind": "book",
-"title": "Metamorphosis",
-"author": "Franz Kafka",
-"level": "C1",
-"words": 22045,
-"chapters": 3,
-"size": 41757,
-"license": "Public domain",
-"credit": "Project Gutenberg",
-"source": "https://www.gutenberg.org/ebooks/5200"
-},
-{
 "id": "pg-42",
 "kind": "book",
 "title": "The Strange Case of Dr Jekyll and Mr Hyde",
@@ -4928,6 +4924,32 @@
 "license": "Public domain",
 "credit": "Project Gutenberg",
 "source": "https://www.gutenberg.org/ebooks/219"
+},
+{
+"id": "pg-209",
+"kind": "book",
+"title": "The Turn of the Screw",
+"author": "Henry James",
+"level": "C1",
+"words": 42798,
+"chapters": 25,
+"size": 86278,
+"license": "Public domain",
+"credit": "Project Gutenberg",
+"source": "https://www.gutenberg.org/ebooks/209"
+},
+{
+"id": "pg-550",
+"kind": "book",
+"title": "Silas Marner",
+"author": "George Eliot",
+"level": "C1",
+"words": 72022,
+"chapters": 21,
+"size": 146543,
+"license": "Public domain",
+"credit": "Project Gutenberg",
+"source": "https://www.gutenberg.org/ebooks/550"
 },
 {
 "id": "pg-84",

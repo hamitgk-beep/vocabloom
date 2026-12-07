@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "library-books-2026-12",
+      "area": "reader",
+      "tr": "Ücretsiz kütüphaneye 8 yeni kitap eklendi: üç İkizler kitabı, Silas Marner, The Turn of the Screw ve daha fazlası. Türkiye'de telif süresi dolmamış 6 kitap çıkarıldı.",
+      "en": "8 new books in the free library: three Twins books, Silas Marner, The Turn of the Screw and more. 6 books still under copyright in Turkey were removed."
+    },
+    {
       "id": "tr-en-meanings-review-1",
       "area": "dictionary",
       "tr": "Türkçe kelimelerin 360 İngilizce anlamı gözden geçirildi; uymayanlar düzeltildi.",

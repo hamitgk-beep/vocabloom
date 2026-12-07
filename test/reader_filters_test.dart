@@ -1,7 +1,7 @@
 // Reader filter audit (tools/filter_audit/REPORT.md): what the reader underlines with a filter on.
 //
-// The Reddy Fox sentences are from "The Adventures of Reddy Fox" by Thornton W. Burgess (public domain,
-// library/books/pg-1825.md.gz), the ones Hamit reported. The Alice line is from "Alice's Adventures in
+// The Reddy Fox sentences are from "The Adventures of Reddy Fox" by Thornton W. Burgess (public domain in the US;
+// removed from the library on 2026-12-07: not yet public domain in Turkey), the ones Hamit reported. The Alice line is from "Alice's Adventures in
 // Wonderland" (public domain, pg-11); the others were written for this test.
 import 'dart:io';
 
