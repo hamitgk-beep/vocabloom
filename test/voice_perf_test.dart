@@ -40,8 +40,9 @@ void main() {
     final natural = profile == 'mid';
     s.quality = natural ? 'natural' : 'light';
     final list = natural ? voices : lightVoices;
-    final en = list.firstWhere((v) => v.female), enM = natural ? voiceById['k_bm_george']! : list.firstWhere((v) => !v.female), tr = trVoices.first;
-    // The natural male is British, so both accents are checked.
+    final en = list.firstWhere((v) => v.female), enM = natural ? voiceById['k_bm_george']! : list.firstWhere((v) => !v.female, orElse: () => list.first), tr = trVoices.first;
+    // The natural male is British, so both accents are checked. The light
+    // voice (LJSpeech) has no male speaker: the same voice is checked twice.
     log('## ${natural ? 'Natural voice (Kokoro), ordinary phone' : 'Light voice (Piper), weak phone'}: times x$slow');
 
     final sw = Stopwatch()..start();
