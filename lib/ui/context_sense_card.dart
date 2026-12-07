@@ -18,6 +18,7 @@ import '../mt/offline_mt.dart';
 import '../nlp/context_sense.dart';
 import '../nlp/text.dart';
 import 'ai/ai_key_help.dart';
+import 'ai/add_meaning.dart';
 import 'ai/local_ai_card.dart';
 import 'tap_text.dart';
 import 'word_sheet.dart';
@@ -37,7 +38,12 @@ class ContextSenseCard extends StatefulWidget {
   /// Shown right under the meaning, above the book's sentence (the word
   /// panel's To learn / Learned row, so a short panel shows it).
   final Widget? actions;
-  const ContextSenseCard({super.key, required this.app, required this.result, required this.ctx, required this.highlight, this.actions});
+
+  /// Called after the learner added the AI's meaning of a single word to
+  /// their own dictionary ("Sözlüğüme ekle"); without it there is no button.
+  final VoidCallback? onUserMeaning;
+  const ContextSenseCard(
+      {super.key, required this.app, required this.result, required this.ctx, required this.highlight, this.actions, this.onUserMeaning});
 
   /// Runs the engine for a tap; null (no card) when anything goes wrong.
   static ContextSense? resolve(AppState app, WordContext ctx, {Expr? expr, List<int>? exprTokens, String? lemma}) {
@@ -360,6 +366,9 @@ class _ContextSenseCardState extends State<ContextSenseCard> {
             dictVersion: app.senses.dictVersion,
             engineVersion: SenseEngine.version,
           ),
+          footer: r.cat != null || widget.onUserMeaning == null
+              ? null
+              : (text) => AddMeaningButton(app: app, lemma: r.headword, answer: text, en: b?.en, onSaved: widget.onUserMeaning!),
           run: () => Tutor.of(app).contextMeaning(
             r.headword,
             sentence: widget.ctx.sentence,

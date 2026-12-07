@@ -10,6 +10,7 @@ import '../nlp/word_family.dart';
 import '../ai/tutor.dart';
 import '../online/ai_service.dart';
 import '../ai/device_translate.dart';
+import 'ai/add_meaning.dart';
 import 'ai/ai_ask_box.dart';
 import 'ai/device_translation.dart';
 import 'ai/local_ai_card.dart';
@@ -284,6 +285,33 @@ class _WordPanelState extends State<WordPanel> {
     setState(() {});
   }
 
+  /// The learner's own meaning ("Sözlüğüme ekle"), with a button to remove it.
+  Widget _userMeaningBox(({String tr, String? en, String source}) mine, String? gloss) {
+    final app = widget.app;
+    final theme = Theme.of(context);
+    return MeaningBox(
+      key: const ValueKey('user-meaning-box'),
+      label: L('SÖZLÜĞÜMDEKİ ANLAMI', 'IN MY DICTIONARY'),
+      tr: mine.tr,
+      note: mine.source == 'ai'
+          ? L('Senin eklediğin anlam (yapay zekâ cevabından)', 'A meaning you added (from an AI answer)')
+          : L('Senin eklediğin anlam', 'A meaning you added'),
+      en: mine.en ?? gloss,
+      extra: [
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            key: const ValueKey('user-meaning-remove'),
+            style: TextButton.styleFrom(foregroundColor: onGold(theme)),
+            onPressed: () => setState(() => app.user.removeUserMeaning(lemma)),
+            icon: const Icon(Icons.delete_outline_rounded, size: 18),
+            label: Text(L('Sözlüğümden kaldır', 'Remove from my dictionary')),
+          ),
+        ),
+      ],
+    );
+  }
+
   /// The own dictionary's senses of the word (Turkish, English definition,
   /// a translated example each).
   late final List<OwnSense> own = widget.app.dict.ownSenses(lemma);
@@ -403,7 +431,10 @@ class _WordPanelState extends State<WordPanel> {
     // ---------------- the meaning here, and the book's sentence
     final mainOwn = own.isEmpty ? null : own.first;
     String? draftMainTr; // a draft shown as the main meaning (not listed again below)
+    // A meaning the learner added to their own dictionary ("Sözlüğüme ekle").
+    final mine = app.user.userMeaning(lemma);
     if (card) {
+      if (mine != null) children.add(_userMeaningBox(mine, best?.gloss));
       children.add(
         ContextSenseCard(
           key: ValueKey('ctx-${ctx.contentId}-${ctx.sentence.hashCode}-${ctx.indexInSentence}'),
@@ -412,6 +443,7 @@ class _WordPanelState extends State<WordPanel> {
           ctx: ctx,
           highlight: {widget.surface.toLowerCase(), if (sense!.cat != null) ...sense!.headword.split(' ')},
           actions: statusRow,
+          onUserMeaning: () => setState(() {}),
         ),
       );
     } else {
@@ -421,6 +453,7 @@ class _WordPanelState extends State<WordPanel> {
       final draftMain = trMain0 == null ? drafts.firstOrNull : null;
       draftMainTr = draftMain?.tr;
       final trMain = trMain0 ?? draftMain?.tr;
+      // A meaning the learner added to their own dictionary ("Sözlüğüme ekle").
       if (trMain != null) {
         children.add(
           MeaningBox(
@@ -431,6 +464,9 @@ class _WordPanelState extends State<WordPanel> {
             en: opener != null ? null : (mainOwn != null ? mainOwn.en : (draftMain != null && draftMain.en.isNotEmpty ? draftMain.en : best?.gloss)),
           ),
         );
+        if (mine != null) children.add(_userMeaningBox(mine, best?.gloss));
+      } else if (mine != null) {
+        children.add(_userMeaningBox(mine, best?.gloss));
       } else if (LocalAiCard.available(app)) {
         // The learner's own (often paid) AI key is used only on a tap; the
         // free on-device translation is shown meanwhile where there is one.
@@ -443,6 +479,13 @@ class _WordPanelState extends State<WordPanel> {
             title: L('Yapay zekâ: Türkçe anlamı', 'AI: meaning in Turkish'),
             button: L('Yapay zekâ ile açıkla', 'Explain with AI'),
             run: () => Tutor.of(app).wordMeaning(lemma, sentence: ctx?.sentence, gloss: best?.gloss ?? info.senses.firstOrNull?.gloss, turkish: null),
+            footer: (text) => AddMeaningButton(
+              app: app,
+              lemma: lemma,
+              answer: text,
+              en: best?.gloss ?? info.senses.firstOrNull?.gloss,
+              onSaved: () => setState(() {}),
+            ),
           ),
         );
       } else if (!info.isEmpty) {
