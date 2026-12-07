@@ -27,8 +27,11 @@ class LocalAiCard extends StatefulWidget {
 
   /// Called with the full answer once it is complete (to keep it).
   final void Function(String text)? onDone;
+
+  /// Shown under a finished answer, given its text (e.g. "Sözlüğe ekle ve bildir").
+  final Widget Function(String text)? footer;
   const LocalAiCard({super.key, required this.app, required this.cacheKey, required this.title, required this.button, required this.run,
-      this.auto = false, this.initialText, this.onDone});
+      this.auto = false, this.initialText, this.onDone, this.footer});
 
   /// Whether an AI service is connected.
   static bool available(AppState app) => app.localAi.activeId != null;
@@ -119,6 +122,7 @@ class _LocalAiCardState extends State<LocalAiCard> {
             alignment: Alignment.centerRight,
             child: TextButton.icon(onPressed: _start, icon: const Icon(Icons.refresh_rounded, size: 16), label: Text(L('Yeniden yaz', 'Rewrite'))),
           ),
+        if (text.isNotEmpty && !running && widget.footer != null) widget.footer!(text),
         if (text.isNotEmpty && !running) const AiDisclaimer(),
       ]),
     );

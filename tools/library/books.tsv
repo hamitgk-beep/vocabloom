@@ -49,9 +49,6 @@
 14797	The-Tale-of-Timmy-Tiptoes_14797	?	The Tale of Timmy Tiptoes	Beatrix Potter	B1	
 14877	The-Tale-of-Ginger-and-Pickles_14877	?	The Tale of Ginger and Pickles	Beatrix Potter	B1	
 14868	The-Tailor-of-Gloucester_14868	?	The Tailor of Gloucester	Beatrix Potter	B1	
-2557	Old-Mother-West-Wind_2557	?	Old Mother West Wind	Thornton W. Burgess	B1	
-1825	The-Adventures-of-Reddy-Fox_1825	?	The Adventures of Reddy Fox	Thornton W. Burgess	B1	
-5844	The-Adventures-of-Johnny-Chuck_5844	?	The Adventures of Johnny Chuck	Thornton W. Burgess	B1	
 1448	Heidi_1448	?	Heidi	Johanna Spyri	B1	
 500	The-Adventures-of-Pinocchio_500	?	The Adventures of Pinocchio	Carlo Collodi	B1	
 479	Little-Lord-Fauntleroy_479	?	Little Lord Fauntleroy	Frances Hodgson Burnett	B1	
@@ -75,7 +72,6 @@
 2097	The-Sign-of-the-Four_2097	?	The Sign of the Four	Arthur Conan Doyle	B2	
 1937	The-Second-Jungle-Book_1937	?	The Second Jungle Book	Rudyard Kipling	B2	caps
 5230	The-Invisible-Man--A-Grotesque-Romance_5230	?	The Invisible Man	H. G. Wells	B2	
-5200	Metamorphosis_5200	?	Metamorphosis	Franz Kafka	C1	
 158	Emma_158	?	Emma	Jane Austen	C1	
 105	Persuasion_105	?	Persuasion	Jane Austen	C1	
 1400	Great-Expectations_1400	?	Great Expectations	Charles Dickens	C1	
@@ -84,8 +80,6 @@
 219	Heart-of-Darkness_219	?	Heart of Darkness	Joseph Conrad	C1	
 844	The-Importance-of-Being-Earnest--A-Trivial-Comedy-for-Serious-People_844	?	The Importance of Being Earnest	Oscar Wilde	C1	re:^(FIRST|SECOND|THIRD) ACT$
 11065	Aunt-Mary-s-Primer--13-Adorned-with-a-Hundred-and-Twenty-Pretty-Pictures_11065	?	Aunt Mary's Primer	Anonymous	A1	caps
-15281	Uncle-Wiggily-s-Adventures_15281	?	Uncle Wiggily's Adventures	Howard R. Garis	A2	caps
-15282	Uncle-Wiggily-s-Travels_15282	?	Uncle Wiggily's Travels	Howard R. Garis	A2	toc
 3496	The-Japanese-Twins_3496	?	The Japanese Twins	Lucy Fitch Perkins	A2	caps
 3497	The-Swiss-Twins_3497	?	The Swiss Twins	Lucy Fitch Perkins	A2	
 4012	The-Dutch-Twins_4012	?	The Dutch Twins	Lucy Fitch Perkins	A2	
@@ -100,3 +94,11 @@
 1837	The-Prince-and-the-Pauper_1837	1837.txt	The Prince and the Pauper	Mark Twain	B2
 573	Tales-from-Shakespeare_573	573.txt	Tales from Shakespeare	Charles and Mary Lamb	B2	caps
 164	Twenty-Thousand-Leagues-under-the-Sea_164	164.txt	Twenty Thousand Leagues under the Sea	Jules Verne	B2
+28431	The-Irish-Twins_28431	28431.txt	The Irish Twins	Lucy Fitch Perkins	A2	
+28426	The-Italian-Twins_28426	28426.txt	The Italian Twins	Lucy Fitch Perkins	A2	
+3642	The-Belgian-Twins_3642	3642.txt	The Belgian Twins	Lucy Fitch Perkins	A2	
+709	The-Princess-and-Curdie_709	709.txt	The Princess and Curdie	George MacDonald	B1	
+837	The-Story-of-the-Amulet_837	837.txt	The Story of the Amulet	E. Nesbit	B1	
+2770	Five-Little-Peppers-and-How-They-Grew_2770	2770.txt	Five Little Peppers and How They Grew	Margaret Sidney	B1	caps
+209	The-Turn-of-the-Screw_209	209.txt	The Turn of the Screw	Henry James	C1	re:^([IVXL]+|THE TURN OF THE SCREW)$
+550	Silas-Marner_550	550.txt	Silas Marner	George Eliot	C1	

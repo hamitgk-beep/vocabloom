@@ -12,8 +12,8 @@ void main() {
   test('voice pack through Windows\' own downloader ($mode)', () async {
     final dir = Directory.systemTemp.createTempSync('osdl Gök ');
     final s = Speech.instance..init(dir, UserDb.open(dir));
-    await s.download(fahrettinPack);
-    expect(s.stateOf(fahrettinPack), PackState.ready, reason: s.errorOf(fahrettinPack));
+    await s.download(emaPack);
+    expect(s.stateOf(emaPack), PackState.ready, reason: s.errorOf(emaPack));
     final log = File('${dir.path}/voice/log.txt').readAsStringSync();
     // ignore: avoid_print
     print(log);

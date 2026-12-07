@@ -530,6 +530,40 @@
         ]
       }
     },
+    "storilex_user_report": {
+      "name": "Meanings learners reported with \"Sözlüğe ekle ve bildir\" (own_word, source=user_report): the AI answer of the learner's own connected service, checked and possibly edited by the learner",
+      "kind": "ai",
+      "derived_from": [],
+      "url": "https://github.com/hamitgk-beep/vocabloom/blob/main/tools/contrib/import_reports.py",
+      "version": "Google Form \"Storilex sözlük bildirimleri\" answers, imported by tools/contrib/import_reports.py",
+      "license_ids": [
+        "AI-output"
+      ],
+      "license_choice": "AI-output",
+      "license_status": "owner_declared",
+      "license_evidence": "Machine output of the service the learner connected with their own key (provider and model in the sense's \"via\", e.g. ai:openai:gpt-4o-mini), which the learner checked and may have edited before sending. The prompt holds only the word, the dictionary's English definition and the learner's sentence (lib/ai/tutor.dart wordMeaning / contextMeaning); the report holds only the word, the Turkish, that definition, the source and the app version. The sending dialog says the contribution is shared under the dictionary's licence (CC BY-SA 4.0). import_reports.py takes only answers of the providers listed in provider_terms (PROVIDERS); answers of OpenRouter, Ollama, Azure or a custom address are not imported.",
+      "data_origin": "known",
+      "commercial_use": "yes",
+      "redistribution": "allowed",
+      "attribution": "",
+      "ai": "generated",
+      "evidence_value": "none",
+      "ai_release_policy": {
+        "decision": "ship_disclosed_unreviewed",
+        "approved_by": "hamitgk-beep",
+        "date": "2026-12-07",
+        "note": "Hamit, project thread, 2026-12-07: \"Ben kontrol etmek istemiyorum sonucta AI cevirecek bunlari direk ekleyebilir sozluge\". Rows stay status ai_draft_unreviewed / reviewed=0 and the app shows them as AI drafts.",
+        "provider_terms": [
+          "Anthropic Commercial Terms of Service (effective 2025-06-17), section B: the customer owns its Outputs and Anthropic assigns to the customer its rights in them; D.4 only forbids building competing AI models. https://www.anthropic.com/legal/commercial-terms (read 2026-12-03)",
+          "OpenAI Services Agreement / Business Terms 3.1: the customer owns all Output and OpenAI assigns its rights in Output; 2(e) only forbids developing competing AI models. https://openai.com/policies/business-terms (read 2026-12-07)",
+          "Gemini API Additional Terms of Service (effective 2025-10-07): \"Google won't claim ownership over that content\"; no limit on publishing output. https://ai.google.dev/gemini-api/terms (read 2026-12-03)",
+          "GroqCloud Services Agreement (last modified 2026-06-22), 8.1: the customer retains all IP rights in Outputs; no clause limits commercial use. https://console.groq.com/docs/legal/services-agreement (read 2026-12-03)",
+          "Mistral AI Commercial Terms of Service (effective 2026-09-25), 3.1: the customer owns all Output and Mistral AI assigns its rights in it; 3.2: Output may not be presented as human-written (the app labels these meanings as AI drafts). https://legal.mistral.ai/terms/commercial-terms-of-service (read 2026-12-07)",
+          "DeepSeek Open Platform Terms of Service (effective 2026-04-29), 4.2: DeepSeek assigns its rights in the Outputs to the user; 8.1: end users must be told the content is AI-generated (the app labels these meanings as AI drafts). https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html (read 2026-12-07)",
+          "xAI Terms of Service - Enterprise, 3.4 and 4.1: the customer owns the Output; Output may not be presented as human-generated or used to train models. https://x.ai/legal/enterprise/terms-of-service (read 2026-12-07)"
+        ]
+      }
+    },
     "dbnary": {
       "name": "DBnary",
       "kind": "extraction",

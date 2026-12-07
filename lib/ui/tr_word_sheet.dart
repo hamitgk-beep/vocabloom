@@ -246,7 +246,8 @@ class _TrWordPanelState extends State<TrWordPanel> {
                     switch (s.source) {
                       'wn' => L('Kaynak: KeNet / WordNet', 'Source: KeNet / WordNet'),
                       'st' => L('Kaynak: Storilex katkıları', 'Source: Storilex contributors'),
-                      _ => L('Kaynak: FreeDict', 'Source: FreeDict'),
+                      // 'fd': the reverse of dict.db ft, Wiktionary meanings (the tag name is older).
+                      _ => L('Kaynak: Vikisözlük', 'Source: Wiktionary'),
                     },
                     style: TextStyle(fontSize: 11.5, color: theme.hintColor)),
               ),

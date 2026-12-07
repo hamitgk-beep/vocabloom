@@ -64,11 +64,11 @@ bool _staysOnDevice(String key) => isSecretSetting(key) || isDeviceSetting(key);
 const _tables = [
   'words', 'review', 'activity', 'books', 'chapters', 'paras', 'reading_time', 'read_para', 'lookup_log', 'review_log',
   'grammar_attempt', 'expr_detail', 'sentence_ai', 'wfam_ai', 'expr_ai', 'missing_tr', 'ctx_ai', 'sense_feedback',
-  'ai_meaning', 'sense_help', 'settings', 'backup_pending_books',
+  'ai_meaning', 'sense_help', 'user_meaning', 'settings', 'backup_pending_books',
 ];
 
 /// Tables whose rows have their own key: rows already on the device stay.
-const _keyedCaches = ['expr_detail', 'sentence_ai', 'wfam_ai', 'expr_ai', 'missing_tr', 'ctx_ai', 'sense_help', 'ai_meaning'];
+const _keyedCaches = ['expr_detail', 'sentence_ai', 'wfam_ai', 'expr_ai', 'missing_tr', 'ctx_ai', 'sense_help', 'ai_meaning', 'user_meaning'];
 
 /// Log tables with a running id: a row is added unless the same row is there.
 const _logs = ['lookup_log', 'review_log', 'grammar_attempt', 'sense_feedback'];

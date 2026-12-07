@@ -173,6 +173,8 @@ class UserDb {
       CREATE TABLE IF NOT EXISTS sense_help(word TEXT, sentence TEXT, created INTEGER, PRIMARY KEY(word, sentence));
       CREATE TABLE IF NOT EXISTS mt_cache(engine TEXT, dir TEXT, src TEXT, tr TEXT, created INTEGER,
         PRIMARY KEY(engine, dir, src));
+      CREATE TABLE IF NOT EXISTS user_meaning(lemma TEXT PRIMARY KEY, tr TEXT, en TEXT, source TEXT, created INTEGER,
+        reported INTEGER DEFAULT 0);
     ''');
     // Older databases have no withdrawn flag on the reports: add it, keep every row.
     // Sentence answers keep their direction and engine; older rows stay as
@@ -281,6 +283,35 @@ class UserDb {
     }
     return out.toString();
   }
+
+  // ---- the learner's own meanings ("Sözlüğe ekle ve bildir"): kept on this
+  // device, shown as the learner's and never mixed into the shared dictionary;
+  // reported to the developer when there is a connection (meaning_report.dart).
+  /// The learner's own Turkish for [lemma], if they added one.
+  ({String tr, String? en, String source})? userMeaning(String lemma) {
+    final r = db.select('SELECT tr, en, source FROM user_meaning WHERE lemma=?', [lemma]);
+    if (r.isEmpty) return null;
+    return (tr: r.first['tr'] as String, en: r.first['en'] as String?, source: r.first['source'] as String? ?? 'user');
+  }
+
+  /// Saves the learner's Turkish for [lemma]; [source] is 'ai' when it came
+  /// from an AI answer (the learner may have edited it). Empty Turkish is ignored.
+  void saveUserMeaning(String lemma, String tr, {String? en, String source = 'user'}) {
+    final t = tr.trim();
+    if (lemma.trim().isEmpty || t.isEmpty) return;
+    db.execute('INSERT OR REPLACE INTO user_meaning(lemma, tr, en, source, created, reported) VALUES (?,?,?,?,?,0)',
+        [lemma, t, en?.trim().isEmpty ?? true ? null : en!.trim(), source, DateTime.now().millisecondsSinceEpoch]);
+  }
+
+  void removeUserMeaning(String lemma) => db.execute('DELETE FROM user_meaning WHERE lemma=?', [lemma]);
+
+  void markUserMeaningReported(String lemma) => db.execute('UPDATE user_meaning SET reported=1 WHERE lemma=?', [lemma]);
+
+  /// The learner's meanings not yet reported to the developer, oldest first.
+  List<({String lemma, String tr, String? en, String source})> pendingUserMeanings() => [
+        for (final r in db.select('SELECT lemma, tr, en, source FROM user_meaning WHERE reported=0 ORDER BY created'))
+          (lemma: r['lemma'] as String, tr: r['tr'] as String, en: r['en'] as String?, source: r['source'] as String? ?? 'user')
+      ];
 
   // ---- words the dictionary has no exact Turkish for (reported to the developer)
   void addMissing(String lemma, int? syn, String? gloss) => db.execute(

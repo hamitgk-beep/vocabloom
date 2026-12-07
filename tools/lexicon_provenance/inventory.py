@@ -517,6 +517,9 @@ def own_records(d, stats):
                 elif s.get('src') == 'storilex':
                     sources, ai, hv = [src('storilex_contrib', f'{table}:{key}#{i}', method='declared')], 'none', None
                     st[f'{table}_storilex_in_draft_row'] += 1
+                elif source == 'user_report':
+                    sources, ai, hv = [src('storilex_user_report', f'{table}:{key}#{i}', method='declared')], 'generated', False
+                    st[f'{table}_user_report'] += 1
                 elif status == 'ai_draft_unreviewed' or source == 'ai_generated':
                     sources, ai, hv = [src('own_dict_ai', f'{table}:{key}#{i}', method='declared')], 'generated', False
                     st[f'{table}_ai'] += 1

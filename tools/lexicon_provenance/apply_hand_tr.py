@@ -7,7 +7,9 @@ kayıtlarını çeviri için hazırla").
 
 The file holds Turkish meanings that Hamit wrote, with the help of an AI
 assistant, for WordNet senses (id S<syn id>) and expressions (id E<expr id>)
-whose Turkish had no known source. RAW is the directory of the raw build
+whose Turkish had no known source. Rows with dosya E01-E10 (2026-12-07,
+"Türkçesi olmayan kelimeler") are WordNet senses that had no Turkish at all;
+they were translated the same way. RAW is the directory of the raw build
 inputs (kenet.xml, ili-map-pwn30.tab, wordnet/, eng-tur.tei), the same as
 inventory.py --raw; it tells which of the old Turkish terms are KeNet's.
 
@@ -40,6 +42,15 @@ DATA = os.path.join(REPO, 'tools', 'data', 'hand_translations.tsv.gz')
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, 'tools', 'own_dict', 'fixes'))
 from meaning_cleanup import KEEP_EN, _vulgar  # noqa: E402
+
+
+# Standard Turkish names that contain a word of the vulgar list: kept.
+# ("bok böceği" is the dung beetle, WordNet "tumblebug".)
+NOT_VULGAR = {'bok böceği'}
+
+
+def vulgar(term):
+    return term.lower() not in NOT_VULGAR and _vulgar(term)
 
 
 def clean(s):
@@ -86,11 +97,11 @@ def apply(db, hand, kenet_words, keep_expr):
                 raise SystemExit(f'{hid}: English is not the translated one ({row and syn_english(row[0])!r} != {h["en"]!r})')
             old = json.loads(row[1]) if row[1] else []
             new = terms(h['tr'])
-            if any(_vulgar(t) for t in new):
+            if any(vulgar(t) for t in new):
                 ls = [r[0] for r in db.execute('SELECT lemma FROM sense WHERE syn_id = ?', (num,))]
                 if not all(x in KEEP_EN for x in ls):
-                    st['syn_vulgar_terms_left_out'] += sum(1 for t in new if _vulgar(t))
-                    new = [t for t in new if not _vulgar(t)]
+                    st['syn_vulgar_terms_left_out'] += sum(1 for t in new if vulgar(t))
+                    new = [t for t in new if not vulgar(t)]
             low = {t.lower() for t in new}
             kw = kenet_words.get(num, set())
             kept = [t for t in old if t.lower() in kw and t.lower() not in low]
