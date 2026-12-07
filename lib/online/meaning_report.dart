@@ -17,13 +17,13 @@ import 'package:http/http.dart' as http;
 import '../data/user_db.dart';
 import 'update_check.dart' show appVersion;
 
-/// The form's answer address (`https://docs.google.com/forms/d/e/<id>/formResponse`).
-/// Empty until the form exists: reports then wait on the device.
-const meaningFormAction = '';
+/// The form's answer address ("Storilex sözlük bildirimleri", Hamit, 2026-12-07).
+/// Empty: reports wait on the device.
+const meaningFormAction = 'https://docs.google.com/forms/d/e/1FAIpQLSeM3IXnxbKV1JiLpCq5s8kzcquv1BkLNfBgvdzNuza_cU-I8A/formResponse';
 
 /// The form's question ids (`entry.<number>`), in the order word, Turkish,
 /// English definition, source, app version.
-const meaningFormFields = ['', '', '', '', ''];
+const meaningFormFields = ['entry.1851587241', 'entry.236281106', 'entry.390142564', 'entry.132160169', 'entry.136372174'];
 
 /// The form fields of one report.
 Map<String, String> meaningReportFields(({String lemma, String tr, String? en, String source}) m,
