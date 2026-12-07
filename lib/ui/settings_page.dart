@@ -513,8 +513,8 @@ class LicensesPage extends StatelessWidget {
         item(L('Kalıplar: İngilizce ve Türkçe Vikisözlük, kaikki.org üzerinden (CC BY-SA 4.0)', 'Expressions: English and Turkish Wiktionary via kaikki.org (CC BY-SA 4.0)')),
         item(L('Çevirili örnek cümleler: Tatoeba katkıcıları, tatoeba.org (CC BY 2.0 FR; bazı cümleler CC0). Her cümlenin numarası ve yazarı cümlenin altında yazılıdır; cümle tatoeba.org/sentences/show/numara adresinde bulunur.',
             'Example sentences with translations: Tatoeba contributors, tatoeba.org (CC BY 2.0 FR; some sentences CC0). Each sentence shows its number and author below it; the sentence is at tatoeba.org/sentences/show/number.')),
-        item(L('Ücretsiz kitaplar: Pratham Books / StoryWeaver hikâyeleri (CC BY 4.0, yalnız metin, global-asp/pb-source üzerinden); Project Gutenberg kamu malı kitaplar',
-            'Free books: Pratham Books / StoryWeaver stories (CC BY 4.0, text only, via global-asp/pb-source); public-domain books from Project Gutenberg')),
+        item(L('Ücretsiz kitaplar: Pratham Books / StoryWeaver hikâyeleri (CC BY 4.0, metin ve resimler, global-asp/pb-source ve pb-imagebank üzerinden); Project Gutenberg kamu malı kitaplar',
+            'Free books: Pratham Books / StoryWeaver stories (CC BY 4.0, text and pictures, via global-asp/pb-source and pb-imagebank); public-domain books from Project Gutenberg')),
         item(L('Türkçe → İngilizce sözlük: İngilizce Vikisözlük\'teki Türkçe kelimeler, kaikki.org üzerinden (CC BY-SA 4.0); kelime sıklığı: FrequencyWords / OpenSubtitles 2018 (CC BY-SA 4.0); örnek cümleler: Tatoeba katkıcıları (CC BY 2.0 FR)',
             'Turkish → English dictionary: Turkish entries of the English Wiktionary via kaikki.org (CC BY-SA 4.0); word frequency: FrequencyWords / OpenSubtitles 2018 (CC BY-SA 4.0); example sentences: Tatoeba contributors (CC BY 2.0 FR)')),
         item(L('Türkçe ücretsiz kitaplar: Vikikaynak\'taki kamu malı eserler (tr.wikisource.org; yazarları 1955\'ten önce ölmüş eserler ve anonim halk anlatıları); A1–B1 öyküler bu uygulama için yazıldı. Kelimenin cümledeki anlamı Tatoeba cümle çiftlerinden çıkarılır.',
@@ -528,7 +528,7 @@ class LicensesPage extends StatelessWidget {
       SectionLabel(L('Yazı tipleri ve sesler', 'Fonts and voices')),
       Panel(children: [
         item(L('Yazı tipleri: Inter ve Literata (SIL Open Font License 1.1)', 'Fonts: Inter and Literata (SIL Open Font License 1.1)')),
-        item(L('Sesler: Kokoro-82M (Apache 2.0), Piper LibriTTS-R (CC BY 4.0), EMA Lightning Türkçe (Apache 2.0), Piper Fahrettin (CC0 kayıtlar), ONNX Runtime (MIT), sherpa-onnx (Apache 2.0), eSpeak NG (GPL-3.0)', 'Voices: Kokoro-82M (Apache 2.0), Piper LibriTTS-R (CC BY 4.0), EMA Lightning Turkish (Apache 2.0), Piper Fahrettin (CC0 recordings), ONNX Runtime (MIT), sherpa-onnx (Apache 2.0), eSpeak NG (GPL-3.0)')),
+        item(L('Sesler: Kokoro-82M (Apache 2.0), Piper LibriTTS-R (CC BY 4.0), EMA Lightning Türkçe (Apache 2.0), ONNX Runtime (MIT), sherpa-onnx (Apache 2.0), eSpeak NG (GPL-3.0)', 'Voices: Kokoro-82M (Apache 2.0), Piper LibriTTS-R (CC BY 4.0), EMA Lightning Turkish (Apache 2.0), ONNX Runtime (MIT), sherpa-onnx (Apache 2.0), eSpeak NG (GPL-3.0)')),
       ]),
       SectionLabel(L('Yazılım', 'Software')),
       Panel(children: [

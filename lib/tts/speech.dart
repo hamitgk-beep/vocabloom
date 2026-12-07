@@ -51,8 +51,8 @@ class Speech extends ChangeNotifier with WidgetsBindingObserver {
       _state[pk.id] = _readyMark(pk).existsSync() ? PackState.ready : PackState.missing;
     }
     _rtf = double.tryParse(user.getSetting('tts_rtf_kokoro') ?? '');
-    // Earlier test builds used other English models; free their space.
-    for (final old in const ['kokoro-en-v1', 'supertonic-en-v2', 'piper-tr-fettah']) {
+    // Earlier builds used other models (Fahrettin until 2026-12-07); free their space.
+    for (final old in const ['kokoro-en-v1', 'supertonic-en-v2', 'piper-tr-fettah', 'piper-tr-fahrettin']) {
       try {
         final d = Directory(p.join(_root.path, 'voice', old));
         if (d.existsSync()) d.deleteSync(recursive: true);
@@ -350,7 +350,7 @@ class Speech extends ChangeNotifier with WidgetsBindingObserver {
   /// voice and the Turkish voices come first because they are small. A pack
   /// the user deleted is left alone; a failed one is tried again next start.
   Future<void> downloadAll({String Function(VoicePack)? url}) async {
-    for (final pk in [lightPack, emaPack, fahrettinPack, kokoroPack]) {
+    for (final pk in [lightPack, emaPack, kokoroPack]) {
       if (_user?.getSetting('tts_removed_${pk.id}') == '1') continue;
       await download(pk, url: url?.call(pk));
     }

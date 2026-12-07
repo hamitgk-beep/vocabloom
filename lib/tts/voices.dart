@@ -27,11 +27,9 @@ const englishPacks = [lightPack, kokoroPack];
 /// exported to ONNX by tools/ema_export.py. A female voice.
 const emaPack = VoicePack('ema-tr-v1', 75, 'tr', 'ema');
 
-/// Turkish, male: a Piper voice trained on CC0 recordings (NabuCasa
-/// voice-datasets). Less natural; there is no free natural male voice yet.
-const fahrettinPack = VoicePack('piper-tr-fahrettin', 55, 'tr', 'piper');
-
-const voicePacks = [lightPack, kokoroPack, emaPack, fahrettinPack];
+// The Turkish male Piper voice (Fahrettin) was removed on 2026-12-07: it was
+// fine-tuned from the Lessac voice, whose recordings are for research only.
+const voicePacks = [lightPack, kokoroPack, emaPack];
 
 /// A voice. [sid] is the speaker id inside its model; [accent] is 'us', 'gb'
 /// or 'tr'.
@@ -80,7 +78,6 @@ const lightVoices = <Voice>[
 /// Turkish voices, the natural one first.
 const trVoices = <Voice>[
   Voice('tr_ema', 0, 'Defne', female: true, pack: emaPack, accent: 'tr'),
-  Voice('tr_fahrettin', 0, 'Fahrettin', female: false, pack: fahrettinPack, accent: 'tr'),
 ];
 
 final voiceById = {for (final v in [...voices, ...lightVoices, ...trVoices]) v.id: v};
