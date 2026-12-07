@@ -28,4 +28,11 @@ void main() {
     expect(d.closestWord('teh'), isNull);
     expect(d.closestWord('qxzv'), isNull);
   });
+
+  test('a closed compound is not a typo: "seafloor" is sea floor, not seafood', () {
+    expect(d.closestWord('seafloor'), isNull);
+    expect(d.compoundEntry('seafloor'), 'sea floor');
+    expect(d.lookup('sea floor').isEmpty, isFalse);
+    expect(d.compoundEntry('seafood'), isNull); // a word of its own
+  });
 }

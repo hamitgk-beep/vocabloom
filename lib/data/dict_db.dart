@@ -1167,6 +1167,30 @@ class DictDb {
     }
   }
 
+  /// [word] as two dictionary words of 3 letters or more ("seafloor" → sea, floor), or null.
+  (String, String)? _twoWords(String w) {
+    for (var i = 3; i <= w.length - 3; i++) {
+      final a = w.substring(0, i), b = w.substring(i);
+      if (_headwords.contains(a) && _headwords.contains(b)) return (a, b);
+    }
+    return null;
+  }
+
+  /// The entry a closed compound has as two words or with a hyphen
+  /// ("seafloor" → sea floor), or null.
+  String? compoundEntry(String word) {
+    final w = word.toLowerCase();
+    if (w.length < 6 || !RegExp(r'^[a-z]+$').hasMatch(w)) return null;
+    for (var i = 3; i <= w.length - 3; i++) {
+      final a = w.substring(0, i), b = w.substring(i);
+      if (!_headwords.contains(a) || !_headwords.contains(b)) continue;
+      for (final c in ['$a $b', '$a-$b']) {
+        if (!lookup(c).isEmpty) return c;
+      }
+    }
+    return null;
+  }
+
   /// The dictionary word a misspelt [word] most likely stands for
   /// ("overwhelmn" → overwhelm), or null. One letter off for words of 4 to 6
   /// letters, up to two for longer ones; the most common candidate wins.
@@ -1175,6 +1199,7 @@ class DictDb {
     if (w.length < 4 || !RegExp(r"^[a-z]+$").hasMatch(w) || _headwords.contains(w) || _freq.containsKey(w)) {
       return null; // a real word the dictionary lacks ("gonna") is not a typo
     }
+    if (_twoWords(w) != null) return null; // a closed compound ("seafloor") is not a typo for "seafood"
     String? pick(Iterable<String> cands) {
       String? best;
       var bestN = -1;

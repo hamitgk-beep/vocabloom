@@ -143,6 +143,14 @@ class _WordPanelState extends State<WordPanel> {
     // a capitalised word only counts at the start of a sentence.
     final ctx0 = widget.ctx;
     final named = widget.surface.isNotEmpty && widget.surface[0] != widget.surface[0].toLowerCase() && (ctx0 == null || ctx0.indexInSentence != 0);
+    // A closed compound the dictionary writes as two words ("seafloor" is sea floor).
+    if (info.isEmpty && widget.lemma == null) {
+      final c = app.dict.compoundEntry(lower);
+      if (c != null) {
+        lemma = c;
+        info = app.dict.lookup(c);
+      }
+    }
     if (info.isEmpty && widget.lemma == null && !named && (ctx0?.matches.isEmpty ?? true)) {
       final fix = app.dict.closestWord(lower);
       if (fix != null) {
