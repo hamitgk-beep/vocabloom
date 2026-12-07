@@ -6,8 +6,9 @@
 /// the app version. No book text, no sentence and nothing about the learner.
 /// A report waits on the device (user_meaning.reported = 0) until it is sent,
 /// so adding works offline; it goes when the app next has a connection. A
-/// meaning removed before it was sent is never sent. Nothing reported goes into
-/// the shared dictionary before a person checks it.
+/// meaning removed before it was sent is never sent. The form's answers go
+/// into the shared dictionary as AI drafts (own_word, source user_report) by
+/// tools/contrib/import_reports.py, which a weekly workflow runs.
 library;
 
 import 'dart:async';

@@ -1,0 +1,87 @@
+# Meanings learners sent with "Sözlüğe ekle ve bildir" (Google Form "Storilex
+# sözlük bildirimleri") go into assets/dict.db as AI drafts, once a week.
+# The job opens a pull request; nothing is published until it is merged.
+# tools/contrib/import_reports.py checks every row (spam, vulgar terms, test
+# rows, AI services whose terms do not allow publishing, words that already
+# have Turkish) and never changes an existing meaning.
+name: Dictionary reports
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"   # Mondays
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: dictionary-reports
+  cancel-in-progress: false
+
+env:
+  # The form's answers, published as CSV (Hamit, 2026-12-07). Only words and their Turkish.
+  REPORTS_CSV: https://docs.google.com/spreadsheets/d/e/2PACX-1vSxfX69E0q-Bi05OoYbjF9tiKKWxmHbKog-qVXrBc_SS7qrP6UFa9TkoND-Ue169mBBv4AGZbH9A-iK/pub?gid=1310781559&single=true&output=csv
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download the reports
+        run: |
+          mkdir -p /tmp/reports
+          curl -fsSL --retry 3 "$REPORTS_CSV" -o /tmp/reports/reports.csv
+          echo "rows: $(($(wc -l < /tmp/reports/reports.csv) - 1))"
+      - name: Add the new words
+        id: add
+        run: |
+          python3 -I tools/contrib/import_reports.py assets/dict.db /tmp/reports/reports.csv --report /tmp/reports/report.json
+          n=$(python3 -c "import json;print(json.load(open('/tmp/reports/report.json'))['words_added'])")
+          echo "added=$n" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Dictionary reports"
+            echo '```json'
+            cat /tmp/reports/report.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Version, stamp, tests
+        if: steps.add.outputs.added != '0'
+        run: |
+          # devices copy the bundled dictionary again when this number changes
+          python3 - <<'PY'
+          import re, hashlib
+          p = 'lib/data/dict_db.dart'
+          s = open(p).read()
+          v = int(re.search(r"_version = '(\d+)'", s).group(1)) + 1
+          s = re.sub(r"_version = '\d+'", f"_version = '{v}'", s, count=1)
+          open(p, 'w').write(s)
+          sha = hashlib.sha256(open('assets/dict.db', 'rb').read()).hexdigest()
+          open('test/fixtures/dict_db.stamp', 'w').write(f'{v} {sha}\n')
+          PY
+          python3 -I -m unittest discover -s tools/lexicon_provenance -p 'test_user_reports.py'
+      - name: Open a pull request
+        if: steps.add.outputs.added != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          n=${{ steps.add.outputs.added }}
+          words=$(python3 -c "import json;print(', '.join(json.load(open('/tmp/reports/report.json'))['added'][:40]))")
+          branch="bot/dictionary-reports-$(date -u +%Y%m%d-%H%M)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add assets/dict.db lib/data/dict_db.dart test/fixtures/dict_db.stamp
+          git commit -m "Dictionary: $n words learners reported (AI drafts)" -m "$words"
+          git push -u origin "$branch"
+          body=$(printf 'Kullanıcıların "Sözlüğe ekle ve bildir" ile gönderdiği %s kelime, sözlüğe "yapay zekâ taslağı" olarak eklendi.\n\nKelimeler: %s\n\nAyıklananlar ve sayılar iş özetinde. Birleştirilince bir sonraki sürümle yayınlanır.' "$n" "$words")
+          # An older open report PR is superseded: this one starts again from main with every report.
+          for old in $(gh api "repos/$GH_REPO/pulls?state=open&per_page=100" --jq '.[] | select(.head.ref | startswith("bot/dictionary-reports-")) | .number'); do
+            gh api -X PATCH "repos/$GH_REPO/pulls/$old" -f state=closed >/dev/null || true
+          done
+          gh api "repos/$GH_REPO/pulls" -f title="Sözlük: kullanıcıların bildirdiği $n kelime" -f head="$branch" -f base=main -f body="$body" --jq .html_url \
+            || echo "::warning::Could not open the pull request (Settings > Actions > Allow GitHub Actions to create pull requests). The branch $branch is pushed."

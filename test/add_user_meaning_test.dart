@@ -129,7 +129,7 @@ void main() {
 
       final m = app.user.userMeaning(unknown)!;
       expect(m.tr, 'yer şekli');
-      expect(m.source, 'ai');
+      expect(m.source, startsWith('ai'));
       expect(app.dict.lookup(unknown).isEmpty, isTrue, reason: 'the shared dictionary is not changed');
       expect(find.byKey(const ValueKey('user-meaning-box')), findsOneWidget);
       expect(find.textContaining('Senin eklediğin anlam'), findsOneWidget);

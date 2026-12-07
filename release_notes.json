@@ -10,8 +10,8 @@
     {
       "id": "ai-meaning-own-dictionary",
       "area": "ai",
-      "tr": "Yapay zekânın açıkladığı bir kelimenin anlamını \"Sözlüğe ekle ve bildir\" ile kendi sözlüğüne kaydedebilirsin; kelimeye tekrar dokununca en üstte görünür. Kelime ve Türkçesi bize de gönderilir, kontrol edildikten sonra herkesin sözlüğüne eklenir.",
-      "en": "Save the meaning the AI explained with \"Add to dictionary and report\"; it shows at the top the next time you tap the word. The word and its Turkish are also sent to us and, once checked, go into everyone's dictionary."
+      "tr": "Yapay zekânın açıkladığı bir kelimenin anlamını \"Sözlüğe ekle ve bildir\" ile kendi sözlüğüne kaydedebilirsin; kelimeye tekrar dokununca en üstte görünür. Kelime ve Türkçesi bize de gönderilir ve sonraki bir güncellemede herkesin sözlüğüne eklenir.",
+      "en": "Save the meaning the AI explained with \"Add to dictionary and report\"; it shows at the top the next time you tap the word. The word and its Turkish are also sent to us and go into everyone's dictionary in a later update."
     },
     {
       "id": "library-books-2026-12",

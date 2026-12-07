@@ -293,7 +293,7 @@ class _WordPanelState extends State<WordPanel> {
       key: const ValueKey('user-meaning-box'),
       label: L('SÖZLÜĞÜMDEKİ ANLAMI', 'IN MY DICTIONARY'),
       tr: mine.tr,
-      note: mine.source == 'ai'
+      note: mine.source.startsWith('ai')
           ? L('Senin eklediğin anlam (yapay zekâ cevabından)', 'A meaning you added (from an AI answer)')
           : L('Senin eklediğin anlam', 'A meaning you added'),
       en: mine.en ?? gloss,

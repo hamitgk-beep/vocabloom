@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../app_state.dart';
 import '../../l10n.dart';
+import '../../online/ai_service.dart';
 import '../../online/meaning_report.dart';
 
 /// The Turkish meanings of an AI word answer: the text after its
@@ -23,6 +24,17 @@ String? aiTurkishMeaning(String answer) {
     return rest.length > 80 ? rest.substring(0, 80).trim() : rest;
   }
   return null;
+}
+
+/// Where an AI meaning came from, for the report: `ai:<provider>:<model>`
+/// (e.g. `ai:openai:gpt-4o-mini`), or `ai` when the service is not known.
+String aiSource(AppState app) {
+  try {
+    final c = AiService.fromSettings(app.user)?.cfg;
+    return c == null ? 'ai' : 'ai:${c.provider.id}:${c.model}';
+  } catch (_) {
+    return 'ai';
+  }
 }
 
 /// "Sözlüğe ekle ve bildir" under an AI word answer: the learner checks (and
@@ -60,7 +72,7 @@ class AddMeaningButton extends StatelessWidget {
     final proposed = aiTurkishMeaning(answer) ?? '';
     final tr = await showDialog<String>(context: context, builder: (_) => _AddMeaningDialog(lemma: lemma, initial: proposed));
     if (tr == null) return;
-    app.user.saveUserMeaning(lemma, tr, en: en, source: 'ai');
+    app.user.saveUserMeaning(lemma, tr, en: en, source: aiSource(app));
     onSaved();
     unawaited(sendPendingMeanings(app.user));
   }
@@ -103,8 +115,8 @@ class _AddMeaningDialogState extends State<_AddMeaningDialog> {
             onChanged: (_) => setState(() {}),
           ),
           Text(
-            L('Senin sözlüğüne hemen eklenir. Kelime ve Türkçesi, sözlüğü geliştirmemiz için bize de gönderilir (kişisel bilgi ve kitap metni gönderilmez); kontrol edildikten sonra herkesin sözlüğüne girer.',
-                'It is added to your dictionary right away. The word and its Turkish are also sent to us to improve the dictionary (no personal data, no book text); after a check it goes into everyone\'s dictionary.'),
+            L('Senin sözlüğüne hemen eklenir. Kelime ve Türkçesi bize de gönderilir (kişisel bilgi ve kitap metni gönderilmez) ve sonraki bir güncellemede "yapay zekâ taslağı" olarak herkesin sözlüğüne girer; sözlükle aynı lisansla (CC BY-SA 4.0) paylaşılır.',
+                'It is added to your dictionary right away. The word and its Turkish are also sent to us (no personal data, no book text) and go into everyone\'s dictionary as an AI draft in a later update, under the dictionary\'s licence (CC BY-SA 4.0).'),
             style: t.textTheme.bodySmall,
           ),
         ]),
