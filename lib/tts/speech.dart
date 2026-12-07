@@ -52,7 +52,7 @@ class Speech extends ChangeNotifier with WidgetsBindingObserver {
     }
     _rtf = double.tryParse(user.getSetting('tts_rtf_kokoro') ?? '');
     // Earlier builds used other models (Fahrettin until 2026-12-07); free their space.
-    for (final old in const ['kokoro-en-v1', 'supertonic-en-v2', 'piper-tr-fettah', 'piper-tr-fahrettin']) {
+    for (final old in const ['kokoro-en-v1', 'supertonic-en-v2', 'piper-tr-fettah', 'piper-tr-fahrettin', 'piper-en-libritts-v1']) {
       try {
         final d = Directory(p.join(_root.path, 'voice', old));
         if (d.existsSync()) d.deleteSync(recursive: true);
@@ -146,8 +146,8 @@ class Speech extends ChangeNotifier with WidgetsBindingObserver {
   Voice get lightVoice {
     final v = voiceById[_user?.getSetting('tts_voice_light')];
     if (v != null && v.pack == lightPack) return v;
-    // Same kind of voice as the natural one.
-    return lightVoices.firstWhere((l) => l.female == naturalVoice.female);
+    // Same kind of voice as the natural one, when there is one.
+    return lightVoices.firstWhere((l) => l.female == naturalVoice.female, orElse: () => lightVoices.first);
   }
 
   /// The English voice in use.
