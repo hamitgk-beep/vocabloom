@@ -2,10 +2,10 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
-      "id": "light-voice-ljspeech",
+      "id": "light-voice-john",
       "area": "voice",
-      "tr": "Hafif İngilizce ses değişti: Anna, Kate, Tom ve Mark yerine artık tek bir ses var, Linda (LJSpeech). Ses paketi de küçüldü (70 MB yerine 59 MB).",
-      "en": "The light English voice changed: instead of Anna, Kate, Tom and Mark there is now one voice, Linda (LJSpeech). The voice pack is smaller too (59 MB instead of 70 MB)."
+      "tr": "Hafif İngilizce ses değişti: Anna, Kate, Tom ve Mark yerine artık tek bir ses var, John. Ses paketi de küçüldü (70 MB yerine 59 MB).",
+      "en": "The light English voice changed: instead of Anna, Kate, Tom and Mark there is now one voice, John. The voice pack is smaller too (59 MB instead of 70 MB)."
     },
     {
       "id": "missing-turkish-2026-12",

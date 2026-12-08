@@ -52,7 +52,7 @@ class Speech extends ChangeNotifier with WidgetsBindingObserver {
     }
     _rtf = double.tryParse(user.getSetting('tts_rtf_kokoro') ?? '');
     // Earlier builds used other models (Fahrettin until 2026-12-07); free their space.
-    for (final old in const ['kokoro-en-v1', 'supertonic-en-v2', 'piper-tr-fettah', 'piper-tr-fahrettin', 'piper-en-libritts-v1']) {
+    for (final old in const ['kokoro-en-v1', 'supertonic-en-v2', 'piper-tr-fettah', 'piper-tr-fahrettin', 'piper-en-libritts-v1', 'piper-en-ljspeech-v1']) {
       try {
         final d = Directory(p.join(_root.path, 'voice', old));
         if (d.existsSync()) d.deleteSync(recursive: true);
