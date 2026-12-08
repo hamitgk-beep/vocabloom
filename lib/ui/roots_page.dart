@@ -1,4 +1,5 @@
 import 'dart:math';
+import '../ads/ads.dart';
 
 import 'package:flutter/material.dart';
 
@@ -335,6 +336,7 @@ class _RootsPageState extends State<RootsPage> {
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                     sliver: SliverList.list(children: [
                       if (q.isEmpty) _DayCard(app: widget.app, root: _ofTheDay(rs), all: rs),
+                      if (q.isEmpty) const AdSlot(margin: EdgeInsets.only(top: 14)),
                       const SizedBox(height: 14),
                       _Legend(rs),
                       const SizedBox(height: 12),

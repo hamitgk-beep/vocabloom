@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import '../ads/ads.dart';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
@@ -264,6 +265,8 @@ class _LibraryPageState extends State<LibraryPage> {
                             today,
                             if (current != null) ...[const SizedBox(height: 12), current],
                           ],
+                          // Banner between the summary and the shelf (mobile only).
+                          const AdSlot(margin: EdgeInsets.only(top: 16)),
                           if (importStatus != null) ...[
                             const SizedBox(height: 14),
                             Panel(

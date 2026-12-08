@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../ads/ads.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -64,6 +65,8 @@ class SettingsPage extends StatelessWidget {
               ),
               _ReadingPreview(app: app),
             ]),
+            // Banner below the first group (mobile only).
+            const AdSlot(margin: EdgeInsets.only(top: 14)),
             SettingsGroup(title: L('Dil', 'Language'), children: [
               SettingsDropdownTile<String>(
                 key: const ValueKey('setting-app-lang'),
@@ -502,6 +505,32 @@ class LicensesPage extends StatelessWidget {
               'All your books, your word list and your settings are stored only on this device. API keys are also kept only on the device and are sent only to the service you choose. A word and its Turkish that you add with "Add to dictionary and report" (with its English definition and the app version) are sent to us to improve the dictionary; no personal data and no book text are sent.'),
           style: body,
         ),
+        if (Ads.enabled) ...[
+          const SizedBox(height: 10),
+          Text(
+            L('Uygulama ücretsizdir ve reklamlarla desteklenir. Reklamları Google AdMob gösterir; bunun için Google, cihazın reklam kimliği, IP adresi ve yaklaşık konum gibi bilgileri toplayıp kullanabilir. Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre\'de kişiselleştirilmiş reklam için önce izin istenir; bu izni aşağıdan değiştirebilirsin. Kitap metinlerin, kelime listen ve sözlük aramaların reklam servisine gönderilmez. Ayrıntılar: policies.google.com/technologies/ads',
+                'The app is free and supported by ads. Ads are shown by Google AdMob; for this Google may collect and use information such as the device\'s advertising ID, IP address and approximate location. In the European Economic Area, the UK and Switzerland you are asked for consent before personalised ads; you can change it below. Your book texts, word list and dictionary searches are not sent to the ad service. Details: policies.google.com/technologies/ads'),
+            key: const ValueKey('privacy-ads'),
+            style: body,
+          ),
+          ValueListenableBuilder(
+            valueListenable: Ads.privacyOptionsRequired,
+            builder: (context, required, _) => !required
+                ? const SizedBox.shrink()
+                : Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: OutlinedButton.icon(
+                        key: const ValueKey('ad-privacy-options'),
+                        icon: const Icon(Icons.privacy_tip_outlined, size: 18),
+                        label: Text(L('Reklam izinlerini değiştir', 'Change ad consent')),
+                        onPressed: Ads.showPrivacyOptions,
+                      ),
+                    ),
+                  ),
+          ),
+        ],
       ]),
       SectionLabel(L('Sözlük kaynakları', 'Dictionary sources')),
       Panel(children: [

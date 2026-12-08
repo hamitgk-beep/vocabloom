@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import '../ads/ads.dart';
 
 import '../app_state.dart';
 import '../data/tr_en_dict.dart';
@@ -241,6 +242,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
                         ),
                       ]),
                     ),
+                  if (!typing) const AdSlot(margin: EdgeInsets.only(top: 12, bottom: 2)),
                   if (!typing && !learnTr)
                     Padding(
                       padding: const EdgeInsets.only(top: 10),
