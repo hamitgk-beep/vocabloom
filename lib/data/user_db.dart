@@ -184,6 +184,12 @@ class UserDb {
     if (!sa.contains('engine')) u.db.execute('ALTER TABLE sentence_ai ADD COLUMN engine TEXT');
     final fb = u.db.select('PRAGMA table_info(sense_feedback)').map((r) => r['name']).toSet();
     if (!fb.contains('withdrawn')) u.db.execute('ALTER TABLE sense_feedback ADD COLUMN withdrawn INTEGER DEFAULT 0');
+    // Reports are sent to the developer from 2026-12-09 on. Those made before
+    // were only kept on the device, so they are marked as done, never sent.
+    if (!fb.contains('reported')) {
+      u.db.execute('ALTER TABLE sense_feedback ADD COLUMN reported INTEGER DEFAULT 0');
+      u.db.execute('UPDATE sense_feedback SET reported=1');
+    }
     final cols = u.db.select('PRAGMA table_info(books)').map((r) => r['name']).toSet();
     if (!cols.contains('analyzed')) u.db.execute('ALTER TABLE books ADD COLUMN analyzed INTEGER DEFAULT 0');
     if (!cols.contains('source')) u.db.execute('ALTER TABLE books ADD COLUMN source TEXT');
@@ -241,6 +247,26 @@ class UserDb {
   void withdrawSenseFeedback(int id) => db.execute('UPDATE sense_feedback SET withdrawn=1 WHERE id=?', [id]);
 
   int senseFeedbackCount() => db.select('SELECT COUNT(*) AS n FROM sense_feedback').first['n'] as int;
+
+  /// Active reports not yet sent to the developer, oldest first. A report
+  /// withdrawn before it went is never sent.
+  List<({int id, String word, String sentence, String? shownTr, String? senseId, String? confidence, String? book, String dictVersion, String engineVersion})>
+      pendingSenseFeedback() => [
+            for (final r in db.select('SELECT * FROM sense_feedback WHERE withdrawn=0 AND reported=0 ORDER BY id'))
+              (
+                id: r['id'] as int,
+                word: r['word'] as String,
+                sentence: r['sentence'] as String,
+                shownTr: r['shown_tr'] as String?,
+                senseId: r['sense_id'] as String?,
+                confidence: r['confidence'] as String?,
+                book: r['book'] as String?,
+                dictVersion: '${r['dict_version'] ?? ''}',
+                engineVersion: '${r['engine_version'] ?? ''}',
+              )
+          ];
+
+  void markSenseFeedbackReported(int id) => db.execute('UPDATE sense_feedback SET reported=1 WHERE id=?', [id]);
 
   // ---- "Anlamı anlamadım": the learner asked for the simple explanation (not a wrong report)
   bool senseHelpShown(String word, String sentence) =>

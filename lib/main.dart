@@ -97,6 +97,8 @@ class _KelimeOkurAppState extends State<KelimeOkurApp> {
       if (override == null) Future.delayed(const Duration(seconds: 4), () => DeviceTranslate.instance.prepare(user));
       // Meanings learners added ("Sözlüğe ekle ve bildir") while offline.
       if (override == null) Future.delayed(const Duration(seconds: 8), () => sendPendingMeanings(user));
+      // "Anlam yanlış" reports made while offline.
+      if (override == null) Future.delayed(const Duration(seconds: 9), () => sendPendingSenseFeedback(user));
       try {
         user.repairJoinedWordsOnce((t) => splitJoinedWords(t, a.isWord));
       } catch (e) {

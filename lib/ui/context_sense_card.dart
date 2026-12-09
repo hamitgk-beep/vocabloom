@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../ai/device_translate.dart';
 import '../data/sentence_translation.dart';
 import '../online/ai_service.dart';
+import '../online/meaning_report.dart';
 import '../tts/speech.dart';
 import '../tts/voice_ui.dart';
 import 'ai/device_translation.dart';
@@ -118,8 +120,10 @@ class _ContextSenseCardState extends State<ContextSenseCard> {
     // The AI drafts for this word in this sentence are no longer offered.
     widget.app.user.flagAiMeanings(r.headword, widget.ctx.sentence);
     setState(() => feedbackId = id);
+    // Goes now when there is a connection, otherwise at the next start.
+    unawaited(sendPendingSenseFeedback(widget.app.user));
     ScaffoldMessenger.maybeOf(context)
-        ?.showSnackBar(SnackBar(content: Text(L('Teşekkürler, kaydedildi. Bu bildirim sözlüğü geliştirmek için kullanılacak.', 'Thanks, saved. The report will be used to improve the dictionary.'))));
+        ?.showSnackBar(SnackBar(content: Text(L('Teşekkürler, bize gönderildi. Bu bildirim sözlüğü düzeltmek için kullanılacak.', 'Thanks, it was sent to us. The report will be used to fix the dictionary.'))));
   }
 
   /// Takes the report back: the row stays in the database, marked as withdrawn.
