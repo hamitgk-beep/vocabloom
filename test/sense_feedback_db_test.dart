@@ -4,7 +4,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:kelime_okur/data/user_db.dart';
+import 'package:kelime_okur/online/meaning_report.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
@@ -79,5 +82,41 @@ void main() {
     expect(u.activeSenseFeedbackId('know', 'I know the answer.'), isNotNull, reason: 'an old report stays active');
     final tsv = u.senseFeedbackTsv().trim().split('\n');
     expect(tsv.last.endsWith('\taktif'), isTrue);
+    expect(u.pendingSenseFeedback(), isEmpty, reason: 'reports made before sending existed are never sent');
+  });
+
+  group('sending "Anlam yanlış" reports', () {
+    test('a report goes once, with the word, the Turkish shown and the sentence; never the book', () async {
+      final u = UserDb.open(dir);
+      u.addSenseFeedback(
+          word: 'naughty', sentence: 'But Peter, who was very naughty, ran straight away.', senseId: 'wn:2', shownTr: 'müstehcen',
+          confidence: 'likely', dictVersion: '26', engineVersion: '7', book: 'My private diary');
+      final bodies = <Map<String, String>>[];
+      final client = MockClient((r) async {
+        bodies.add(r.bodyFields);
+        return http.Response('', 200);
+      });
+      expect(await sendPendingSenseFeedback(u, client: client), 1);
+      expect(bodies.single.values, containsAll(['naughty', 'müstehcen', 'But Peter, who was very naughty, ran straight away.']));
+      expect(bodies.single[meaningFormFields[3]], 'wrong_meaning:wn:2:likely:7:26');
+      expect(bodies.single.values.join(' '), isNot(contains('diary')));
+      expect(await sendPendingSenseFeedback(u, client: client), 0, reason: 'sent once');
+    });
+
+    test('offline: the report waits; withdrawn before sending: never sent', () async {
+      final u = UserDb.open(dir);
+      addReport(u);
+      final down = MockClient((_) async => throw const SocketException('offline'));
+      expect(await sendPendingSenseFeedback(u, client: down), 0);
+      expect(u.pendingSenseFeedback(), hasLength(1));
+      u.withdrawSenseFeedback(u.pendingSenseFeedback().single.id);
+      var asked = 0;
+      final up = MockClient((_) async {
+        asked++;
+        return http.Response('', 200);
+      });
+      expect(await sendPendingSenseFeedback(u, client: up), 0);
+      expect(asked, 0);
+    });
   });
 }

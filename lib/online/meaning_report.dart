@@ -63,3 +63,57 @@ Future<int> sendPendingMeanings(UserDb user,
   }
   return sent;
 }
+
+/// "Anlam yanlış" reports go to the same form (Hamit, 2026-12-09: "Evet,
+/// kitaptaki cümleyle"): the word, the Turkish that was shown, the book's
+/// sentence (in the definition column) and, as the source,
+/// `wrong_meaning:<sense>:<confidence>:<engine>:<dictionary>`. No book title
+/// and nothing about the learner. import_reports.py never adds these to the
+/// dictionary.
+const wrongMeaningSource = 'wrong_meaning';
+
+/// The form fields of one "Anlam yanlış" report.
+Map<String, String> wrongMeaningFields(
+    ({String word, String sentence, String? shownTr, String? senseId, String? confidence, String dictVersion, String engineVersion}) r,
+    {List<String> fields = meaningFormFields, String version = appVersion}) {
+  final sentence = r.sentence.length > 600 ? '${r.sentence.substring(0, 600)}…' : r.sentence;
+  final source = [wrongMeaningSource, r.senseId ?? '', r.confidence ?? '', r.engineVersion, r.dictVersion].join(':');
+  final values = [r.word, r.shownTr ?? '', sentence, source, version.isEmpty ? 'dev' : version];
+  return {for (var i = 0; i < fields.length; i++) if (fields[i].isNotEmpty) fields[i]: values[i]};
+}
+
+bool _sendingWrong = false;
+
+/// Sends the "Anlam yanlış" reports still waiting; returns how many went.
+/// Never throws: a report that fails stays for the next try.
+Future<int> sendPendingSenseFeedback(UserDb user,
+    {http.Client? client, String action = meaningFormAction, List<String> fields = meaningFormFields}) async {
+  if (action.isEmpty || fields.any((f) => f.isEmpty) || _sendingWrong) return 0;
+  _sendingWrong = true;
+  final c = client ?? http.Client();
+  var sent = 0;
+  try {
+    for (final r in user.pendingSenseFeedback()) {
+      try {
+        final res = await c
+            .post(Uri.parse(action),
+                body: wrongMeaningFields(
+                    (word: r.word, sentence: r.sentence, shownTr: r.shownTr, senseId: r.senseId, confidence: r.confidence, dictVersion: r.dictVersion, engineVersion: r.engineVersion),
+                    fields: fields))
+            .timeout(const Duration(seconds: 20));
+        if (res.statusCode >= 200 && res.statusCode < 400) {
+          user.markSenseFeedbackReported(r.id);
+          sent++;
+        } else {
+          break;
+        }
+      } catch (_) {
+        break; // offline or the form is unreachable: try again later
+      }
+    }
+  } finally {
+    if (client == null) c.close();
+    _sendingWrong = false;
+  }
+  return sent;
+}

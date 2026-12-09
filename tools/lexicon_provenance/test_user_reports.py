@@ -26,6 +26,7 @@ CSV = '''Timestamp,Kelime,Türkçe,İngilizce tanım,Kaynak,Sürüm
 07/12/2026 11:26:00,spam,http://example.com,,ai:openai:x,1.4.0
 07/12/2026 11:27:00,Robert;DROP,isim,,ai:openai:x,1.4.0
 07/12/2026 11:28:00,nooky,sikiş,,ai:openai:x,1.4.0
+09/12/2026 10:00:00,naughty,müstehcen,"But Peter, who was very naughty, ran.",wrong_meaning:wn:2:likely:7:26,1.5.0
 '''
 
 
@@ -51,7 +52,7 @@ class UserReports(unittest.TestCase):
         st, added = R.apply(d, R.read_reports(CSV))
         self.assertEqual(added, ['gap word', 'landforms'])
         self.assertEqual((st['skipped_test'], st['skipped_has_turkish'], st['skipped_bad_turkish'], st['skipped_bad_word'],
-                          st['skipped_vulgar'], st['skipped_provider_not_listed']), (1, 1, 1, 1, 1, 1))
+                          st['skipped_vulgar'], st['skipped_provider_not_listed'], st['skipped_wrong_meaning']), (1, 1, 1, 1, 1, 1, 1))
         row = d.execute("SELECT senses, status, reviewed, source FROM own_word WHERE word='landforms'").fetchone()
         s = json.loads(row[0])
         # The Turkish reported most often wins.

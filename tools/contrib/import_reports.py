@@ -14,6 +14,8 @@ has the app, so every row is checked before it is used:
     apostrophe, at most 40 characters; the Turkish: letters and , ; ( ) ' -
     only, at most 80 characters, no vulgar term (meaning_cleanup.VULGAR);
   * test rows (Kaynak "test" or Sürüm "dev") are skipped;
+  * "Anlam yanlış" reports (Kaynak "wrong_meaning:...", the book sentence in
+    the definition column) are skipped: they are for review only;
   * the AI service (Kaynak "ai:<provider>:<model>") must be one whose terms
     leave the output to the customer and allow publishing it (PROVIDERS, the
     same list as registry.json storilex_user_report provider_terms); answers
@@ -71,6 +73,10 @@ def usable(r):
     """Why a report is not used, or None when it is usable."""
     if r['source'].lower() == 'test' or r['version'].lower() == 'dev':
         return 'test'
+    # "Anlam yanlış" reports share the form (the sentence is in the definition
+    # column); they are for review, never a meaning to add.
+    if r['source'].startswith('wrong_meaning'):
+        return 'wrong_meaning'
     parts = r['source'].split(':')
     if parts[0] != 'ai' or len(parts) < 2 or parts[1] not in PROVIDERS:
         return 'provider_not_listed'
