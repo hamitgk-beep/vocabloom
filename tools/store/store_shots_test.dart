@@ -2,11 +2,17 @@
 // English. Uses the free library's own books and pictures from library/.
 //
 // Run:  flutter test tools/store/store_shots_test.dart   (writes store-shots/<lang>/*.png)
+//
+// With OPUS_MT_DIR (the offline translation model) and ORT_LIB_DIR (a folder
+// with libonnxruntime) set, sentences show their Turkish from the real
+// offline model, as for a learner who downloaded it.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -17,6 +23,8 @@ import 'package:kelime_okur/data/free_library.dart';
 import 'package:kelime_okur/data/user_db.dart';
 import 'package:kelime_okur/l10n.dart';
 import 'package:kelime_okur/main.dart';
+import 'package:kelime_okur/mt/offline_mt.dart';
+import 'package:kelime_okur/mt/opus_mt.dart';
 import 'package:kelime_okur/ui/paragraph_view.dart';
 import 'package:kelime_okur/ui/reader_page.dart';
 import 'package:kelime_okur/ui/review_page.dart';
@@ -27,6 +35,7 @@ import 'package:kelime_okur/ui/word_sheet.dart';
 import '../../qa_test/picture_book_test.dart' show loadFonts;
 
 const size = Size(1920, 1080);
+final filterBook = Platform.environment['FILTER_BOOK'] ?? 'pg-236';
 final outRoot = Platform.environment['STORE_OUT'] ?? 'store-shots';
 
 Widget shell(Widget home, Brightness b) => MaterialApp(
@@ -68,6 +77,15 @@ void main() {
     d.load();
     app = AppState(d, UserDb.open(Directory.systemTemp.createTempSync('store_shots')))
       ..localAi = KeyAi(UserDb.open(Directory.systemTemp.createTempSync('store_shots_ai')));
+    final mtDir = Platform.environment['OPUS_MT_DIR'];
+    if (mtDir != null) {
+      final model = OpusMtModel.load(mtDir, threads: 4, libDir: Platform.environment['ORT_LIB_DIR']);
+      OfflineMt.debugSupported = true;
+      final mt = OfflineMt.instance;
+      mt.debugInstalled = true;
+      mt.debugEngine = (t) async => model.translate(t);
+      mt.setEnabled(app.user, true);
+    }
     FreeLibrary.debugBookText = (it) async => utf8decodeGz('library/books/${it.id}.md.gz');
     FreeLibrary.debugPicture = (address) async {
       final f = File('library/images/${address.substring(4)}');
@@ -116,7 +134,7 @@ void main() {
     Future<void> openPeter(Brightness b) async {
       await tester.pumpWidget(shell(ReaderPage(app: app, book: peter), b));
       await settle(tester, 10);
-      for (var i = 0; i < 30 && find.textContaining('implored', findRichText: true).evaluate().isEmpty; i++) {
+      for (var i = 0; i < 30 && find.textContaining('trembling', findRichText: true).evaluate().isEmpty; i++) {
         await tester.tap(find.widgetWithIcon(FilledButton, Icons.chevron_right).first, warnIfMissed: false);
         await settle(tester, 4);
       }
@@ -124,18 +142,53 @@ void main() {
 
     for (final lang in ['tr', 'en']) {
       uiEnglish = lang == 'en';
-      final para = Para(1, 0, 'p', s1);
-      final a = analyze(app, s1);
+      final para = Para(1, 0, 'p', s3);
+      final a = analyze(app, s3);
       // 1. Reading with the word panel open.
       await openPeter(Brightness.light);
-      final ti = a.tokens.indexWhere((t) => t.text == 'implored');
-      showWordSheet(tester.element(find.byType(ReaderPage)), app, 'implored', ctx: buildContext(app, para, a, ti, bookId: peter.id, bookTitle: peter.title));
+      final ti = a.tokens.indexWhere((t) => t.text == 'trembling');
+      showWordSheet(tester.element(find.byType(ReaderPage)), app, 'trembling', ctx: buildContext(app, para, a, ti, bookId: peter.id, bookTitle: peter.title));
       await shot(tester, lang, '01_reader_word');
+
+      // Mouse over a word: its meaning in a small bubble, no click.
+      await openPeter(Brightness.light);
+      final rp = tester.renderObjectList<RenderParagraph>(find.byType(RichText)).firstWhere((r) => r.text.toPlainText().contains('trembling'));
+      final at = rp.text.toPlainText().indexOf('trembling');
+      final box = rp.getBoxesForSelection(TextSelection(baseOffset: at, extentOffset: at + 9)).first.toRect();
+      final pos = rp.localToGlobal(box.center);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(pos);
+      await tester.pump(const Duration(milliseconds: 300));
+      await shot(tester, lang, '10_hover');
+      File('$outRoot/$lang/10_hover.json').writeAsStringSync(jsonEncode({'x': pos.dx, 'y': pos.dy}));
+      await mouse.removePointer();
 
       // 2. Sentence analysis, night page.
       await openPeter(Brightness.dark);
       showSentenceSheet(tester.element(find.byType(ReaderPage)), app, para, a, ti, bookId: peter.id, bookTitle: peter.title);
       await shot(tester, lang, '02_sentence');
+
+      // Filters: phrases, idioms and grammar coloured in a novel's page.
+      app.user.setSetting('reader_filters_open', '1');
+      app.setCats(['phrasal_verbs', 'idioms', 'collocations', 'chunks', 'similes', 'prepositional_phrases', 'g_tenses', 'g_passive'], true);
+      app.user.saveProgress(books[filterBook]!.id, 0, 0);
+      await tester.pumpWidget(shell(ReaderPage(app: app, book: books[filterBook]!), Brightness.light));
+      await settle(tester, 8);
+      // Back to the first page (the other language's run moved on), then forward.
+      for (var i = 0; i < 6; i++) {
+        final prev = find.widgetWithIcon(OutlinedButton, Icons.chevron_left);
+        if (prev.evaluate().isEmpty) break;
+        await tester.tap(prev.first, warnIfMissed: false);
+        await settle(tester, 3);
+      }
+      for (var i = 0; i < int.parse(Platform.environment['FILTER_PAGES'] ?? '1'); i++) {
+        await tester.tap(find.widgetWithIcon(FilledButton, Icons.chevron_right).first, warnIfMissed: false);
+        await settle(tester, 4);
+      }
+      await shot(tester, lang, '09_filters');
+      app.setCats(app.enabledCats.toList(), false);
+      app.user.setSetting('reader_filters_open', '0');
 
       // 3-8. Main pages.
       for (final (tab, name, b) in [
