@@ -40,8 +40,9 @@ void main() {
     final natural = profile == 'mid';
     s.quality = natural ? 'natural' : 'light';
     final list = natural ? voices : lightVoices;
-    final en = list.firstWhere((v) => v.female), enM = natural ? voiceById['k_bm_george']! : list.firstWhere((v) => !v.female), tr = trVoices.first;
-    // The natural male is British, so both accents are checked.
+    final en = list.firstWhere((v) => v.female, orElse: () => list.first), enM = natural ? voiceById['k_bm_george']! : list.firstWhere((v) => !v.female, orElse: () => list.first), tr = trVoices.first;
+    // The natural male is British, so both accents are checked. The light
+    // voice (John) has a single speaker: the same voice is checked twice.
     log('## ${natural ? 'Natural voice (Kokoro), ordinary phone' : 'Light voice (Piper), weak phone'}: times x$slow');
 
     final sw = Stopwatch()..start();
@@ -186,7 +187,10 @@ void main() {
       // heard right went as low as 77.5% and words wrong up to 4.0%, with 2-4 bad
       // sentences. Its gates sit just outside that spread; the natural voice
       // varies far less and keeps the strict ones.
-      expect(wordsOk / wordsChecked, greaterThanOrEqualTo(natural ? 0.85 : 0.75), reason: 'single words must be said whole and clearly');
+      // Dec 2026: the light voice is now Piper John (licence-clean). In 7 local
+      // runs it heard 27-32 of 40 single words right (median 32; LJSpeech, tried
+      // first, managed 24-28), so its word gate moved from 0.75 to 0.65.
+      expect(wordsOk / wordsChecked, greaterThanOrEqualTo(natural ? 0.85 : 0.65), reason: 'single words must be said whole and clearly');
       expect(werErrors / werWords, lessThan(natural ? 0.01 : 0.05), reason: 'words must not be skipped or repeated');
       expect(badSentences, lessThanOrEqualTo(natural ? 0 : 4), reason: 'sentences must not lose or gain words');
     }

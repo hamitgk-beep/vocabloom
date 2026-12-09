@@ -21,7 +21,7 @@ void main() {
     final dir = Directory.systemTemp.createTempSync('voice_all');
     final s = Speech.instance..init(dir, UserDb.open(dir));
     await s.downloadAll(url: (pk) => '$base/${pk.id}.zip');
-    expect(asked, ['piper-en-libritts-v1.zip', 'ema-tr-v1.zip', 'kokoro-en-fp32-v1.zip']);
+    expect(asked, ['piper-en-john-v1.zip', 'ema-tr-v1.zip', 'kokoro-en-fp32-v1.zip']);
     expect(voicePacks.every((pk) => s.stateOf(pk) == PackState.failed), isTrue);
 
     await s.deletePack(emaPack);
