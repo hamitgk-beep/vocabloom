@@ -4,10 +4,10 @@
 /// in advance and checked (assets/grammar/lessons.json), so they are always
 /// right. The on-device model only grades the learner's answer against them.
 ///
-/// Learners of Turkish get Turkish grammar instead (assets/grammar/
-/// lessons_tr.json, ids starting with "tr_"): the explanation is in English,
-/// [GrammarExercise.tr] holds the English sentence to translate and
-/// [GrammarExercise.answers] its Turkish versions.
+/// Topics and exercises whose id starts with "tr_" are Turkish grammar (the
+/// former lessons for learners of Turkish, no longer bundled): their
+/// [GrammarExercise.tr] holds an English sentence and [GrammarExercise.answers]
+/// its Turkish versions.
 library;
 
 import 'dart:convert';
@@ -227,14 +227,12 @@ const grammarCategoryAliases = <String, List<String>>{
 
 final _cache = <String, List<GrammarTopic>>{};
 
-/// The bundled lessons for learners of [lang]: English grammar for 'en',
-/// Turkish grammar for 'tr'.
-Future<List<GrammarTopic>> loadGrammarTopics({String lang = 'en'}) async {
-  if (lang != 'tr') lang = 'en';
+/// The bundled English grammar lessons. (The Turkish lessons for learners of
+/// Turkish, lessons_tr.json, are no longer bundled: Storilex is only for
+/// Turkish speakers learning English.)
+Future<List<GrammarTopic>> loadGrammarTopics() async {
+  const lang = 'en';
   if (_cache[lang] case final c?) return c;
-  if (lang == 'tr') {
-    return _cache[lang] = parseGrammarTopics(await rootBundle.loadString('assets/grammar/lessons_tr.json'));
-  }
   final raw = await rootBundle.loadString('assets/grammar/lessons.json');
   String? en;
   try {
@@ -243,11 +241,8 @@ Future<List<GrammarTopic>> loadGrammarTopics({String lang = 'en'}) async {
   return _cache[lang] = parseGrammarTopics(raw, en);
 }
 
-/// The lessons of both languages, for progress pages.
-Future<List<GrammarTopic>> loadAllGrammarTopics() async => [
-  ...await loadGrammarTopics(),
-  ...await loadGrammarTopics(lang: 'tr').catchError((_) => const <GrammarTopic>[]),
-];
+/// The lessons for progress pages.
+Future<List<GrammarTopic>> loadAllGrammarTopics() => loadGrammarTopics();
 
 /// Parses lessons.json; [rawEn] (lessons_en.json) adds the English
 /// explanations, patterns and notes by topic and exercise id.

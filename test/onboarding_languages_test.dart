@@ -1,5 +1,5 @@
-// First launch asks for the native language and the language to learn before
-// the introduction, and saves both (the menus follow the native language).
+// First launch goes straight to the introduction: Storilex is only for
+// Turkish speakers learning English, so there are no languages to pick.
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -23,7 +23,7 @@ void main() {
   });
   tearDown(() => uiEnglish = false);
 
-  testWidgets('languages first, then the introduction', (tester) async {
+  testWidgets('no language step: the introduction comes first', (tester) async {
     uiEnglish = false;
     final d = Directory.systemTemp.createTempSync('vb_onb');
     final u = UserDb.open(d);
@@ -36,32 +36,14 @@ void main() {
     addTearDown(tester.view.reset);
     var done = false;
     await tester.pumpWidget(MaterialApp(theme: buildTheme(Brightness.light), home: OnboardingPage(app: app, onDone: () => done = true)));
-    expect(find.byKey(const ValueKey('onboarding-languages')), findsOneWidget);
-    expect(find.text('Dillerini seç'), findsOneWidget);
-
-    // Learning Turkish makes English the native language and the menus English.
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('onboarding-learn')), matching: find.text('Türkçe')));
-    await tester.pump();
-    expect(app.learnLang, 'tr');
-    expect(app.nativeLang, 'en');
-    expect(uiEnglish, isTrue);
-    expect(find.text('Choose your languages'), findsOneWidget);
-    // And back: Turkish native, learning English.
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('onboarding-native')), matching: find.text('Turkish')));
-    await tester.pump();
-    expect(app.nativeLang, 'tr');
-    expect(app.learnLang, 'en');
-    expect(uiEnglish, isFalse);
-
-    await tester.tap(find.byKey(const ValueKey('onboarding-languages-next')));
-    await tester.pump();
     expect(find.byKey(const ValueKey('onboarding-languages')), findsNothing);
+    expect(find.text('Dillerini seç'), findsNothing);
+    expect(find.text('Sevdiğin kitabı İngilizce oku'), findsOneWidget);
     expect(find.text('Atla'), findsOneWidget);
     await tester.tap(find.text('Atla'));
     expect(done, isTrue);
-    // Saved for the next start.
-    final again = AppState(dict, UserDb.open(d))..localAi = KeyAi(u);
-    expect(again.nativeLang, 'tr');
-    expect(again.learnLang, 'en');
+    expect(app.nativeLang, 'tr');
+    expect(app.learnLang, 'en');
+    expect(uiEnglish, isFalse);
   });
 }

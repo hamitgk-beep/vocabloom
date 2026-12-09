@@ -110,10 +110,8 @@ void main() {
       expect(lib.items.where((it) => it.isBook && it.level == l), isNotEmpty, reason: l);
     }
     expect(lib.items.map((it) => it.id).toSet().length, lib.items.length);
-    // Turkish texts for every level, the easy ones written for the app.
-    for (final l in libraryLevels) {
-      expect(lib.items.where((it) => it.lang == 'tr' && it.level == l), isNotEmpty, reason: 'tr $l');
-    }
+    // English texts only: the app is for Turkish speakers learning English.
+    expect(lib.items.where((it) => it.lang != 'en'), isEmpty);
     for (final it in lib.items) {
       // Only licences that allow use in a free app with ads.
       // (Storilex: stories written for the app.)
@@ -258,35 +256,21 @@ void main() {
     expect(lacksPictures(u, it), isFalse);
   });
 
-  testWidgets('Turkish and English buttons pick the texts listed; the choice is kept', (tester) async {
+  testWidgets('no language buttons: only English texts are listed', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    addTearDown(() => app.user.setSetting('library_lang', null));
     await tester.pumpWidget(shell(FreeLibraryPage(app: app)));
     for (var i = 0; i < 10 && find.byType(ListView).evaluate().isEmpty; i++) {
       await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 50)));
       await tester.pump();
     }
-    final en = lib.items.firstWhere((x) => x.lang == 'en' && !x.isBook);
-    final tr = lib.items.firstWhere((x) => x.lang == 'tr' && !x.isBook);
+    expect(find.byKey(const ValueKey('lib-lang')), findsNothing);
+    expect(find.byKey(const ValueKey('lib-lang-tr')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('lib-level-${'A1'}')));
     await tester.pump();
     final enA1 = lib.items.firstWhere((x) => x.lang == 'en' && x.level == 'A1');
-    final trA1 = lib.items.firstWhere((x) => x.lang == 'tr' && x.level == 'A1');
     expect(find.text(enA1.title), findsOneWidget);
-    expect(find.text(trA1.title), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('lib-lang-tr')));
-    await tester.pump();
-    expect(find.text(trA1.title), findsOneWidget);
-    expect(find.text(enA1.title), findsNothing);
-    expect(app.user.getSetting('library_lang'), 'tr');
-    // Opened again, the page remembers the choice.
-    await tester.pumpWidget(shell(FreeLibraryPage(app: app)));
-    await tester.pump();
-    expect(find.text(trA1.title), findsOneWidget);
-    expect(en.lang != tr.lang, isTrue);
-    await shot(tester, 'free_library_turkish');
     app.user.setSetting('library_level', null);
   });
 }

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import 'data/dict_db.dart';
 import 'data/tr_en_dict.dart';
-import 'tts/speech.dart';
 import 'nlp/construction.dart';
 import 'nlp/context_sense.dart';
 import 'data/review.dart';
@@ -332,47 +331,24 @@ class AppState extends ChangeNotifier {
   late final GrammarMarker grammar;
   Set<String> _cats = {};
 
-  /// Filters switched on in the reader. They are English patterns and
-  /// grammar, so none apply while the learner reads Turkish.
-  Set<String> get enabledCats => learnTurkish ? <String>{} : _cats;
+  /// Filters switched on in the reader (English patterns and grammar).
+  Set<String> get enabledCats => _cats;
   set enabledCats(Set<String> v) => _cats = v;
 
-  /// Turkish -> English dictionary (assets/tr_en.db); null if it could not be opened.
+  /// Turkish -> English dictionary (assets/tr_en.db); null if it could not be
+  /// opened. Storilex is only for Turkish speakers learning English: this is
+  /// used to read the Turkish of example translations (grading review
+  /// answers), never to read Turkish books.
   TrEnDict? trEn;
 
-  /// The language the learner reads and learns: 'en' (English books, the
-  /// meanings in Turkish or English) or 'tr' (Turkish books, English meanings).
-  String learnLang = 'en';
-  bool get learnTurkish => learnLang == 'tr' && trEn != null;
+  /// The language the learner reads and learns. Always English: the reverse
+  /// direction (Turkish books for English speakers) was removed on 2026-12-09.
+  String get learnLang => 'en';
 
-  /// The learner's own language: the meanings follow it. The interface has
-  /// its own setting ([uiEnglish]), so a Turkish speaker can use the app in English.
-  String nativeLang = 'tr';
-
-  /// Sets the native and the learned language together; they are never the same.
-  void setLanguages({String? native, String? learn}) {
-    var n = native ?? nativeLang, l = learn ?? learnLang;
-    if (n == l) {
-      if (native != null) {
-        l = n == 'tr' ? 'en' : 'tr';
-      } else {
-        n = l == 'tr' ? 'en' : 'tr';
-      }
-    }
-    nativeLang = n;
-    learnLang = l;
-    if (l == 'tr') {
-      showEn = true;
-      showTr = false;
-    } else if (!showTr && !showEn || n == 'tr' && !showTr) {
-      showTr = true;
-    }
-    Speech.instance.bookLang = learnTurkish ? 'tr' : 'en';
-    user.lang = learnTurkish ? 'tr' : 'en';
-    _wordsVersion++;
-    _save();
-    notifyListeners();
-  }
+  /// The learner's own language, which the meanings follow. Always Turkish.
+  /// The interface has its own setting ([uiEnglish]), so a Turkish speaker
+  /// can still use the app in English.
+  String get nativeLang => 'tr';
 
   bool showTr = true;
   bool showEn = true;
@@ -453,10 +429,14 @@ class AppState extends ChangeNotifier {
     }
     themeMode = themeFromPrefs(s['theme'], PlatformDispatcher.instance.platformBrightness);
     uiEnglish = s['ui'] == 'en';
-    // Before the app language had its own setting, 'ui' was the native language too.
-    nativeLang = (s['native'] ?? s['ui']) == 'en' ? 'en' : 'tr';
-    learnLang = s['learn'] == 'tr' ? 'tr' : 'en';
-    if (nativeLang == learnLang) learnLang = nativeLang == 'tr' ? 'en' : 'tr';
+    // Learners who had picked Turkish as the learned language (or English as
+    // their native language) move to Turkish > English. Their Turkish books
+    // and words stay in the database, unseen. The meanings had been English
+    // only there, so they go back to showing Turkish too.
+    if (s['learn'] == 'tr' || (s['native'] ?? s['ui']) == 'en') {
+      if (!showTr) showTr = true;
+      _save();
+    }
   }
 
   bool get englishUi => uiEnglish;
@@ -469,12 +449,6 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// First start: one switch sets the app language and the native language.
-  void setUiEnglish(bool v) {
-    uiEnglish = v;
-    setLanguages(native: v ? 'en' : 'tr');
-  }
-
   void setTheme(ThemeMode m) {
     themeMode = m;
     _save();
@@ -484,7 +458,7 @@ class AppState extends ChangeNotifier {
   int get wordsVersion => _wordsVersion;
 
   void _save() =>
-      user.setJson('prefs', {'cats': _cats.toList(), 'tr': showTr, 'en': showEn, 'font': fontSize, 'theme': themeMode.name, 'ui': uiEnglish ? 'en' : 'tr', 'native': nativeLang, 'paper': paper, 'lh': lineHeight, 'tone': tone, 'learn': learnLang});
+      user.setJson('prefs', {'cats': _cats.toList(), 'tr': showTr, 'en': showEn, 'font': fontSize, 'theme': themeMode.name, 'ui': uiEnglish ? 'en' : 'tr', 'paper': paper, 'lh': lineHeight, 'tone': tone});
 
   void toggleCat(String id) {
     enabledCats.contains(id) ? enabledCats.remove(id) : enabledCats.add(id);
@@ -538,13 +512,11 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  final _trLemmas = <String, List<String>>{};
-
   /// Status of a token, looking at all its base-form candidates.
   WordStatus statusOf(Token t) {
     if (user.statuses.isEmpty) return WordStatus.none;
     var st = WordStatus.none;
-    final cands = learnTurkish ? (_trLemmas[t.lower] ??= trEn!.lemmas(t.lower)) : dict.lemmatizer.lemmas(t.lower);
+    final cands = dict.lemmatizer.lemmas(t.lower);
     for (final l in cands) {
       final s = user.statuses[l];
       if (s == WordStatus.learning) return s!;
@@ -563,7 +535,6 @@ class AppState extends ChangeNotifier {
 
   /// Short Turkish meaning used in lists.
   String? shortMeaning(String lemma) {
-    if (learnTurkish) return trEn!.shortMeaning(lemma);
     final info = dict.lookup(lemma);
     if (info.trFreeDict.isNotEmpty) return info.trFreeDict.first;
     for (final s in info.senses) {

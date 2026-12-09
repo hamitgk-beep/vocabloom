@@ -444,7 +444,6 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                 onPressed: () => _scaffold.currentState!.openDrawer(),
               ),
             ],
-            if (!app.learnTurkish)
             IconButton(
               key: const ValueKey('reader-filters'),
               tooltip: wide && filtersOpen ? L('Filtreleri kapat', 'Close filters') : L('Filtreler', 'Filters'),
@@ -638,7 +637,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                         ),
                       ),
                     ),
-                    if (wide && filtersOpen && !app.learnTurkish) ...[
+                    if (wide && filtersOpen) ...[
                       const VerticalDivider(width: 1),
                       SizedBox(
                         width: 320,

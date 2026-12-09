@@ -2,6 +2,12 @@
   "about": "What's new, shown in the app's update banner. Add an entry at the top for every change a user will notice (newest first). The release job stamps each new entry with the build that first ships it; nightly dictionary commits are added on their own. Areas: dictionary, grammar, reader, words, review, ai, voice, app.",
   "entries": [
     {
+      "id": "english-only-2026-12",
+      "area": "app",
+      "tr": "Storilex artık yalnızca İngilizce öğrenen Türkçe konuşanlar için: Ayarlar'daki ana dil ve öğrenilen dil seçimi, ücretsiz kitaplardaki Türkçe bölümü ve Türkçe kitap okuma kaldırıldı. Türkçe öğrenmeyi seçmiş olanlar kendiliğinden İngilizce öğrenmeye geçer; uygulama dili (Türkçe / English) Ayarlar'da duruyor.",
+      "en": "Storilex is now only for Turkish speakers learning English: the native and learned language choice in Settings, the Turkish section of Free books and reading Turkish books were removed. Anyone who had picked Turkish as the language to learn moves to English; the app language (Türkçe / English) stays in Settings."
+    },
+    {
       "id": "light-voice-john",
       "area": "voice",
       "tr": "Hafif İngilizce ses değişti: Anna, Kate, Tom ve Mark yerine artık tek bir ses var, John. Ses paketi de küçüldü (70 MB yerine 59 MB).",
