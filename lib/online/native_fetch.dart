@@ -38,7 +38,7 @@ Future<String> fetchText(String url, {Map<String, String> headers = const {}, Du
     }
   }
   if (!Platform.isWindows) throw FetchException(errors);
-  final tmp = await Directory.systemTemp.createTemp('vocabloom_fetch_');
+  final tmp = await Directory.systemTemp.createTemp('storilex_fetch_');
   try {
     final f = File(p.join(tmp.path, 'body'));
     await _windowsDownload(url, f, headers, timeout, errors);

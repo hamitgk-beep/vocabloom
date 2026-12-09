@@ -30,7 +30,7 @@ void main() {
     final d = DictDb()..db = sqlite3.open('assets/dict.db', mode: OpenMode.readOnly);
     d.load();
     tr = TrEnDict(sqlite3.open('assets/tr_en.db', mode: OpenMode.readOnly));
-    final u = UserDb.open(Directory.systemTemp.createTempSync('vocabloom_trg'));
+    final u = UserDb.open(Directory.systemTemp.createTempSync('storilex_trg'));
     app = AppState(d, u)
       ..localAi = KeyAi(u)
       ..trEn = tr

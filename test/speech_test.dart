@@ -5,11 +5,11 @@ import 'package:kelime_okur/data/user_db.dart';
 import 'package:kelime_okur/tts/speech.dart';
 import 'package:kelime_okur/tts/voices.dart';
 
-/// Downloads the voice packs from VOCABLOOM_VOICE_BASE (a folder URL holding
+/// Downloads the voice packs from STORILEX_VOICE_BASE (a folder URL holding
 /// the zips), unpacks them and synthesizes English and Turkish speech.
 /// Skipped unless the variable is set (the packs are ~450 MB).
 void main() {
-  final base = Platform.environment['VOCABLOOM_VOICE_BASE'];
+  final base = Platform.environment['STORILEX_VOICE_BASE'];
   test('voice packs download + offline synthesis', () async {
     final dir = Directory.systemTemp.createTempSync('voice');
     final s = Speech.instance..init(dir, UserDb.open(dir));
@@ -37,5 +37,5 @@ void main() {
         File(path).deleteSync();
       }
     }
-  }, skip: base == null ? 'set VOCABLOOM_VOICE_BASE' : false, timeout: const Timeout(Duration(minutes: 10)));
+  }, skip: base == null ? 'set STORILEX_VOICE_BASE' : false, timeout: const Timeout(Duration(minutes: 10)));
 }

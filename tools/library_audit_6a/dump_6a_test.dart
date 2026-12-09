@@ -36,7 +36,7 @@ void main() {
   test('dump 6A', () {
     final d = DictDb()..db = sqlite3.open('assets/dict.db', mode: OpenMode.readOnly);
     d.load();
-    final u = UserDb.open(Directory.systemTemp.createTempSync('vocabloom_6a'));
+    final u = UserDb.open(Directory.systemTemp.createTempSync('storilex_6a'));
     final app = AppState(d, u)..localAi = KeyAi(u);
     // AUDIT_6A_WORDS_ONLY: only today's word panel (no reader expressions, no 5N engine), for a quick re-run.
     final wordsOnly = Platform.environment['AUDIT_6A_WORDS_ONLY'] != null;

@@ -13,16 +13,16 @@ import 'package:sherpa_onnx/sherpa_onnx.dart' as so;
 /// Speed and quality gate for the offline voices. CI runs it on an ARM CPU
 /// with the published voice packs, and a release is only made when it passes.
 ///
-/// VOCABLOOM_VOICE_PROFILE picks the phone it stands for:
+/// STORILEX_VOICE_PROFILE picks the phone it stands for:
 /// - `low` (1 thread, times x3): a weak phone, which uses the light voice;
 /// - `mid` (4 threads, times x1.5): an ordinary phone, which uses the natural voice.
-/// VOCABLOOM_VOICE_BASE is the folder URL holding the pack zips, and
-/// VOCABLOOM_ASR_DIR a Whisper model that writes down what the voice said, so
+/// STORILEX_VOICE_BASE is the folder URL holding the pack zips, and
+/// STORILEX_ASR_DIR a Whisper model that writes down what the voice said, so
 /// a skipped, repeated or cut word fails the test.
 void main() {
-  final base = Platform.environment['VOCABLOOM_VOICE_BASE'];
-  final profile = Platform.environment['VOCABLOOM_VOICE_PROFILE'] ?? 'low';
-  final slow = double.tryParse(Platform.environment['VOCABLOOM_SLOW_FACTOR'] ?? '') ?? (profile == 'mid' ? 1.5 : 3);
+  final base = Platform.environment['STORILEX_VOICE_BASE'];
+  final profile = Platform.environment['STORILEX_VOICE_PROFILE'] ?? 'low';
+  final slow = double.tryParse(Platform.environment['STORILEX_SLOW_FACTOR'] ?? '') ?? (profile == 'mid' ? 1.5 : 3);
   final report = StringBuffer();
   void log(String s) {
     report.writeln(s);
@@ -54,7 +54,7 @@ void main() {
       return (t.elapsedMicroseconds / 1e6, p);
     }
 
-    final asrDir = Platform.environment['VOCABLOOM_ASR_DIR'];
+    final asrDir = Platform.environment['STORILEX_ASR_DIR'];
     final asr = asrDir == null ? null : Asr(asrDir);
 
     // 1) A tapped word: time until its audio is ready, and whether it is
@@ -138,7 +138,7 @@ void main() {
 
     // 5) Turkish: sentences and single words, written down by a larger
     // Whisper (the small one hardly knows Turkish).
-    final trDir = Platform.environment['VOCABLOOM_ASR_TR_DIR'];
+    final trDir = Platform.environment['STORILEX_ASR_TR_DIR'];
     var trErrors = 0, trWords = 0, trBad = 0, trOk = 0;
     if (trDir != null) {
       final tasr = Asr(trDir, size: 'small', language: 'tr');
@@ -195,7 +195,7 @@ void main() {
       expect(trBad, lessThanOrEqualTo(1), reason: 'Turkish sentences must not lose or gain words');
       expect(trOk / _turkishWords.length, greaterThanOrEqualTo(0.8), reason: 'single Turkish words must be clear');
     }
-  }, skip: base == null ? 'set VOCABLOOM_VOICE_BASE' : false, timeout: const Timeout(Duration(minutes: 20)));
+  }, skip: base == null ? 'set STORILEX_VOICE_BASE' : false, timeout: const Timeout(Duration(minutes: 20)));
 }
 
 const _bookSentences = [

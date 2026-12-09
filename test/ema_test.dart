@@ -14,7 +14,7 @@ void main() {
     expect(turkishLetters('Hâlâ IŞIK', (c) => vocab.contains(c)), 'hala ışık');
   });
 
-  final dir = Platform.environment['VOCABLOOM_EMA_DIR'];
+  final dir = Platform.environment['STORILEX_EMA_DIR'];
   test('EMA voice makes speech', () {
     final v = EmaVoice.load(dir!, threads: 4, libDir: Platform.environment['SHERPA_ONNX_LIB_DIR']);
     final sw = Stopwatch()..start();
@@ -28,11 +28,11 @@ void main() {
       if (x.abs() > peak) peak = x.abs();
     }
     expect(peak, greaterThan(0.05));
-    final out = Platform.environment['VOCABLOOM_EMA_OUT'];
+    final out = Platform.environment['STORILEX_EMA_OUT'];
     if (out != null) {
-      final sents = (Platform.environment['VOCABLOOM_EMA_TEXTS'] ?? 'Öğrenmek için her gün biraz okumalısın.|Bisiklet.').split('|');
+      final sents = (Platform.environment['STORILEX_EMA_TEXTS'] ?? 'Öğrenmek için her gün biraz okumalısın.|Bisiklet.').split('|');
       for (var i = 0; i < sents.length; i++) {
-        final x = v.generate(sents[i], speed: double.parse(Platform.environment['VOCABLOOM_EMA_SPEED'] ?? '1'));
+        final x = v.generate(sents[i], speed: double.parse(Platform.environment['STORILEX_EMA_SPEED'] ?? '1'));
         final b = BytesBuilder()..add(_wavHeader(x.length, v.sampleRate));
         final d = ByteData(x.length * 2);
         for (var j = 0; j < x.length; j++) {
@@ -43,7 +43,7 @@ void main() {
       }
     }
     v.close();
-  }, skip: dir == null ? 'set VOCABLOOM_EMA_DIR' : false);
+  }, skip: dir == null ? 'set STORILEX_EMA_DIR' : false);
 }
 
 List<int> _wavHeader(int n, int sr) {

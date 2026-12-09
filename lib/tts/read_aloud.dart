@@ -186,7 +186,7 @@ class ReadAloud extends ChangeNotifier {
         _idx = to;
         continue;
       }
-      final clip = p.join(Directory.systemTemp.path, 'vocabloom_read_${pid}_${_clipNo++}.wav');
+      final clip = p.join(Directory.systemTemp.path, 'storilex_read_${pid}_${_clipNo++}.wav');
       List<double> starts;
       try {
         final pauses = [for (final i in idxs) _pauseAfter(i)];

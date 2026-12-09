@@ -21,7 +21,7 @@ class WindowsUpdater {
   /// Downloads and unpacks [url]. [onProgress] gets 0..1 (or null when the
   /// size is unknown). Returns the folder that holds the new files.
   static Future<Directory> prepare(String url, void Function(double? p) onProgress, {int? expectedSize}) async {
-    final tmp = await Directory.systemTemp.createTemp('vocabloom_update_');
+    final tmp = await Directory.systemTemp.createTemp('storilex_update_');
     final zipFile = File(p.join(tmp.path, 'update.zip'));
     await fetchFile(url, zipFile, onProgress: onProgress, expectedSize: expectedSize);
     final out = Directory(p.join(tmp.path, 'new'));
@@ -43,7 +43,7 @@ class WindowsUpdater {
   }
 
   /// Where the install script writes "ok" or "fail ..." for the next start.
-  static String get resultPath => p.join(Directory.systemTemp.path, 'vocabloom-update-result.txt');
+  static String get resultPath => p.join(Directory.systemTemp.path, 'storilex-update-result.txt');
 
   /// Starts the copy script and closes the app.
   static Future<void> installAndRestart(Directory newFiles) async {
@@ -101,7 +101,7 @@ class WindowsUpdater {
     'VB_APP': appDir,
     'VB_EXE': exe,
     'VB_NAME': appName ?? p.basename(exe),
-    'VB_LOG': log ?? p.join(Directory.systemTemp.path, 'vocabloom-update.log'),
+    'VB_LOG': log ?? p.join(Directory.systemTemp.path, 'storilex-update.log'),
     'VB_CLEAN': cleanup,
     'VB_RESULT': result,
     'VB_KILL': '$killAfter',

@@ -91,7 +91,7 @@ AppState openApp() {
   final d = DictDb();
   d.db = sqlite3.open('assets/dict.db', mode: OpenMode.readOnly);
   d.load();
-  final dir = Directory.systemTemp.createTempSync('vocabloom_qa');
+  final dir = Directory.systemTemp.createTempSync('storilex_qa');
   final u = UserDb.open(dir);
   // No AI key, as on a fresh install.
   return AppState(d, u)..localAi = KeyAi(u);

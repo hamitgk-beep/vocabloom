@@ -45,7 +45,7 @@ DictDb _open({bool policy = true}) {
 const _draftOnly = 'glimmerish';
 DictDb? _draftDb;
 DictDb _withDraftOnlyWord() => _draftDb ??= () {
-      final path = '${Directory.systemTemp.createTempSync('vocabloom_draft').path}/dict.db';
+      final path = '${Directory.systemTemp.createTempSync('storilex_draft').path}/dict.db';
       File('assets/dict.db').copySync(path);
       final db = sqlite3.open(path);
       db.execute("INSERT INTO own_word(word, senses, keep_tr, status, reviewed, source) VALUES (?, ?, '[]', 'ai_draft_unreviewed', 0, 'ai_generated')", [

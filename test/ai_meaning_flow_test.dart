@@ -29,7 +29,7 @@ void main() {
   }
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('vocabloom_ai');
+    dir = Directory.systemTemp.createTempSync('storilex_ai');
     app = openApp();
   });
 
