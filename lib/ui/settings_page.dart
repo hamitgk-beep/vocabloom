@@ -17,6 +17,7 @@ import 'update_prompt.dart';
 import '../tts/speech.dart';
 import '../tts/voice_ui.dart';
 import 'key_guide.dart';
+import 'reader_guide.dart';
 import 'reading_sheet.dart';
 import 'theme.dart';
 
@@ -134,6 +135,19 @@ class SettingsPage extends StatelessWidget {
                 title: L('Yapay zekâ servisi', 'AI service'),
                 subtitle: provider == null ? L('Bağlı değil · kendi anahtarınla çalışır', 'Not connected · works with your own key') : L('${provider.name} bağlı', '${provider.name} connected'),
                 onTap: () => _push(context, AiServicePage(app: app)),
+              ),
+              SettingsNavTile(
+                key: const ValueKey('settings-reader-guide'),
+                icon: Icons.tips_and_updates_outlined,
+                color: const Color(0xFF7C3AED),
+                title: L('Okuma rehberi', 'Reading guide'),
+                subtitle: L('Kitaptaki kısa tanıtımı tekrar izle', 'Watch the short guide in the book again'),
+                onTap: () {
+                  resetReaderGuide(app.user);
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(L('Bir kitap açtığında rehber yeniden çıkacak.', 'The guide will show again when you open a book.')),
+                  ));
+                },
               ),
               Builder(builder: (context) {
                 final n = app.user.senseFeedbackCount();
