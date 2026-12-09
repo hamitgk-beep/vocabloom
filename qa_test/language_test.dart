@@ -579,7 +579,7 @@ void main() {
     final d = DictDb();
     d.db = sqlite3.open('assets/dict.db', mode: OpenMode.readOnly);
     d.load();
-    final u = UserDb.open(Directory.systemTemp.createTempSync('vocabloom_lang'));
+    final u = UserDb.open(Directory.systemTemp.createTempSync('storilex_lang'));
     app = AppState(d, u);
     fakeAi = _FakeAi();
     app.localAi = fakeAi;

@@ -15,9 +15,13 @@ class VoicePack {
 /// In tests it read 0 of 483 words wrong and sounds the most human.
 const kokoroPack = VoicePack('kokoro-en-fp32-v1', 330, 'en', 'kokoro');
 
-/// English, light: Piper trained on LibriTTS-R (CC BY 4.0). About 15x faster,
-/// used on phones too slow for Kokoro, and while Kokoro is still downloading.
-const lightPack = VoicePack('piper-en-libritts-v1', 70, 'en', 'piper');
+/// English, light: Piper John (LibriVox public-domain recordings, fine-tuned
+/// from Kristin, which was trained from scratch on LibriVox; MIT). Much faster
+/// than Kokoro, used on phones too slow for it and while Kokoro is still
+/// downloading. It replaced the LibriTTS-R voices in December 2026: those were
+/// fine-tuned from the Lessac voice (research only). LJSpeech was tried first
+/// and was hard to understand on single words.
+const lightPack = VoicePack('piper-en-john-v1', 59, 'en', 'piper');
 
 /// The English voices are downloaded together, the small pack first.
 const englishPack = kokoroPack;
@@ -66,13 +70,9 @@ const voices = <Voice>[
   Voice('k_bm_lewis', 27, 'Lewis', female: false, pack: kokoroPack, accent: 'gb'),
 ];
 
-/// Light English voices (LibriTTS-R speaker ids, picked by pitch and by how
-/// often Whisper heard single words right).
+/// The light English voice: John has a single (male) speaker.
 const lightVoices = <Voice>[
-  Voice('l_f1', 513, 'Anna', female: true, pack: lightPack),
-  Voice('l_f2', 702, 'Kate', female: true, pack: lightPack),
-  Voice('l_m1', 720, 'Tom', female: false, pack: lightPack),
-  Voice('l_m2', 522, 'Mark', female: false, pack: lightPack),
+  Voice('l_john', 0, 'John', female: false, pack: lightPack),
 ];
 
 /// Turkish voices, the natural one first.

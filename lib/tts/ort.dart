@@ -63,7 +63,7 @@ class Ort {
   late final _P _mem;
 
   Ort._(this._api) {
-    final logId = 'vocabloom'.toNativeUtf8();
+    final logId = 'storilex'.toNativeUtf8();
     try {
       _env = _out((p) => _createEnv(3, logId, p)); // ORT_LOGGING_LEVEL_ERROR
     } finally {

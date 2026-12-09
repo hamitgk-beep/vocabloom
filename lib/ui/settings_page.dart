@@ -1,15 +1,17 @@
 import 'dart:convert';
-import '../ads/ads.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../ads/ads.dart';
 import '../app_state.dart';
 import '../l10n.dart';
 import '../mt/offline_mt.dart';
 import 'offline_mt_page.dart';
 import '../online/ai_service.dart';
+import '../online/distribution.dart';
 import '../online/update_check.dart';
 import 'update_prompt.dart';
 import '../tts/speech.dart';
@@ -162,12 +164,47 @@ class SettingsPage extends StatelessWidget {
                 subtitle: L('Verilerin yalnızca bu cihazda', 'Your data stays on this device'),
                 onTap: () => _push(context, const LicensesPage()),
               ),
+              SettingsNavTile(
+                key: const ValueKey('settings-privacy-policy'),
+                icon: Icons.policy_outlined,
+                color: const Color(0xFF475569),
+                title: L('Gizlilik politikası', 'Privacy policy'),
+                subtitle: 'storilex.github.io/privacy',
+                onTap: () => _openLink(context, Uri.parse(privacyPolicyUrl)),
+              ),
+              SettingsNavTile(
+                key: const ValueKey('settings-contact'),
+                icon: Icons.mail_outline_rounded,
+                color: Brand.gold,
+                title: L('Bize yaz', 'Contact us'),
+                subtitle: supportEmail,
+                onTap: () => _openLink(context, Uri(scheme: 'mailto', path: supportEmail, query: 'subject=Storilex')),
+              ),
+              if (rateAppUri() case final rate?)
+                SettingsNavTile(
+                  key: const ValueKey('settings-rate'),
+                  icon: Icons.star_outline_rounded,
+                  color: Brand.gold,
+                  title: L('Uygulamayı değerlendir', 'Rate the app'),
+                  subtitle: L('Yorumun Storilex\'i geliştirmemize yardım eder', 'Your review helps us improve Storilex'),
+                  onTap: () => _openLink(context, rate),
+                ),
             ]),
           ]),
         );
       },
     );
   }
+}
+
+/// Opens a web page, the mail app or a store page; says so when nothing can open it.
+Future<void> _openLink(BuildContext context, Uri uri) async {
+  final m = ScaffoldMessenger.of(context);
+  var ok = false;
+  try {
+    ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {}
+  if (!ok) m.showSnackBar(SnackBar(content: Text(L('Açılamadı: $uri', 'Could not open: $uri'))));
 }
 
 /// Saves the "wrong meaning" reports as a TSV file (or copies them when the
@@ -182,7 +219,7 @@ Future<void> _exportSenseFeedback(BuildContext context, AppState app) async {
   try {
     final saved = await FilePicker.saveFile(
       dialogTitle: L('Anlam bildirimlerini kaydet', 'Save the meaning reports'),
-      fileName: 'vocabloom-anlam-bildirimleri.tsv',
+      fileName: 'storilex-anlam-bildirimleri.tsv',
       bytes: Uint8List.fromList(utf8.encode(text)),
       mimeType: 'text/tab-separated-values',
     );
@@ -453,8 +490,10 @@ class AboutPage extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(L('© 2026 Hamit Gök. Tüm hakları saklıdır.', '© 2026 Hamit Gök. All rights reserved.'), style: theme.textTheme.bodySmall),
-        const SizedBox(height: 14),
-        const CheckUpdateButton(),
+        if (selfUpdates) ...[
+          const SizedBox(height: 14),
+          const CheckUpdateButton(),
+        ],
       ]),
     ]);
   }
@@ -534,7 +573,7 @@ class LicensesPage extends StatelessWidget {
       SectionLabel(L('Yazı tipleri ve sesler', 'Fonts and voices')),
       Panel(children: [
         item(L('Yazı tipleri: Inter ve Literata (SIL Open Font License 1.1)', 'Fonts: Inter and Literata (SIL Open Font License 1.1)')),
-        item(L('Sesler: Kokoro-82M (Apache 2.0), Piper LibriTTS-R (CC BY 4.0), EMA Lightning Türkçe (Apache 2.0), ONNX Runtime (MIT), sherpa-onnx (Apache 2.0), eSpeak NG (GPL-3.0)', 'Voices: Kokoro-82M (Apache 2.0), Piper LibriTTS-R (CC BY 4.0), EMA Lightning Turkish (Apache 2.0), ONNX Runtime (MIT), sherpa-onnx (Apache 2.0), eSpeak NG (GPL-3.0)')),
+        item(L('Sesler: Kokoro-82M (Apache 2.0), Piper John (LibriVox kayıtları kamu malı; model MIT), EMA Lightning Türkçe (Apache 2.0), ONNX Runtime (MIT), sherpa-onnx (Apache 2.0), eSpeak NG (GPL-3.0)', 'Voices: Kokoro-82M (Apache 2.0), Piper John (LibriVox recordings public domain; model MIT), EMA Lightning Turkish (Apache 2.0), ONNX Runtime (MIT), sherpa-onnx (Apache 2.0), eSpeak NG (GPL-3.0)')),
       ]),
       SectionLabel(L('Yazılım', 'Software')),
       Panel(children: [

@@ -8,6 +8,12 @@
       "en": "Storilex is now only for Turkish speakers learning English: the native and learned language choice in Settings, the Turkish section of Free books and reading Turkish books were removed. Anyone who had picked Turkish as the language to learn moves to English; the app language (Türkçe / English) stays in Settings."
     },
     {
+      "id": "light-voice-john",
+      "area": "voice",
+      "tr": "Hafif İngilizce ses değişti: Anna, Kate, Tom ve Mark yerine artık tek bir ses var, John. Ses paketi de küçüldü (70 MB yerine 59 MB).",
+      "en": "The light English voice changed: instead of Anna, Kate, Tom and Mark there is now one voice, John. The voice pack is smaller too (59 MB instead of 70 MB)."
+    },
+    {
       "id": "missing-turkish-2026-12",
       "area": "dictionary",
       "tr": "Türkçesi olmayan 4.889 kelime anlamına Türkçe karşılık eklendi; örneğin \"whoosh\", \"grouchy\" ve \"restroom\" artık boş çıkmıyor.",

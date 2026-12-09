@@ -51,7 +51,7 @@ void main() {
     d.load();
     on = SenseEngine(d);
     off = SenseEngine(d, overlap: OverlapRules.none);
-    final u = UserDb.open(Directory.systemTemp.createTempSync('vocabloom_5l'));
+    final u = UserDb.open(Directory.systemTemp.createTempSync('storilex_5l'));
     app = AppState(d, u)..localAi = KeyAi(u);
     app.enabledCats.addAll(categories.map((c) => c.id));
   });

@@ -10,7 +10,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 SOURCE = ROOT / "tools/own_dict/gap/missing_words.json"
-OUT = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "vocabloom_dictionary_pilot"
+OUT = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "storilex_dictionary_pilot"
 SYSTEM = (
     "Write ORIGINAL English-Turkish learner dictionary meanings for English book readers. "
     "Do not copy Turkish definitions from any dictionary. Include important distinct meanings, "

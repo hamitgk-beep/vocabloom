@@ -6,9 +6,9 @@ import 'package:kelime_okur/tts/speech.dart';
 import 'package:kelime_okur/tts/voices.dart';
 
 /// Windows fallback downloader (curl.exe or PowerShell, chosen by
-/// VOCABLOOM_OS_DOWNLOAD) installs a real pack. Windows only.
+/// STORILEX_OS_DOWNLOAD) installs a real pack. Windows only.
 void main() {
-  final mode = Platform.environment['VOCABLOOM_OS_DOWNLOAD'];
+  final mode = Platform.environment['STORILEX_OS_DOWNLOAD'];
   test('voice pack through Windows\' own downloader ($mode)', () async {
     final dir = Directory.systemTemp.createTempSync('osdl Gök ');
     final s = Speech.instance..init(dir, UserDb.open(dir));
@@ -18,5 +18,5 @@ void main() {
     // ignore: avoid_print
     print(log);
     expect(log, contains('downloaded with'));
-  }, skip: mode == null || !Platform.isWindows ? 'Windows with VOCABLOOM_OS_DOWNLOAD only' : false, timeout: const Timeout(Duration(minutes: 5)));
+  }, skip: mode == null || !Platform.isWindows ? 'Windows with STORILEX_OS_DOWNLOAD only' : false, timeout: const Timeout(Duration(minutes: 5)));
 }

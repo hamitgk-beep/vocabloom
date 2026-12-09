@@ -20,6 +20,7 @@ import 'ui/dictionary_page.dart';
 import 'ui/free_library_page.dart';
 import 'ui/journey_page.dart';
 import 'ui/library_page.dart';
+import 'online/distribution.dart';
 import 'online/meaning_report.dart';
 import 'online/update_check.dart';
 import 'online/windows_updater.dart';
@@ -27,6 +28,7 @@ import 'online/rename_migration.dart';
 import 'ui/other_pages.dart';
 import 'ui/settings_page.dart';
 import 'ui/update_prompt.dart';
+import 'ui/offline_mt_page.dart' show offerOfflineMt;
 import 'ui/onboarding.dart';
 import 'ui/reader_page.dart';
 import 'ui/roots_page.dart';
@@ -68,7 +70,8 @@ class _KelimeOkurAppState extends State<KelimeOkurApp> {
       var dir = override != null ? Directory(override) : await getApplicationSupportDirectory();
       // Windows names the data folder after the product: books and words
       // from the VocaBloom days move to the Storilex folder.
-      if (override == null && Platform.isWindows) {
+      // Store installs start in their own folder: nothing to move.
+      if (override == null && Platform.isWindows && selfUpdates) {
         dir = RenameMigration.dataFolder(dir);
         unawaited(RenameMigration.moveShortcuts());
       }
@@ -219,6 +222,11 @@ class _HomePageState extends State<HomePage> {
     // Ad consent (EEA / UK) and the ad SDK: phones and tablets only.
     Ads.start();
     Future.delayed(const Duration(seconds: 4), _checkUpdate);
+    // Windows: offer the free translation model once, so book sentences
+    // show their Turkish in the panels without a tap.
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) offerOfflineMt(context, widget.app);
+    });
     // Apps left open for days still hear about a new release.
     _updateTimer = Timer.periodic(const Duration(hours: 6), (_) => _checkUpdate());
   }
@@ -232,6 +240,8 @@ class _HomePageState extends State<HomePage> {
   bool _installChecked = false;
 
   Future<void> _checkUpdate() async {
+    // Store builds are updated by the store.
+    if (!selfUpdates) return;
     if (!_installChecked && Platform.isWindows) {
       _installChecked = true;
       final failed = WindowsUpdater.takeFailedResult();

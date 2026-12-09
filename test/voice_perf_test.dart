@@ -13,16 +13,16 @@ import 'package:sherpa_onnx/sherpa_onnx.dart' as so;
 /// Speed and quality gate for the offline voices. CI runs it on an ARM CPU
 /// with the published voice packs, and a release is only made when it passes.
 ///
-/// VOCABLOOM_VOICE_PROFILE picks the phone it stands for:
+/// STORILEX_VOICE_PROFILE picks the phone it stands for:
 /// - `low` (1 thread, times x3): a weak phone, which uses the light voice;
 /// - `mid` (4 threads, times x1.5): an ordinary phone, which uses the natural voice.
-/// VOCABLOOM_VOICE_BASE is the folder URL holding the pack zips, and
-/// VOCABLOOM_ASR_DIR a Whisper model that writes down what the voice said, so
+/// STORILEX_VOICE_BASE is the folder URL holding the pack zips, and
+/// STORILEX_ASR_DIR a Whisper model that writes down what the voice said, so
 /// a skipped, repeated or cut word fails the test.
 void main() {
-  final base = Platform.environment['VOCABLOOM_VOICE_BASE'];
-  final profile = Platform.environment['VOCABLOOM_VOICE_PROFILE'] ?? 'low';
-  final slow = double.tryParse(Platform.environment['VOCABLOOM_SLOW_FACTOR'] ?? '') ?? (profile == 'mid' ? 1.5 : 3);
+  final base = Platform.environment['STORILEX_VOICE_BASE'];
+  final profile = Platform.environment['STORILEX_VOICE_PROFILE'] ?? 'low';
+  final slow = double.tryParse(Platform.environment['STORILEX_SLOW_FACTOR'] ?? '') ?? (profile == 'mid' ? 1.5 : 3);
   final report = StringBuffer();
   void log(String s) {
     report.writeln(s);
@@ -40,8 +40,9 @@ void main() {
     final natural = profile == 'mid';
     s.quality = natural ? 'natural' : 'light';
     final list = natural ? voices : lightVoices;
-    final en = list.firstWhere((v) => v.female), enM = natural ? voiceById['k_bm_george']! : list.firstWhere((v) => !v.female), tr = trVoices.first;
-    // The natural male is British, so both accents are checked.
+    final en = list.firstWhere((v) => v.female, orElse: () => list.first), enM = natural ? voiceById['k_bm_george']! : list.firstWhere((v) => !v.female, orElse: () => list.first), tr = trVoices.first;
+    // The natural male is British, so both accents are checked. The light
+    // voice (John) has a single speaker: the same voice is checked twice.
     log('## ${natural ? 'Natural voice (Kokoro), ordinary phone' : 'Light voice (Piper), weak phone'}: times x$slow');
 
     final sw = Stopwatch()..start();
@@ -54,7 +55,7 @@ void main() {
       return (t.elapsedMicroseconds / 1e6, p);
     }
 
-    final asrDir = Platform.environment['VOCABLOOM_ASR_DIR'];
+    final asrDir = Platform.environment['STORILEX_ASR_DIR'];
     final asr = asrDir == null ? null : Asr(asrDir);
 
     // 1) A tapped word: time until its audio is ready, and whether it is
@@ -138,7 +139,7 @@ void main() {
 
     // 5) Turkish: sentences and single words, written down by a larger
     // Whisper (the small one hardly knows Turkish).
-    final trDir = Platform.environment['VOCABLOOM_ASR_TR_DIR'];
+    final trDir = Platform.environment['STORILEX_ASR_TR_DIR'];
     var trErrors = 0, trWords = 0, trBad = 0, trOk = 0;
     if (trDir != null) {
       final tasr = Asr(trDir, size: 'small', language: 'tr');
@@ -186,7 +187,10 @@ void main() {
       // heard right went as low as 77.5% and words wrong up to 4.0%, with 2-4 bad
       // sentences. Its gates sit just outside that spread; the natural voice
       // varies far less and keeps the strict ones.
-      expect(wordsOk / wordsChecked, greaterThanOrEqualTo(natural ? 0.85 : 0.75), reason: 'single words must be said whole and clearly');
+      // Dec 2026: the light voice is now Piper John (licence-clean). In 7 local
+      // runs it heard 27-32 of 40 single words right (median 32; LJSpeech, tried
+      // first, managed 24-28), so its word gate moved from 0.75 to 0.65.
+      expect(wordsOk / wordsChecked, greaterThanOrEqualTo(natural ? 0.85 : 0.65), reason: 'single words must be said whole and clearly');
       expect(werErrors / werWords, lessThan(natural ? 0.01 : 0.05), reason: 'words must not be skipped or repeated');
       expect(badSentences, lessThanOrEqualTo(natural ? 0 : 4), reason: 'sentences must not lose or gain words');
     }
@@ -195,7 +199,7 @@ void main() {
       expect(trBad, lessThanOrEqualTo(1), reason: 'Turkish sentences must not lose or gain words');
       expect(trOk / _turkishWords.length, greaterThanOrEqualTo(0.8), reason: 'single Turkish words must be clear');
     }
-  }, skip: base == null ? 'set VOCABLOOM_VOICE_BASE' : false, timeout: const Timeout(Duration(minutes: 20)));
+  }, skip: base == null ? 'set STORILEX_VOICE_BASE' : false, timeout: const Timeout(Duration(minutes: 20)));
 }
 
 const _bookSentences = [

@@ -164,7 +164,7 @@ class FreeLibrary {
     if (it.isBook && debugBookText != null) {
       md = await debugBookText!(it);
     } else if (it.isBook) {
-      final tmp = await Directory.systemTemp.createTemp('vocabloom_lib_');
+      final tmp = await Directory.systemTemp.createTemp('storilex_lib_');
       try {
         final f = File(p.join(tmp.path, '${it.id}.md.gz'));
         await fetchFile(it.url, f, onProgress: (x) => onProgress?.call(x == null ? null : x * textShare), expectedSize: it.size);
@@ -189,7 +189,7 @@ class FreeLibrary {
   static Future<Map<String, List<int>>> _pictures(List<String> addresses, void Function(double done) onProgress) async {
     final out = <String, List<int>>{};
     if (addresses.isEmpty) return out;
-    final tmp = await Directory.systemTemp.createTemp('vocabloom_pics_');
+    final tmp = await Directory.systemTemp.createTemp('storilex_pics_');
     var next = 0, done = 0;
     Future<void> worker() async {
       while (next < addresses.length) {

@@ -75,7 +75,7 @@ void main() {
     final d = DictDb();
     d.db = sqlite3.open(Platform.environment['QA_DICT'] ?? 'assets/dict.db', mode: OpenMode.readOnly);
     d.load();
-    final u = UserDb.open(Directory.systemTemp.createTempSync('vocabloom_review'));
+    final u = UserDb.open(Directory.systemTemp.createTempSync('storilex_review'));
     app = AppState(d, u);
     app.localAi = KeyAi(u);
     u.insertBook(ImportedBook(uuid, null, 'pdf', [
