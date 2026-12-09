@@ -16,6 +16,7 @@ import 'pages.dart';
 import 'paragraph_view.dart';
 import 'phrase_choice.dart';
 import 'sentence_sheet.dart';
+import 'reader_guide.dart';
 import 'reading_sheet.dart';
 import 'theme.dart';
 import '../l10n.dart';
@@ -39,6 +40,31 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
   /// The filter panel beside the book on wide screens: opened and closed with
   /// the filter button, closed until the learner opens it (kept across visits).
   late bool filtersOpen = widget.app.user.getSetting('reader_filters_open') == '1';
+
+  /// The short first-book guide (ReaderGuide), until it is finished or skipped.
+  late bool guideOpen = ReaderGuide.nextStep(widget.app.user, filters: true) != null;
+
+  /// The page with the guide over its top right corner, below the toolbar.
+  Widget _withGuide(Widget page) {
+    if (!guideOpen) return page;
+    return Stack(
+      children: [
+        page,
+        Positioned(
+          top: 8,
+          left: 12,
+          right: 12,
+          child: Align(
+            alignment: Alignment.topRight,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: ReaderGuide(user: app.user, filters: true, onClose: () => setState(() => guideOpen = false)),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
   void _toggleFilters(bool wide) {
     if (!wide) {
@@ -547,7 +573,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
         ),
         bottomNavigationBar: reader.active ? ReadAloudBar(reader: reader) : null,
         endDrawer: wide ? null : Drawer(width: 340, child: SafeArea(child: filters)),
-        body: CallbackShortcuts(
+        body: _withGuide(CallbackShortcuts(
           bindings: {
             const SingleActivator(LogicalKeyboardKey.arrowRight): () => _turn(1),
             const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _turn(-1),
@@ -649,7 +675,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
               ),
             ),
           ),
-        ),
+        )),
       ),
     );
   }
