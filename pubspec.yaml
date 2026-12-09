@@ -181,15 +181,15 @@ flutter_native_splash:
 # Microsoft Store package (MSIX), built by build.yml (job "windows"):
 #   flutter build windows --dart-define=DISTRIBUTION=msstore ...
 #   dart run msix:create --store --build-windows false
-# identity_name, publisher and publisher_display_name below are placeholders:
-# the real values are in Partner Center > the app > Product identity. CI takes
-# them from the repository variables MSSTORE_IDENTITY_NAME, MSSTORE_PUBLISHER
-# and MSSTORE_PUBLISHER_NAME when they are set.
+# identity_name, publisher and publisher_display_name are the app's Product
+# identity in Partner Center (Storilex > Product identity). The repository
+# variables MSSTORE_IDENTITY_NAME, MSSTORE_PUBLISHER and MSSTORE_PUBLISHER_NAME
+# override them when set.
 msix_config:
   display_name: Storilex
   publisher_display_name: Storilex
   identity_name: Storilex.Storilex
-  publisher: CN=00000000-0000-0000-0000-000000000000
+  publisher: CN=B77CFF85-BD8F-4B53-B5C1-7E1B8A7BDCCE
   msix_version: 1.0.0.0
   logo_path: assets/brand/icon.png
   languages: tr-tr, en-us
