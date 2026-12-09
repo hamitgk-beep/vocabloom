@@ -14,7 +14,7 @@ const bool selfUpdates = distribution == 'direct';
 
 /// Store ids for "Rate the app", given at build time once the stores assign
 /// them. Empty: the row is hidden.
-const msStoreProductId = String.fromEnvironment('MS_STORE_PRODUCT_ID');
+const msStoreProductId = String.fromEnvironment('MS_STORE_PRODUCT_ID', defaultValue: '9MTGBFCS66H3');
 const appStoreId = String.fromEnvironment('APP_STORE_ID');
 const playPackage = 'com.hamit.kelime_okur';
 

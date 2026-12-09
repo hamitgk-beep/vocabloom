@@ -67,7 +67,7 @@ jobs:
           PUBLISHER: ${{ vars.MSSTORE_PUBLISHER }}
           PUBLISHER_NAME: ${{ vars.MSSTORE_PUBLISHER_NAME }}
         run: |
-          flutter build windows --release --build-name=${{ needs.test.outputs.version }} --build-number=${{ github.run_number }} --dart-define=BUILD_NUMBER=${{ github.run_number }} --dart-define=APP_VERSION=${{ needs.test.outputs.version }} --dart-define=DISTRIBUTION=msstore --dart-define=MS_STORE_PRODUCT_ID=${{ vars.MSSTORE_PRODUCT_ID }}
+          flutter build windows --release --build-name=${{ needs.test.outputs.version }} --build-number=${{ github.run_number }} --dart-define=BUILD_NUMBER=${{ github.run_number }} --dart-define=APP_VERSION=${{ needs.test.outputs.version }} --dart-define=DISTRIBUTION=msstore
           args=(--store --build-windows false --version "1.${{ github.run_number }}.0.0" --output-path build/msix)
           [ -n "$ID_NAME" ] && args+=(--identity-name "$ID_NAME")
           [ -n "$PUBLISHER" ] && args+=(--publisher "$PUBLISHER")
