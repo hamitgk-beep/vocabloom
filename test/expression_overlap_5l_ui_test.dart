@@ -69,7 +69,7 @@ void main() {
   setUpAll(() {
     final d = DictDb()..db = sqlite3.open('assets/dict.db', mode: OpenMode.readOnly);
     d.load();
-    final u = UserDb.open(Directory.systemTemp.createTempSync('vocabloom_5l_ui'));
+    final u = UserDb.open(Directory.systemTemp.createTempSync('storilex_5l_ui'));
     app = AppState(d, u)..localAi = KeyAi(u);
   });
   tearDown(() => uiEnglish = false);

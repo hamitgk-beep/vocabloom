@@ -19,7 +19,7 @@ void main() {
     final d = DictDb();
     d.db = sqlite3.open('assets/dict.db', mode: OpenMode.readOnly);
     d.load();
-    final u = UserDb.open(Directory.systemTemp.createTempSync('vocabloom_cat'));
+    final u = UserDb.open(Directory.systemTemp.createTempSync('storilex_cat'));
     app = AppState(d, u)..localAi = KeyAi(u);
   });
 

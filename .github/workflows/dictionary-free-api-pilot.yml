@@ -48,5 +48,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dictionary-drafts-${{ github.event_name == 'push' && 'gemini' || inputs.provider }}-${{ github.run_id }}
-          path: ${{ runner.temp }}/vocabloom_dictionary_pilot/
+          path: ${{ runner.temp }}/storilex_dictionary_pilot/
           if-no-files-found: warn

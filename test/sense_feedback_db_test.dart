@@ -10,7 +10,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('vocabloom_fb'));
+  setUp(() => dir = Directory.systemTemp.createTempSync('storilex_fb'));
   tearDown(() => dir.deleteSync(recursive: true));
 
   int addReport(UserDb u, {String word = 'know', String sentence = 'I know her very well.'}) => u.addSenseFeedback(

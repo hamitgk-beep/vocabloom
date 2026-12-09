@@ -34,9 +34,9 @@ jobs:
       - name: Weak phone (1 thread, light voice)
         run: |
           lib=$(find ~/.pub-cache/hosted/pub.dev -path '*sherpa_onnx_linux-*/linux/aarch64' -type d | head -1)
-          SHERPA_ONNX_LIB_DIR=$lib LD_LIBRARY_PATH=$lib VOCABLOOM_TTS_THREADS=1 VOCABLOOM_VOICE_PROFILE=low \
-          VOCABLOOM_ASR_DIR=$RUNNER_TEMP/asr/sherpa-onnx-whisper-base \
-          VOCABLOOM_VOICE_BASE=https://github.com/${{ github.repository }}/releases/download/voice-models \
+          SHERPA_ONNX_LIB_DIR=$lib LD_LIBRARY_PATH=$lib STORILEX_TTS_THREADS=1 STORILEX_VOICE_PROFILE=low \
+          STORILEX_ASR_DIR=$RUNNER_TEMP/asr/sherpa-onnx-whisper-base \
+          STORILEX_VOICE_BASE=https://github.com/${{ github.repository }}/releases/download/voice-models \
           flutter test test/voice_perf_test.dart || st=$?
           cat voice-perf-report.txt >> report.txt || true
           exit ${st:-0}
@@ -44,10 +44,10 @@ jobs:
         if: always()
         run: |
           lib=$(find ~/.pub-cache/hosted/pub.dev -path '*sherpa_onnx_linux-*/linux/aarch64' -type d | head -1)
-          SHERPA_ONNX_LIB_DIR=$lib LD_LIBRARY_PATH=$lib VOCABLOOM_TTS_THREADS=4 VOCABLOOM_VOICE_PROFILE=mid \
-          VOCABLOOM_ASR_DIR=$RUNNER_TEMP/asr/sherpa-onnx-whisper-base \
-          VOCABLOOM_ASR_TR_DIR=$RUNNER_TEMP/asr/sherpa-onnx-whisper-small \
-          VOCABLOOM_VOICE_BASE=https://github.com/${{ github.repository }}/releases/download/voice-models \
+          SHERPA_ONNX_LIB_DIR=$lib LD_LIBRARY_PATH=$lib STORILEX_TTS_THREADS=4 STORILEX_VOICE_PROFILE=mid \
+          STORILEX_ASR_DIR=$RUNNER_TEMP/asr/sherpa-onnx-whisper-base \
+          STORILEX_ASR_TR_DIR=$RUNNER_TEMP/asr/sherpa-onnx-whisper-small \
+          STORILEX_VOICE_BASE=https://github.com/${{ github.repository }}/releases/download/voice-models \
           flutter test test/voice_perf_test.dart || st=$?
           cat voice-perf-report.txt >> report.txt || true
           exit ${st:-0}

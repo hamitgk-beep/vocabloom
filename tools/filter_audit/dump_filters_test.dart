@@ -43,7 +43,7 @@ void main() {
   test('dump reader filter highlights', () async {
     final d = DictDb()..db = sqlite3.open('assets/dict.db', mode: OpenMode.readOnly);
     d.load();
-    final u = UserDb.open(Directory.systemTemp.createTempSync('vocabloom_filters'));
+    final u = UserDb.open(Directory.systemTemp.createTempSync('storilex_filters'));
     final app = AppState(d, u)..localAi = KeyAi(u);
     app.senses.verified = VerifiedReadings.fromBytes(File(VerifiedReadings.asset).readAsBytesSync());
     app.enabledCats = allCategories.map((c) => c.id).toSet();

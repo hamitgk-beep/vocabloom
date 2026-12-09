@@ -19,7 +19,7 @@ void main() {
   test('demo 5N', () {
     final d = DictDb()..db = sqlite3.open('assets/dict.db', mode: OpenMode.readOnly);
     d.load();
-    final u = UserDb.open(Directory.systemTemp.createTempSync('vocabloom_5n'));
+    final u = UserDb.open(Directory.systemTemp.createTempSync('storilex_5n'));
     final app = AppState(d, u)..localAi = KeyAi(u);
     final model = Platform.environment['NLP_5N_MODEL'];
     final cls = model == null ? null : CrossEncoder.fromBytes(File(model).readAsBytesSync());

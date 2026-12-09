@@ -195,7 +195,7 @@ class Speech extends ChangeNotifier with WidgetsBindingObserver {
     try {
       await voiceDir.create(recursive: true);
       final src = url ?? pk.url;
-      final forced = Platform.environment['VOCABLOOM_OS_DOWNLOAD'];
+      final forced = Platform.environment['STORILEX_OS_DOWNLOAD'];
       try {
         if (forced != null) throw const SocketException('forced OS download');
         await _fetchDart(pk, src, zip);
@@ -285,7 +285,7 @@ class Speech extends ChangeNotifier with WidgetsBindingObserver {
           '-NoProfile', '-NonInteractive', '-Command',
           "\$ProgressPreference='SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; "
               "[Net.WebRequest]::DefaultWebProxy.Credentials=[Net.CredentialCache]::DefaultCredentials; "
-              r"Invoke-WebRequest -UseBasicParsing -Uri $env:VOCABLOOM_URL -OutFile $env:VOCABLOOM_OUT",
+              r"Invoke-WebRequest -UseBasicParsing -Uri $env:STORILEX_URL -OutFile $env:STORILEX_OUT",
         ]),
     ];
     final errors = ['$first'];
@@ -296,7 +296,7 @@ class Speech extends ChangeNotifier with WidgetsBindingObserver {
         // line, so curl writes into its working folder by a plain name and
         // PowerShell reads the path from the environment.
         final proc = _procs[pk.id] = await Process.start(exe, args,
-            workingDirectory: zip.parent.path, environment: {'VOCABLOOM_URL': url, 'VOCABLOOM_OUT': zip.path});
+            workingDirectory: zip.parent.path, environment: {'STORILEX_URL': url, 'STORILEX_OUT': zip.path});
         final err = StringBuffer();
         proc.stderr.transform(const SystemEncoding().decoder).listen(err.write);
         proc.stdout.drain<void>();
@@ -410,8 +410,8 @@ class Speech extends ChangeNotifier with WidgetsBindingObserver {
         _pump();
       }
     });
-    // VOCABLOOM_TTS_THREADS lets tests act like a phone with few fast cores.
-    final threads = int.tryParse(Platform.environment['VOCABLOOM_TTS_THREADS'] ?? '') ?? max(1, min(4, Platform.numberOfProcessors - 1));
+    // STORILEX_TTS_THREADS lets tests act like a phone with few fast cores.
+    final threads = int.tryParse(Platform.environment['STORILEX_TTS_THREADS'] ?? '') ?? max(1, min(4, Platform.numberOfProcessors - 1));
     _isolate = await Isolate.spawn(_workerMain, [inbox.sendPort, threads]);
     final port = await c.future;
     _starting = null;
@@ -438,7 +438,7 @@ class Speech extends ChangeNotifier with WidgetsBindingObserver {
     final vo = v ?? voice;
     if (!isReady(vo.pack)) throw StateError('voice pack ${vo.pack.id} not downloaded');
     final id = _nextId++;
-    final out = p.join(Directory.systemTemp.path, 'vocabloom_tts_${pid}_$id.wav');
+    final out = p.join(Directory.systemTemp.path, 'storilex_tts_${pid}_$id.wav');
     final c = Completer<String>();
     _waiting[id] = c;
     final dir = packDir(vo.pack).path;

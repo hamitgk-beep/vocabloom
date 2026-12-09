@@ -45,12 +45,13 @@ android {
 
     // A fixed release key (from CI secrets) lets new versions install over old
     // ones and keep the user's books. Without it, debug keys are used.
-    val ksFile = System.getenv("VOCABLOOM_KEYSTORE")?.let { file(it) }
-    val ksPass = System.getenv("VOCABLOOM_KEY_PASSWORD")
+    val ksFile = System.getenv("STORILEX_KEYSTORE")?.let { file(it) }
+    val ksPass = System.getenv("STORILEX_KEY_PASSWORD")
     if (ksFile != null && ksFile.exists() && ksPass != null) {
         signingConfigs.create("release") {
             storeFile = ksFile
             storePassword = ksPass
+            // The alias inside the existing signing key: it cannot change without a new key.
             keyAlias = "vocabloom"
             keyPassword = ksPass
         }

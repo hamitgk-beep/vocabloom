@@ -57,6 +57,27 @@ jobs:
         with:
           name: Storilex-Windows
           path: build/windows/x64/runner/Release
+      # Microsoft Store package: the same app built with DISTRIBUTION=msstore
+      # (no self-update, the Store updates it). Not part of the GitHub release;
+      # upload the .msix in Partner Center. Store versions must end in .0.
+      - name: Store build (MSIX)
+        shell: bash
+        env:
+          ID_NAME: ${{ vars.MSSTORE_IDENTITY_NAME }}
+          PUBLISHER: ${{ vars.MSSTORE_PUBLISHER }}
+          PUBLISHER_NAME: ${{ vars.MSSTORE_PUBLISHER_NAME }}
+        run: |
+          flutter build windows --release --build-name=${{ needs.test.outputs.version }} --build-number=${{ github.run_number }} --dart-define=BUILD_NUMBER=${{ github.run_number }} --dart-define=APP_VERSION=${{ needs.test.outputs.version }} --dart-define=DISTRIBUTION=msstore --dart-define=MS_STORE_PRODUCT_ID=${{ vars.MSSTORE_PRODUCT_ID }}
+          args=(--store --build-windows false --version "1.${{ github.run_number }}.0.0" --output-path build/msix)
+          [ -n "$ID_NAME" ] && args+=(--identity-name "$ID_NAME")
+          [ -n "$PUBLISHER" ] && args+=(--publisher "$PUBLISHER")
+          [ -n "$PUBLISHER_NAME" ] && args+=(--publisher-display-name "$PUBLISHER_NAME")
+          dart run msix:create "${args[@]}"
+          ls -l build/msix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Storilex-Windows-Store
+          path: build/msix/*.msix
 
   android:
     needs: test
@@ -74,19 +95,19 @@ jobs:
         run: |
           if [ -n "$KS" ]; then
             # Spaces or line breaks picked up while copying are removed.
-            printf '%s' "$KS" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/vocabloom.jks"
+            printf '%s' "$KS" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/storilex.jks"
             PW=$(printf '%s' "$PW" | tr -d '[:space:]')
             # If the whole README was pasted, keep only what follows the last colon.
             PW=${PW##*:}
             echo "::add-mask::$PW"
-            echo "Keystore size: $(stat -c %s "$RUNNER_TEMP/vocabloom.jks") bytes (expected 2131), sha256 starts $(sha256sum "$RUNNER_TEMP/vocabloom.jks" | cut -c1-16) (expected 7feb829e563cea1b)"
-            if ! keytool -list -keystore "$RUNNER_TEMP/vocabloom.jks" -storepass "$PW" >/dev/null 2>&1; then
+            echo "Keystore size: $(stat -c %s "$RUNNER_TEMP/storilex.jks") bytes (expected 2131), sha256 starts $(sha256sum "$RUNNER_TEMP/storilex.jks" | cut -c1-16) (expected 7feb829e563cea1b)"
+            if ! keytool -list -keystore "$RUNNER_TEMP/storilex.jks" -storepass "$PW" >/dev/null 2>&1; then
               echo "Password length: ${#PW} (expected 32)"
               echo "::error::The signing key could not be opened. Check that ANDROID_KEYSTORE_B64 holds the whole text file and ANDROID_KEY_PASSWORD holds only the password."
               exit 1
             fi
-            echo "VOCABLOOM_KEYSTORE=$RUNNER_TEMP/vocabloom.jks" >> "$GITHUB_ENV"
-            echo "VOCABLOOM_KEY_PASSWORD=$PW" >> "$GITHUB_ENV"
+            echo "STORILEX_KEYSTORE=$RUNNER_TEMP/storilex.jks" >> "$GITHUB_ENV"
+            echo "STORILEX_KEY_PASSWORD=$PW" >> "$GITHUB_ENV"
           else
             echo "::warning::ANDROID_KEYSTORE_B64 secret is not set; the APK is signed with a temporary debug key."
           fi

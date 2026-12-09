@@ -68,6 +68,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
   flutter_native_splash: ^2.4.8
+  msix: ^3.18.0
 flutter:
   assets:
     - assets/dict.db
@@ -176,3 +177,22 @@ flutter_native_splash:
     icon_background_color: "#2A1E14"
     icon_background_color_dark: "#2A1E14"
   web: false
+
+# Microsoft Store package (MSIX), built by build.yml (job "windows"):
+#   flutter build windows --dart-define=DISTRIBUTION=msstore ...
+#   dart run msix:create --store --build-windows false
+# identity_name, publisher and publisher_display_name below are placeholders:
+# the real values are in Partner Center > the app > Product identity. CI takes
+# them from the repository variables MSSTORE_IDENTITY_NAME, MSSTORE_PUBLISHER
+# and MSSTORE_PUBLISHER_NAME when they are set.
+msix_config:
+  display_name: Storilex
+  publisher_display_name: Storilex
+  identity_name: Storilex.Storilex
+  publisher: CN=00000000-0000-0000-0000-000000000000
+  msix_version: 1.0.0.0
+  logo_path: assets/brand/icon.png
+  languages: tr-tr, en-us
+  capabilities: internetClient
+  store: true
+  output_name: Storilex-Windows-Store

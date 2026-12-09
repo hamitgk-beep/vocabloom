@@ -37,7 +37,7 @@ void main() {
   setUpAll(() {
     d = DictDb()..db = sqlite3.open('assets/dict.db', mode: OpenMode.readOnly);
     d.load();
-    final u = UserDb.open(Directory.systemTemp.createTempSync('vocabloom_5m'));
+    final u = UserDb.open(Directory.systemTemp.createTempSync('storilex_5m'));
     app = AppState(d, u)..localAi = KeyAi(u);
     app.enabledCats.addAll(categories.map((c) => c.id));
   });
