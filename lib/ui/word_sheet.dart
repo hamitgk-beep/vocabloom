@@ -24,7 +24,6 @@ import '../mt/offline_mt.dart';
 import 'paragraph_view.dart';
 import 'meaning_parts.dart';
 import 'theme.dart';
-import 'tr_word_sheet.dart';
 import 'roots_page.dart';
 import '../tts/speech.dart';
 import '../tts/voice_ui.dart';
@@ -85,9 +84,6 @@ bool plausibleTranslation(String en, String tr) {
 Future<void> showWordSheet(BuildContext context, AppState app, String surface, {WordContext? ctx, String? lemma}) {
   panelApp = app;
   app.stats.logLookup('word', lemma ?? surface);
-  if (app.learnTurkish) {
-    return showPanel(context, (c, sc) => TrWordPanel(app: app, surface: surface, ctx: ctx, lemma: lemma, scroll: sc), short: true);
-  }
   return showPanel(context, (c, sc) => WordPanel(app: app, surface: surface, ctx: ctx, lemma: lemma, scroll: sc), short: true);
 }
 
@@ -672,7 +668,7 @@ class _WordPanelState extends State<WordPanel> {
     }
 
     // ---------------- the word's Latin / Greek root, when the root list has it
-    if (!app.learnTurkish) children.add(WordRootCard(key: ValueKey('root-$lemma'), app: app, lemma: lemma));
+    children.add(WordRootCard(key: ValueKey('root-$lemma'), app: app, lemma: lemma));
 
     // ---------------- word family, opened on request
     children.add(

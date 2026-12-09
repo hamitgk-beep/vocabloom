@@ -79,36 +79,14 @@ class SettingsPage extends StatelessWidget {
                 onChanged: app.setAppLanguage,
               ),
               SettingsDropdownTile<String>(
-                key: const ValueKey('setting-native'),
-                icon: Icons.person_outline_rounded,
-                color: const Color(0xFF2563EB),
-                title: L('Ana dil', 'Native language'),
-                subtitle: L('Kelime anlamları bu dilde', 'Word meanings are given in it'),
-                value: app.nativeLang,
-                items: {'tr': L('Türkçe', 'Turkish'), 'en': L('İngilizce', 'English')},
-                onChanged: (v) => app.setLanguages(native: v),
+                icon: Icons.translate_rounded,
+                color: const Color(0xFF0E9F6E),
+                title: L('Anlam dili', 'Meaning language'),
+                subtitle: L('Kelime panelinde', 'In the word panel'),
+                value: meaning,
+                items: {'tr': L('Türkçe', 'Turkish'), 'en': L('İngilizce', 'English'), 'both': L('İkisi birden', 'Both')},
+                onChanged: (v) => app.setLang(tr: v != 'en', en: v != 'tr'),
               ),
-              if (app.trEn != null)
-                SettingsDropdownTile<String>(
-                  key: const ValueKey('setting-learn'),
-                  icon: Icons.school_outlined,
-                  color: const Color(0xFFDB2777),
-                  title: L('Öğrenilen dil', 'Learning language'),
-                  subtitle: L('Okuduğun kitapların dili', 'The language of your books'),
-                  value: app.learnLang,
-                  items: {'en': L('İngilizce', 'English'), 'tr': L('Türkçe', 'Turkish')},
-                  onChanged: (v) => app.setLanguages(learn: v),
-                ),
-              if (!app.learnTurkish)
-                SettingsDropdownTile<String>(
-                  icon: Icons.translate_rounded,
-                  color: const Color(0xFF0E9F6E),
-                  title: L('Anlam dili', 'Meaning language'),
-                  subtitle: L('Kelime panelinde', 'In the word panel'),
-                  value: meaning,
-                  items: {'tr': L('Türkçe', 'Turkish'), 'en': L('İngilizce', 'English'), 'both': L('İkisi birden', 'Both')},
-                  onChanged: (v) => app.setLang(tr: v != 'en', en: v != 'tr'),
-                ),
             ]),
             SettingsGroup(title: L('Öğrenme', 'Learning'), children: [
               ListenableBuilder(
@@ -215,11 +193,10 @@ Future<void> _exportSenseFeedback(BuildContext context, AppState app) async {
   }
 }
 
-/// Book text for the reading preview, in the language being learned (it is
-/// book content, so it does not follow the interface language).
+/// Book text for the reading preview, in English (it is book content, so it
+/// does not follow the interface language).
 const readingPreviewText = {
   'en': 'Every evening, as soon as the sun went down, old Martin climbed the narrow stairs of the lighthouse. He had been doing this for forty years.',
-  'tr': 'Her akşam, güneş batar batmaz yaşlı Martin deniz fenerinin dar merdivenlerini tırmanırdı. Kırk yıldır bunu yapıyordu.',
 };
 
 /// A few lines of a book as the reader will show them: the page colour,
@@ -232,7 +209,7 @@ class _ReadingPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = readerTheme(app, Theme.of(context));
     final paper = pageColor(app, Theme.of(context));
-    final text = readingPreviewText[app.learnTurkish ? 'tr' : 'en']!;
+    final text = readingPreviewText['en']!;
     return Container(
       key: const ValueKey('reading-preview'),
       width: double.infinity,

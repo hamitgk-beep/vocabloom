@@ -1,6 +1,6 @@
-// The free library never spins forever: one broken or missing file leaves
-// the other language's texts in place, and when nothing can be read the
-// page says so and offers to try again.
+// The free library never spins forever: a broken story file leaves the
+// books in place, and when nothing can be read the page says so and offers
+// to try again. Only the English texts are bundled.
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -29,8 +29,6 @@ class FakeBundle extends CachingAssetBundle {
 }
 
 const en = ('assets/library/catalog.json', 'assets/library/stories.json.gz');
-const tr = ('assets/library/catalog_tr.json', 'assets/library/stories_tr.json.gz');
-const trBooks = 'assets/library/catalog_tr_books.json';
 
 Future<FreeLibrary> loadWith(FakeBundle b) {
   FreeLibrary.debugReset();
@@ -45,30 +43,18 @@ void main() {
     FreeLibrary.debugReset();
   });
 
-  test('both languages load', () async {
+  test('the English texts load, and nothing else', () async {
     final lib = await loadWith(FakeBundle());
     expect(lib.problems, isEmpty);
     expect(lib.items.where((it) => it.lang == 'en'), isNotEmpty);
-    expect(lib.items.where((it) => it.lang == 'tr'), isNotEmpty);
+    expect(lib.items.where((it) => it.lang != 'en'), isEmpty);
   });
 
-  test('a missing or broken Turkish file keeps the English texts, and the other way round', () async {
-    var lib = await loadWith(FakeBundle(missing: {tr.$1}));
-    expect(lib.items.where((it) => it.lang == 'en'), isNotEmpty);
-    // The Turkish books have a list of their own.
-    expect(lib.items.where((it) => it.lang == 'tr' && !it.isBook), isEmpty);
-    expect(lib.items.where((it) => it.lang == 'tr' && it.isBook), isNotEmpty);
-    expect(lib.problems.single, contains('catalog_tr.json'));
-
-    lib = await loadWith(FakeBundle(broken: {en.$1}));
-    expect(lib.items.where((it) => it.lang == 'tr'), isNotEmpty);
-    expect(lib.items.where((it) => it.lang == 'en'), isEmpty);
-
-    // Without the story texts only the books (downloaded on demand) stay.
-    lib = await loadWith(FakeBundle(broken: {en.$2}));
-    expect(lib.items.where((it) => it.lang == 'en' && !it.isBook), isEmpty);
-    expect(lib.items.where((it) => it.lang == 'en' && it.isBook), isNotEmpty);
-    expect(lib.items.where((it) => it.lang == 'tr'), isNotEmpty);
+  test('without the story texts only the books (downloaded on demand) stay', () async {
+    final lib = await loadWith(FakeBundle(broken: {en.$2}));
+    expect(lib.items.where((it) => !it.isBook), isEmpty);
+    expect(lib.items.where((it) => it.isBook), isNotEmpty);
+    expect(lib.problems.single, contains('stories.json.gz'));
   });
 
   testWidgets('when nothing can be read the page says so and tries again', (tester) async {
@@ -78,7 +64,7 @@ void main() {
     final u = UserDb.open(Directory.systemTemp.createTempSync('vb_libload'));
     final app = AppState(d, u)..localAi = KeyAi(u);
     FreeLibrary.debugReset();
-    FreeLibrary.debugBundle = FakeBundle(missing: {en.$1, tr.$1, trBooks});
+    FreeLibrary.debugBundle = FakeBundle(missing: {en.$1});
 
     await tester.pumpWidget(MaterialApp(home: FreeLibraryPage(app: app)));
     await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 200)));

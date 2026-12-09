@@ -70,13 +70,8 @@ class _GrammarPageState extends State<GrammarPage> {
     setState(() => level = v);
   }
 
-  /// The learned language the shown lessons are for.
-  String? _lang;
-
-  // Learners of Turkish get Turkish grammar, not the English lessons.
   void _load() {
-    final lang = _lang = widget.app.learnLang;
-    loadGrammarTopics(lang: lang).then((t) => mounted && _lang == lang ? setState(() => topics = t) : null);
+    loadGrammarTopics().then((t) => mounted ? setState(() => topics = t) : null);
   }
 
   @override
@@ -96,7 +91,6 @@ class _GrammarPageState extends State<GrammarPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_lang != widget.app.learnLang) _load();
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final ts = topics;
@@ -130,15 +124,10 @@ class _GrammarPageState extends State<GrammarPage> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            widget.app.learnLang == 'tr'
-                                ? L(
-                                    'Türkçe dilbilgisi: her konuda kısa bir anlatım, yapı kalıpları ve örnekler var. Sonra İngilizce cümleleri Türkçeye çevirirsin; doğru mu, hemen görürsün.',
-                                    'Turkish grammar: each topic has a short explanation, patterns and examples. Then you translate English sentences into Turkish and see at once whether they are right.',
-                                  )
-                                : L(
-                                    'Her konuda kısa bir Türkçe anlatım, yapı kalıpları ve örnekler var. Sonra Türkçe cümleleri İngilizceye çevirirsin; doğru mu, nasıl daha doğal söylenir, hemen görürsün.',
-                                    'Each topic has a short explanation, patterns and examples. Then you translate Turkish sentences into English and see at once whether they are right and how to say them more naturally.',
-                                  ),
+                            L(
+                              'Her konuda kısa bir Türkçe anlatım, yapı kalıpları ve örnekler var. Sonra Türkçe cümleleri İngilizceye çevirirsin; doğru mu, nasıl daha doğal söylenir, hemen görürsün.',
+                              'Each topic has a short explanation, patterns and examples. Then you translate Turkish sentences into English and see at once whether they are right and how to say them more naturally.',
+                            ),
                             style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9), height: 1.45),
                           ),
                           const SizedBox(height: 14),

@@ -222,7 +222,7 @@ class _WordList extends StatelessWidget {
     return Card(
       child: InkWell(
         onTap: () {
-          final isPhrase = w.lemma.contains(' ') && !app.learnTurkish;
+          final isPhrase = w.lemma.contains(' ');
           if (isPhrase) {
             final e = app.dict.exprs.where((e) => e.phrase == w.lemma).firstOrNull;
             if (e != null) {
@@ -242,7 +242,7 @@ class _WordList extends StatelessWidget {
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(
                       child: Text(displayPhrase(w.lemma),
-                          style: (app.learnTurkish ? trStyle : enStyle)(theme, theme.textTheme.titleMedium).copyWith(fontWeight: FontWeight.w700)),
+                          style: enStyle(theme, theme.textTheme.titleMedium).copyWith(fontWeight: FontWeight.w700)),
                     ),
                     if (learning && due != null)
                       Padding(
@@ -253,7 +253,7 @@ class _WordList extends StatelessWidget {
                   if (meaning != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: Text(meaning, maxLines: 2, overflow: TextOverflow.ellipsis, style: (app.learnTurkish ? enStyle : trStyle)(theme, theme.textTheme.bodyMedium)),
+                      child: Text(meaning, maxLines: 2, overflow: TextOverflow.ellipsis, style: trStyle(theme, theme.textTheme.bodyMedium)),
                     ),
                   if (w.context != null)
                     Container(

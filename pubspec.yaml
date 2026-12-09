@@ -78,12 +78,8 @@ flutter:
     - assets/grammar/lessons.json
     - assets/roots/roots.json
     - assets/grammar/lessons_en.json
-    - assets/grammar/lessons_tr.json
     - assets/library/catalog.json
     - assets/library/stories.json.gz
-    - assets/library/catalog_tr.json
-    - assets/library/stories_tr.json.gz
-    - assets/library/catalog_tr_books.json
     - assets/library/verified_6a.json.gz
 
   fonts:

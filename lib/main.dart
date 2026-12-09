@@ -79,8 +79,6 @@ class _KelimeOkurAppState extends State<KelimeOkurApp> {
       a.trEn = await TrEnDict.open(dir);
       // Task 6A: checked readings of the bundled stories (null when missing: the reader works as before).
       a.senses.verified = await VerifiedReadings.load();
-      Speech.instance.bookLang = a.learnTurkish ? 'tr' : 'en';
-      user.lang = a.learnTurkish ? 'tr' : 'en';
       a.localAi = KeyAi(user);
       Speech.instance.init(dir, user);
       // Offline translation (Windows, Android): only finds a model the learner

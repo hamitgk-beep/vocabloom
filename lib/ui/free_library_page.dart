@@ -27,17 +27,6 @@ class _FreeLibraryPageState extends State<FreeLibraryPage> {
   String? level;
   String kind = 'all'; // all, story, book
 
-  /// Which texts are listed: 'tr' or 'en'. Starts at the language being
-  /// learned; the learner can look at the other one too.
-  late String textLang = switch (widget.app.user.getSetting('library_lang')) {
-    final v? when v == 'tr' || v == 'en' => v,
-    _ => widget.app.user.lang,
-  };
-
-  void _setTextLang(String v) {
-    widget.app.user.setSetting('library_lang', v);
-    setState(() => textLang = v);
-  }
   String query = '';
   final Map<String, double?> busy = {};
 
@@ -85,35 +74,8 @@ class _FreeLibraryPageState extends State<FreeLibraryPage> {
     widget.app.user.setSetting('library_level', l);
   }
 
-  /// A text in the other language is read with that language's dictionary:
-  /// the learner switches the language they learn first.
-  Future<bool> _switchLanguageFor(LibraryItem it) async {
-    final app = widget.app;
-    if (it.lang == app.user.lang) return true;
-    if (it.lang == 'tr' && app.trEn == null) return true;
-    final name = it.lang == 'tr' ? L('Türkçe', 'Turkish') : L('İngilizce', 'English');
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(L('Bu metin $name', 'This text is in $name')),
-        content: Text(L(
-          'Kelimeleri doğru sözlükle göstermek için öğrendiğin dil $name olarak değişecek. Ayarlar\'dan istediğin zaman geri alabilirsin.',
-          'To show its words with the right dictionary, the language you learn will change to $name. You can change it back in Settings at any time.',
-        )),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(L('Vazgeç', 'Cancel'))),
-          FilledButton(key: const ValueKey('lib-switch-lang'), onPressed: () => Navigator.pop(c, true), child: Text(L('Değiştir ve aç', 'Change and open'))),
-        ],
-      ),
-    );
-    if (ok != true) return false;
-    app.setLanguages(learn: it.lang);
-    return true;
-  }
-
   Future<void> _open(LibraryItem it) async {
     if (busy.containsKey(it.id)) return;
-    if (!await _switchLanguageFor(it) || !mounted) return;
     final m = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
     setState(() => busy[it.id] = null);
@@ -233,9 +195,8 @@ class _FreeLibraryPageState extends State<FreeLibraryPage> {
     final l = lib;
     final have = widget.app.user.booksBySource();
     final q = query.trim().toLowerCase();
-    // Texts in the language picked above (at first the one being learned).
-    final lang = textLang;
-    final tr = lang == 'tr';
+    // English texts only: Storilex is for learners of English.
+    const lang = 'en';
     final hasBooks = l?.items.any((it) => it.lang == lang && it.isBook) ?? false;
     final shown = l == null
         ? <LibraryItem>[]
@@ -258,26 +219,12 @@ class _FreeLibraryPageState extends State<FreeLibraryPage> {
               padding: EdgeInsets.fromLTRB(pad, 4, pad, 40),
               children: [
                 Text(
-                  tr
-                      ? L('Ücretsiz Türkçe metinler: başlangıç için yazılmış kısa öyküler, Nasreddin Hoca fıkraları ve Ömer Seyfettin gibi yazarların telifsiz öyküleri. Seviyeni seç, dokun ve oku.',
-                          'Free Turkish texts: short stories written for beginners, Nasreddin Hoca anecdotes and public-domain stories by classic Turkish writers. Pick your level, tap and read.')
-                      : L('Telifsiz kısa hikâyeler ve klasik kitaplar. Seviyeni seç, dokun ve oku. Hikâyeler uygulamanın içinde; kitaplar ilk açılışta indirilir.',
-                          'Free short stories and classic books. Pick your level, tap and read. Stories come with the app; books are downloaded the first time you open them.'),
+                  L('Telifsiz kısa hikâyeler ve klasik kitaplar. Seviyeni seç, dokun ve oku. Hikâyeler uygulamanın içinde; kitaplar ilk açılışta indirilir.',
+                      'Free short stories and classic books. Pick your level, tap and read. Stories come with the app; books are downloaded the first time you open them.'),
                   style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant, height: 1.45),
                 ),
                 const AdSlot(margin: EdgeInsets.only(top: 14)),
                 const SizedBox(height: 14),
-                SegmentedButton<String>(
-                  key: const ValueKey('lib-lang'),
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(value: 'tr', label: Text(L('Türkçe', 'Turkish'), key: const ValueKey('lib-lang-tr'))),
-                    ButtonSegment(value: 'en', label: Text(L('İngilizce', 'English'), key: const ValueKey('lib-lang-en'))),
-                  ],
-                  selected: {textLang},
-                  onSelectionChanged: (s) => _setTextLang(s.first),
-                ),
-                const SizedBox(height: 12),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(children: [
@@ -302,7 +249,7 @@ class _FreeLibraryPageState extends State<FreeLibraryPage> {
                 if (level != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
-                    child: Text('${level!} · ${_levelName(level!)}: ${_levelNote(level!, tr)}',
+                    child: Text('${level!} · ${_levelName(level!)}: ${_levelNote(level!)}',
                         style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.4)),
                   ),
                 const SizedBox(height: 12),
@@ -358,11 +305,8 @@ class _FreeLibraryPageState extends State<FreeLibraryPage> {
                 ],
                 const SizedBox(height: 20),
                 Text(
-                  tr
-                      ? L('Metinler: Vikikaynak (tr.wikisource.org) ve Project Gutenberg\'deki kamu malı eserler. Seviye, kelimelerin ne kadar yaygın olduğuna ve cümle uzunluğuna göre tahmin edildi.',
-                          'Texts: public-domain works from Wikisource (tr.wikisource.org) and Project Gutenberg. The level is estimated from how common the words are and how long the sentences are.')
-                      : L('Hikâyeler: Pratham Books / StoryWeaver (CC BY 4.0), yalnız metin. Kitaplar: Project Gutenberg\'deki kamu malı eserler.',
-                          'Stories: Pratham Books / StoryWeaver (CC BY 4.0), text only. Books: public-domain works from Project Gutenberg.'),
+                  L('Hikâyeler: Pratham Books / StoryWeaver (CC BY 4.0), yalnız metin. Kitaplar: Project Gutenberg\'deki kamu malı eserler.',
+                      'Stories: Pratham Books / StoryWeaver (CC BY 4.0), text only. Books: public-domain works from Project Gutenberg.'),
                   style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.4),
                 ),
               ],
@@ -389,19 +333,12 @@ String _levelName(String l) => switch (l) {
       _ => L('İleri', 'Advanced'),
     };
 
-String _levelNote(String l, [bool tr = false]) => tr ? _levelNoteTr(l) : switch (l) {
+String _levelNote(String l) => switch (l) {
       'A1' => L('çok kısa cümleler, en sık kelimeler.', 'very short sentences, the most common words.'),
       'A2' => L('kısa hikâyeler, günlük kelimeler.', 'short stories, everyday words.'),
       'B1' => L('daha uzun hikâyeler ve kolay klasikler.', 'longer stories and easy classics.'),
       'B2' => L('klasik romanlar ve öyküler.', 'classic novels and stories.'),
       _ => L('eski üsluplu, uzun ve zengin dilli romanlar.', 'long novels in older, richer English.'),
-    };
-
-String _levelNoteTr(String l) => switch (l) {
-      'A1' || 'A2' => L('kısa, sade metinler; günlük kelimeler.', 'short, plain texts; everyday words.'),
-      'B1' => L('kısa öyküler, sık kelimeler.', 'short stories, common words.'),
-      'B2' => L('öyküler; yer yer eski kelimeler.', 'stories with some older words.'),
-      _ => L('eski üsluplu, Osmanlıca kelimeli metinler.', 'texts in an older style, with Ottoman words.'),
     };
 
 class _Group extends StatelessWidget {
