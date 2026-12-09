@@ -164,7 +164,7 @@ def slides(lang):
              sub={'tr': 'Çevrimdışı çeviri, zamanlar, yapılar ve cümledeki kalıplar bir arada.',
                   'en': 'Offline translation, tenses, structures and expressions together.'},
              zoom=(24, 70, 490, 330), k=1.0, at=(640, 660)),
-        dict(src='08_free_books', zoom=(760, 160, 1330, 700), k=0.8, at=(640, 560), eyebrow={'tr': 'Ücretsiz kitaplar', 'en': 'Free books'},
+        dict(src='08_free_books', zoom=(760, 110, 1392, 680), k=0.75, at=(640, 560), eyebrow={'tr': 'Ücretsiz kitaplar', 'en': 'Free books'},
              title={'tr': "100'den fazla ücretsiz kitapla başla", 'en': 'Start with 100+ free books'},
              sub={'tr': 'Resimli çocuk kitaplarından klasik romanlara, A1’den C1’e seviyene uygun.',
                   'en': 'From picture books to classic novels, sorted by level from A1 to C1.'}),
