@@ -28,6 +28,7 @@ import 'online/rename_migration.dart';
 import 'ui/other_pages.dart';
 import 'ui/settings_page.dart';
 import 'ui/update_prompt.dart';
+import 'ui/offline_mt_page.dart' show offerOfflineMt;
 import 'ui/onboarding.dart';
 import 'ui/reader_page.dart';
 import 'ui/roots_page.dart';
@@ -223,6 +224,11 @@ class _HomePageState extends State<HomePage> {
     // Ad consent (EEA / UK) and the ad SDK: phones and tablets only.
     Ads.start();
     Future.delayed(const Duration(seconds: 4), _checkUpdate);
+    // Windows: offer the free translation model once, so book sentences
+    // show their Turkish in the panels without a tap.
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) offerOfflineMt(context, widget.app);
+    });
     // Apps left open for days still hear about a new release.
     _updateTimer = Timer.periodic(const Duration(hours: 6), (_) => _checkUpdate());
   }

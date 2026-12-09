@@ -1,39 +1,35 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../ai/device_translate.dart';
 import '../ai/local_ai.dart' show formatBytes;
 import '../app_state.dart';
 import '../l10n.dart';
 import '../mt/offline_mt.dart';
 
-/// Settings > Offline translation (Windows, Android): the learner chooses to download
-/// the OPUS-MT model after seeing its size and license, can cancel the
-/// download, turn the feature off and delete the model.
-class OfflineMtPage extends StatelessWidget {
-  final AppState app;
-  final OfflineMt mt;
-  OfflineMtPage({super.key, required this.app, OfflineMt? mt}) : mt = mt ?? OfflineMt.instance;
+const _offeredKey = 'offline_mt_offered';
 
-  MtModelSpec get _spec => mt.spec;
-
-  Future<void> _askDownload(BuildContext context) async {
-    final ok = await showDialog<bool>(
+/// The size, license and limits of the model, then Download or Cancel. With
+/// [intro] (the first-run offer) a line first says what it is for.
+Future<bool?> askOfflineMtDownload(BuildContext context, MtModelSpec spec, {String? intro}) => showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
         key: const ValueKey('offline-mt-consent'),
         title: Text(L('Çeviri modeli indirilsin mi?', 'Download the translation model?')),
         content: SingleChildScrollView(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(L('Boyut: ${formatBytes(_spec.totalBytes)} (bir kez indirilir, cihazında kalır).',
-                'Size: ${formatBytes(_spec.totalBytes)} (downloaded once, stays on your device).')),
-            if (Platform.isAndroid) ...[
+            if (intro != null) ...[Text(intro), const SizedBox(height: 8)],
+            Text(L('Boyut: ${formatBytes(spec.totalBytes)} (bir kez indirilir, cihazında kalır).',
+                'Size: ${formatBytes(spec.totalBytes)} (downloaded once, stays on your device).')),
+            if (!kIsWeb && Platform.isAndroid) ...[
               const SizedBox(height: 8),
               Text(L('Büyük bir dosyadır: Wi-Fi ile indirmen önerilir.', 'It is a large file: downloading over Wi-Fi is recommended.')),
             ],
             const SizedBox(height: 8),
-            Text(L('Lisans: ${_spec.license}. Kaynak: ${_spec.attribution}.', 'License: ${_spec.license}. Credit: ${_spec.attribution}.')),
+            Text(L('Lisans: ${spec.license}. Kaynak: ${spec.attribution}.', 'License: ${spec.license}. Credit: ${spec.attribution}.')),
             const SizedBox(height: 8),
             Text(L('Ücretsizdir ve indirildikten sonra internet gerekmez. Hiçbir ücretli servis kullanılmaz.',
                 'It is free and needs no internet once downloaded. No paid service is used.')),
@@ -48,7 +44,54 @@ class OfflineMtPage extends StatelessWidget {
         ],
       ),
     );
-    if (ok != true) return;
+
+/// Whether the first-run offer is due: on Windows (phones translate with
+/// the phone's own model), once, when the model is not there and the
+/// learner has not turned the feature on or off before.
+bool offlineMtOfferDue(AppState app, OfflineMt mt) =>
+    OfflineMt.platformSupported &&
+    !DeviceTranslate.supported &&
+    !mt.installed &&
+    mt.state.status != OfflineMtStatus.downloading &&
+    app.user.getSetting(_offeredKey) == null &&
+    app.user.getSetting('offline_mt') == null;
+
+/// Offers the model once, so sentences in the word and sentence panels get
+/// their Turkish without a tap. Declining is remembered; Settings > Offline
+/// translation still has the download. The download runs in the background.
+Future<void> offerOfflineMt(BuildContext context, AppState app, {OfflineMt? mt, MtFetch? fetch}) async {
+  mt ??= OfflineMt.instance;
+  if (!offlineMtOfferDue(app, mt)) return;
+  app.user.setSetting(_offeredKey, '1');
+  final ok = await askOfflineMtDownload(
+    context,
+    mt.spec,
+    intro: L('Kitaptaki cümlelerin Türkçesi, kelime ve cümle panellerinde otomatik görünsün mü? Bunun için ücretsiz çeviri modeli bir kez indirilir. İstersen sonra Ayarlar > Çevrimdışı çeviri bölümünden de indirebilirsin.',
+        'Show the Turkish of book sentences automatically in the word and sentence panels? A free translation model is downloaded once for this. You can also download it later in Settings > Offline translation.'),
+  );
+  if (ok != true) return;
+  if (context.mounted) {
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+      key: const ValueKey('offline-mt-offer-started'),
+      content: Text(L('Çeviri modeli indiriliyor. İlerlemeyi Ayarlar > Çevrimdışı çeviri bölümünde görebilirsin.',
+          'The translation model is downloading. You can follow it in Settings > Offline translation.')),
+    ));
+  }
+  if (await mt.download(fetch: fetch)) mt.setEnabled(app.user, true);
+}
+
+/// Settings > Offline translation (Windows, Android): the learner chooses to download
+/// the OPUS-MT model after seeing its size and license, can cancel the
+/// download, turn the feature off and delete the model.
+class OfflineMtPage extends StatelessWidget {
+  final AppState app;
+  final OfflineMt mt;
+  OfflineMtPage({super.key, required this.app, OfflineMt? mt}) : mt = mt ?? OfflineMt.instance;
+
+  MtModelSpec get _spec => mt.spec;
+
+  Future<void> _askDownload(BuildContext context) async {
+    if (await askOfflineMtDownload(context, _spec) != true) return;
     if (await mt.download()) mt.setEnabled(app.user, true);
   }
 

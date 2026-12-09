@@ -453,6 +453,57 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    Future<void> pumpOffer(WidgetTester tester, OfflineMt mt, {MtFetch? fetch}) async {
+      await pump(tester, Scaffold(body: Builder(builder: (c) => TextButton(onPressed: () => offerOfflineMt(c, app, mt: mt, fetch: fetch), child: const Text('go')))));
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('first run: the model is offered once; declining downloads nothing and is remembered', (tester) async {
+      final server = FakeServer();
+      final mt = OfflineMt.test(fakeSpec())..init(dir);
+      expect(offlineMtOfferDue(app, mt), isTrue);
+      await pumpOffer(tester, mt, fetch: server.fetch);
+      final dialog = find.byKey(const ValueKey('offline-mt-consent'));
+      expect(dialog, findsOneWidget);
+      expect(find.descendant(of: dialog, matching: find.textContaining('otomatik')), findsOneWidget);
+      expect(find.descendant(of: dialog, matching: find.textContaining('CC-BY 4.0')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('offline-mt-consent-no')));
+      await tester.pumpAndSettle();
+      expect(server.asked, isEmpty);
+      expect(offlineMtOfferDue(app, mt), isFalse);
+      // Asked again (next start): no dialog.
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('offline-mt-consent')), findsNothing);
+    });
+
+    testWidgets('first run: accepting downloads the model and turns it on', (tester) async {
+      final server = FakeServer();
+      final mt = OfflineMt.test(fakeSpec())..init(dir);
+      await pumpOffer(tester, mt, fetch: server.fetch);
+      await tester.tap(find.byKey(const ValueKey('offline-mt-consent-yes')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('offline-mt-offer-started')), findsOneWidget);
+      // File writes are real IO: let them run between frames.
+      for (var i = 0; i < 200 && !mt.active(app.user); i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+        await tester.pump();
+      }
+      await tester.pump(const Duration(seconds: 5));
+      expect(mt.state.status, OfflineMtStatus.ready);
+      expect(mt.active(app.user), isTrue);
+    });
+
+    test('no offer where the model does not run, or once the learner chose', () {
+      final mt = OfflineMt.test(fakeSpec())..init(dir);
+      OfflineMt.debugSupported = false;
+      expect(offlineMtOfferDue(app, mt), isFalse);
+      OfflineMt.debugSupported = true;
+      mt.setEnabled(app.user, false);
+      expect(offlineMtOfferDue(app, mt), isFalse);
+    });
+
     testWidgets('the settings entry is only where the model runs (Windows, Android)', (tester) async {
       OfflineMt.debugSupported = false;
       await pump(tester, SettingsPage(app: app));
