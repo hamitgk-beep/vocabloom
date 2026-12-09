@@ -186,7 +186,21 @@ void main() {
         await tester.tap(find.widgetWithIcon(FilledButton, Icons.chevron_right).first, warnIfMissed: false);
         await settle(tester, 4);
       }
-      await shot(tester, lang, '09_filters');
+      // Mouse over a phrasal verb: its meaning in the bubble.
+      final pv = Platform.environment['FILTER_HOVER'] ?? 'runs about';
+      final fp = tester.renderObjectList<RenderParagraph>(find.byType(RichText)).where((r) => r.text.toPlainText().contains(pv)).firstOrNull;
+      final fmouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      if (fp != null) {
+        final at2 = fp.text.toPlainText().indexOf(pv);
+        final b2 = fp.getBoxesForSelection(TextSelection(baseOffset: at2, extentOffset: at2 + pv.split(' ').first.length)).first.toRect();
+        final p2 = fp.localToGlobal(b2.center);
+        await fmouse.addPointer(location: Offset.zero);
+        await fmouse.moveTo(p2);
+        await tester.pump(const Duration(milliseconds: 300));
+        File('$outRoot/$lang/09_filters.json').writeAsStringSync(jsonEncode({'x': p2.dx, 'y': p2.dy}));
+      }
+      await shot(tester, lang, '09_filters', wait: fp == null);
+      if (fp != null) await fmouse.removePointer();
       app.setCats(app.enabledCats.toList(), false);
       app.user.setSetting('reader_filters_open', '0');
 

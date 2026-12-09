@@ -143,6 +143,8 @@ def compose(lang, s, dark):
 
 def slides(lang):
     hover = json.load(open(f'{ROOT}/{lang}/10_hover.json'))
+    fh = f'{ROOT}/{lang}/09_filters.json'
+    fhover = json.load(open(fh)) if os.path.exists(fh) else None
     return [
         dict(src='10_hover', eyebrow={'tr': 'Fareyle üzerine gel', 'en': 'Just point at it'},
              title={'tr': 'Kelimenin anlamı anında belirsin', 'en': 'See the meaning as you point'},
@@ -156,15 +158,15 @@ def slides(lang):
              zoom=(1436, 30, 1892, 600), k=0.92, at=(640, 300)),
         dict(src='09_filters', eyebrow={'tr': 'Renkli filtreler', 'en': 'Colour filters'},
              title={'tr': 'Kalıpları ve gramer yapılarını renklerle gör', 'en': 'Spot phrases and grammar in colour'},
-             sub={'tr': 'Phrasal verb, deyim, eşdizim ve zamanlar kitabın içinde kendi rengiyle işaretlenir.',
-                  'en': 'Phrasal verbs, idioms, collocations and tenses are underlined in their own colour.'},
-             zoom=(430, 70, 1170, 360), k=0.95, at=(640, 640)),
+             sub={'tr': 'Phrasal verb, deyim, eşdizim ve zamanlar kendi rengiyle işaretlenir; üzerine gelince anlamı görünür.',
+                  'en': 'Phrasal verbs, idioms, collocations and tenses are underlined in colour; point at one to see its meaning.'},
+             zoom=(430, 0, 1170, 340), k=0.95, at=(640, 610), **({'cursor': (fhover['x'], fhover['y'])} if fhover else {})),
         dict(src='02_sentence', eyebrow={'tr': 'Cümle analizi', 'en': 'Sentence breakdown'},
              title={'tr': 'Her cümleyi Türkçesiyle çöz', 'en': 'Understand every sentence'},
              sub={'tr': 'Çevrimdışı çeviri, zamanlar, yapılar ve cümledeki kalıplar bir arada.',
                   'en': 'Offline translation, tenses, structures and expressions together.'},
              zoom=(24, 70, 490, 330), k=1.0, at=(640, 660)),
-        dict(src='08_free_books', zoom=(760, 160, 1330, 700), k=0.8, at=(640, 560), eyebrow={'tr': 'Ücretsiz kitaplar', 'en': 'Free books'},
+        dict(src='08_free_books', zoom=(760, 110, 1392, 680), k=0.75, at=(640, 560), eyebrow={'tr': 'Ücretsiz kitaplar', 'en': 'Free books'},
              title={'tr': "100'den fazla ücretsiz kitapla başla", 'en': 'Start with 100+ free books'},
              sub={'tr': 'Resimli çocuk kitaplarından klasik romanlara, A1’den C1’e seviyene uygun.',
                   'en': 'From picture books to classic novels, sorted by level from A1 to C1.'}),
